@@ -44,8 +44,7 @@ func checkCapabilitySpareProfile(t *testing.T, body, want string) {
 		if _, err = r.ReadUint(phase); err != nil {
 			t.Fatal(err)
 		}
-		old, err := r.PushLimit(len(body))
-		if err != nil {
+		if err := r.PushLimit(len(body)); err != nil {
 			t.Fatal(err)
 		}
 		value, err := radioaccesscapability.DecodeMSRadioAccessCapability2IEFrom(r)
@@ -55,25 +54,24 @@ func checkCapabilitySpareProfile(t *testing.T, body, want string) {
 		if r.Position() != phase+len(body) {
 			t.Fatal("received boundary changed")
 		}
-		wire := r.Wire()
-		if err = r.PopLimit(old); err != nil {
+		if err := r.PopLimit(); err != nil {
 			t.Fatal(err)
 		}
 		sentinel, err := r.ReadUint(3)
 		if err != nil || sentinel != 5 {
 			t.Fatal("containing sentinel consumed")
 		}
-		replay := capabilityEmit(t, value, phase, wire, false)
+		replay := capabilityEmit(t, value, phase, false)
 		expectedReplay := capabilityBytes(strings.Repeat("1", phase) + body)
 		if replay.BitLength != phase+len(body) || !bytes.Equal(replay.Bytes, expectedReplay) {
 			t.Fatal("received spare lost on replay")
 		}
-		canonical := capabilityEmit(t, value, phase, runtime.WireInfo{}, true)
+		canonical := capabilityEmit(t, value, phase, true)
 		expected := capabilityBytes(strings.Repeat("1", phase) + want)
 		if canonical.BitLength != phase+len(want) || !bytes.Equal(canonical.Bytes, expected) {
 			t.Fatalf("canonical retains a spare: phase %d bits %d, want %d", phase, canonical.BitLength, phase+len(want))
 		}
-		again := capabilityEmit(t, value, phase, wire, false)
+		again := capabilityEmit(t, value, phase, false)
 		if again.BitLength != replay.BitLength || !bytes.Equal(again.Bytes, replay.Bytes) {
 			t.Fatal("canonical mutated received state")
 		}

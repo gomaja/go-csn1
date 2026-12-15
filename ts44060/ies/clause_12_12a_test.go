@@ -104,7 +104,7 @@ func FuzzBasicContextIEReplay(f *testing.F) {
 		}
 		r := runtime.NewReader(wire)
 		width := int(limit) % (len(wire)*8 + 1)
-		if _, err := r.PushLimit(width); err != nil {
+		if err := r.PushLimit(width); err != nil {
 			t.Fatal(err)
 		}
 		_, _ = d.DecodeFrom(r)

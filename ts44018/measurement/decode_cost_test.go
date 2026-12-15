@@ -102,10 +102,13 @@ func BenchmarkMeasurementZeroPaddingEncode(b *testing.B) {
 	b.ReportAllocs()
 	for b.Loop() {
 		w := runtime.NewWriter()
-		if _, err := w.PushLimit(128); err != nil {
+		if err := w.PushLimit(128); err != nil {
 			b.Fatal(err)
 		}
 		if err := encodeMeasurementResultsSuffixNull(w, struct{}{}); err != nil {
+			b.Fatal(err)
+		}
+		if err := w.PopLimit(); err != nil {
 			b.Fatal(err)
 		}
 	}

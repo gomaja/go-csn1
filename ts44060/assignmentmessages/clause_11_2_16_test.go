@@ -170,7 +170,7 @@ func requestVectors() []requestVector {
 	return out
 }
 
-func requestRead(t testing.TB, bits string, position int) (prr.PacketResourceRequestMessageContent, runtime.WireInfo) {
+func requestRead(t testing.TB, bits string, position int) prr.PacketResourceRequestMessageContent {
 	t.Helper()
 	r, err := runtime.NewChoiceReaderBits(requestBytes(strings.Repeat("1", position)+bits+"101"), position+len(bits)+3, nil)
 	if err != nil {
@@ -179,8 +179,7 @@ func requestRead(t testing.TB, bits string, position int) (prr.PacketResourceReq
 	if _, err = r.ReadUint(position); err != nil {
 		t.Fatal(err)
 	}
-	old, err := r.PushLimit(len(bits))
-	if err != nil {
+	if err := r.PushLimit(len(bits)); err != nil {
 		t.Fatal(err)
 	}
 	v, err := prr.DecodePacketResourceRequestMessageContentFrom(r)
@@ -190,23 +189,18 @@ func requestRead(t testing.TB, bits string, position int) (prr.PacketResourceReq
 	if r.Position() != position+len(bits) {
 		t.Fatalf("extent %d, want %d", r.Position(), position+len(bits))
 	}
-	wire, err := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: requestBytes(strings.Repeat("1", position) + bits), BitLength: position + len(bits)}, position+len(bits), runtime.BitString{}, r.Wire())
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err = r.PopLimit(old); err != nil {
+	if err := r.PopLimit(); err != nil {
 		t.Fatal(err)
 	}
 	if sentinel, e := r.ReadUint(3); e != nil || sentinel != 5 {
 		t.Fatalf("sentinel %d: %v", sentinel, e)
 	}
-	return v, wire
+	return v
 }
 
-func requestWrite(t testing.TB, v prr.PacketResourceRequestMessageContent, wire runtime.WireInfo, position int) runtime.BitString {
+func requestWrite(t testing.TB, v prr.PacketResourceRequestMessageContent, position int) runtime.BitString {
 	t.Helper()
 	w := runtime.NewWriter()
-	w.WithWire(wire)
 	if err := w.WriteLiteral(strings.Repeat("1", position)); err != nil {
 		t.Fatal(err)
 	}
@@ -225,7 +219,7 @@ func TestClause11216PrintedBranches(t *testing.T) {
 	for _, tc := range vectors {
 		t.Run(tc.Name, func(t *testing.T) {
 			for _, position := range []int{6, 14, 22, 30} {
-				v, wire := requestRead(t, tc.Bits, position)
+				v := requestRead(t, tc.Bits, position)
 				if v.CVALUE != 31 || v.ChannelRequestDescription.RLCOCTETCOUNT != 0x1234 || v.ChannelRequestDescription.PEAKTHROUGHPUTCLASS != 5 || v.ChannelRequestDescription.RADIOPRIORITY != 2 || v.ChannelRequestDescription.RLCMODE != 1 || v.ChannelRequestDescription.LLCPDUTYPE != 0 {
 					t.Fatal("typed mandatory fields differ")
 				}
@@ -257,13 +251,13 @@ func TestClause11216PrintedBranches(t *testing.T) {
 						t.Fatal("typed §12.30 capability lost")
 					}
 				}
-				out := requestWrite(t, v, wire, position)
+				out := requestWrite(t, v, position)
 				want := strings.Repeat("1", position) + tc.Bits
 				if out.BitLength != len(want) || !bytes.Equal(out.Bytes, requestBytes(want)) {
 					t.Fatal("exact replay differs")
 				}
 				v.CVALUE = 17
-				edited := requestWrite(t, v, wire, position)
+				edited := requestWrite(t, v, position)
 				r, err := runtime.NewChoiceReaderBits(edited.Bytes, edited.BitLength, nil)
 				if err != nil {
 					t.Fatal(err)
@@ -276,7 +270,7 @@ func TestClause11216PrintedBranches(t *testing.T) {
 					t.Fatalf("typed edit: %v", err)
 				}
 				fresh := runtime.Canonical(v)
-				freshWire := requestWrite(t, fresh, runtime.WireInfo{}, position)
+				freshWire := requestWrite(t, fresh, position)
 				fr, err := runtime.NewChoiceReaderBits(freshWire.Bytes, freshWire.BitLength, nil)
 				if err != nil {
 					t.Fatal(err)
@@ -340,10 +334,10 @@ func TestClause11216BoundsAndInvalidFields(t *testing.T) {
 		}
 		// Printed null alternatives intentionally accept release boundaries.
 		if e == nil {
-			_ = requestWrite(t, v, r.Wire(), 14)
+			_ = requestWrite(t, v, 14)
 		}
 	}
-	v, _ := requestRead(t, bits, 14)
+	v := requestRead(t, bits, 14)
 	v.CVALUE = 64
 	w := runtime.NewWriter()
 	if err := w.WriteUint(0, 14); err != nil {
@@ -352,7 +346,7 @@ func TestClause11216BoundsAndInvalidFields(t *testing.T) {
 	if err := prr.EncodePacketResourceRequestMessageContentTo(w, v); err == nil {
 		t.Fatal("accepted overflowing C_VALUE")
 	}
-	v, _ = requestRead(t, bits, 14)
+	v = requestRead(t, bits, 14)
 	v.GlobalTFIChoice.GlobalTFI = &prr.PacketResourceRequestMessageContentGlobalTFIChoiceGlobalTFI{}
 	w = runtime.NewWriter()
 	if err := w.WriteUint(0, 14); err != nil {
@@ -391,13 +385,13 @@ func TestClause11216CapabilitySenderKeepsReplay(t *testing.T) {
 	received := "0001" + fmt.Sprintf("%07b", 77) + "001" + strings.Repeat("0", 70) + "11110"
 	// A null release boundary avoids unrelated padding when checking the import.
 	bits := strings.Replace(base, ordinary, received, 1)
-	v, wire := requestRead(t, bits, 14)
+	v := requestRead(t, bits, 14)
 	before := runtime.Canonical(v)
-	replay := requestWrite(t, v, wire, 14)
+	replay := requestWrite(t, v, 14)
 	if replay.BitLength != 14+len(bits) || !bytes.Equal(replay.Bytes, requestBytes(strings.Repeat("1", 14)+bits)) {
 		t.Fatal("received nested spares lost")
 	}
-	fresh := requestWrite(t, runtime.Canonical(v), runtime.WireInfo{}, 14)
+	fresh := requestWrite(t, runtime.Canonical(v), 14)
 	if fresh.BitLength != 14+len(base) || !bytes.Equal(fresh.Bytes, requestBytes(strings.Repeat("1", 14)+base)) {
 		t.Fatal("PRR sender bound to ordinary capability spare policy")
 	}
@@ -413,16 +407,16 @@ func TestClause11216CapabilitySenderKeepsReplay(t *testing.T) {
 		sentAdditional := prefix + fmt.Sprintf("%07b", len(list)) + list + "0"
 		receivedBody := strings.Replace(base, ordinary, receivedAdditional, 1)
 		sentBody := strings.Replace(base, ordinary, sentAdditional, 1)
-		value, receipt := requestRead(t, receivedBody, 14)
+		value := requestRead(t, receivedBody, 14)
 		entries := value.MSRadioAccessCapability2.MSRACapability.Entries
 		if len(entries) != 2 || entries[1].AccessTechnologyTypeChoice.Length == nil {
 			t.Fatal("additional technology arm lost")
 		}
-		replayed := requestWrite(t, value, receipt, 14)
+		replayed := requestWrite(t, value, 14)
 		if replayed.BitLength != 14+len(receivedBody) || !bytes.Equal(replayed.Bytes, requestBytes(strings.Repeat("1", 14)+receivedBody)) {
 			t.Fatal("additional technology replay differs")
 		}
-		sent := requestWrite(t, runtime.Canonical(value), runtime.WireInfo{}, 14)
+		sent := requestWrite(t, runtime.Canonical(value), 14)
 		if sent.BitLength != 14+len(sentBody) || !bytes.Equal(sent.Bytes, requestBytes(strings.Repeat("1", 14)+sentBody)) {
 			t.Fatal("additional technology sender kept spare bits")
 		}
@@ -465,8 +459,8 @@ func TestClause11216IgnoredPadding(t *testing.T) {
 		t.Fatal("padding calculation differs from the clause")
 	}
 	bits := base[:paddingStart] + "110101"
-	v, wire := requestRead(t, bits, 14)
-	out := requestWrite(t, v, wire, 14)
+	v := requestRead(t, bits, 14)
+	out := requestWrite(t, v, 14)
 	if out.BitLength != 14+len(bits) || !bytes.Equal(out.Bytes, requestBytes(strings.Repeat("1", 14)+bits)) {
 		t.Fatal("Ignore padding replay differs")
 	}

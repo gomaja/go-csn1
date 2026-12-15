@@ -107,15 +107,14 @@ func TestClause11217LegacyAndBounds(t *testing.T) {
 	}
 	uplinkReplay(t, raw, r, func(w *runtime.Writer) error { return controlmessages.EncodePacketPSIStatusMessageContentTo(w, v) })
 	nr, _ := uplinkContentReader(t, raw, 7)
-	old, e := nr.PushLimit(len(prefix) - 14)
-	if e != nil {
+	if e := nr.PushLimit(len(prefix) - 14); e != nil {
 		t.Fatal(e)
 	}
 	nv, e := controlmessages.DecodePacketPSIStatusMessageContentFrom(nr)
 	if e != nil || nv.PSRELREQChoice.AltUnlabeled == nil || nr.Position() != len(prefix) {
 		t.Fatalf("null %+v %v", nv, e)
 	}
-	if e = nr.PopLimit(old); e != nil {
+	if e := nr.PopLimit(); e != nil {
 		t.Fatal(e)
 	}
 	next, e := nr.ReadUint(2)
@@ -168,8 +167,7 @@ func TestClause11217ListGrowth(t *testing.T) {
 		if _, err = r.ReadUint(14); err != nil {
 			t.Fatal(err)
 		}
-		old, err := r.PushLimit(len(bits) - 14)
-		if err != nil {
+		if err := r.PushLimit(len(bits) - 14); err != nil {
 			t.Fatal(err)
 		}
 		v, err := controlmessages.DecodePacketPSIStatusMessageContentFrom(r)
@@ -184,7 +182,7 @@ func TestClause11217ListGrowth(t *testing.T) {
 		if len(v.ReceivedUnknownPSIMessageList.MESSAGETYPEList) != 0 || v.ReceivedPSIMessageList.ADDITIONALMSGTYPE != 0 || v.ReceivedUnknownPSIMessageList.ADDITIONALMSGTYPE != 0 {
 			t.Fatal("list termination changed")
 		}
-		if err = r.PopLimit(old); err != nil {
+		if err := r.PopLimit(); err != nil {
 			t.Fatal(err)
 		}
 		if sentinel, err := r.ReadUint(3); err != nil || sentinel != 5 {

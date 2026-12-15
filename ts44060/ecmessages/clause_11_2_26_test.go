@@ -69,7 +69,7 @@ func releaseEncode(v ecmessages.PacketTBFReleaseMessageContent, wire runtime.Wir
 		wire = runtime.CanonicalTo(struct{ Wire runtime.WireInfo }{}, 184).Wire
 	}
 	w.WithWire(wire)
-	if _, err := w.PushLimit(184); err != nil {
+	if err := w.PushLimit(184); err != nil {
 		return runtime.BitString{}, err
 	}
 	if err := w.WriteUint(0x40, 8); err != nil {
@@ -81,11 +81,14 @@ func releaseEncode(v ecmessages.PacketTBFReleaseMessageContent, wire runtime.Wir
 	if err := ecmessages.EncodePacketTBFReleaseMessageContentTo(w, v); err != nil {
 		return runtime.BitString{}, err
 	}
+	if err := w.PopLimit(); err != nil {
+		return runtime.BitString{}, err
+	}
 	return w.FinishBits(runtime.BitString{})
 }
 func releaseWire(t testing.TB, data []byte, r *runtime.Reader) runtime.WireInfo {
 	t.Helper()
-	wire, err := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: data, BitLength: 184}, 184, runtime.BitString{}, r.Wire())
+	wire, err := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: data, BitLength: 184}, 184, runtime.BitString{}, runtime.WireInfo{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -196,15 +199,14 @@ func TestClause11226BoundAndErrors(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	old, err := r.PushLimit(184)
-	if err != nil {
+	if err := r.PushLimit(184); err != nil {
 		t.Fatal(err)
 	}
 	releaseHeader(t, r)
 	if _, err = ecmessages.DecodePacketTBFReleaseMessageContentFrom(r); err != nil {
 		t.Fatal(err)
 	}
-	if err = r.PopLimit(old); err != nil {
+	if err := r.PopLimit(); err != nil {
 		t.Fatal(err)
 	}
 	sentinel, err := r.ReadUint(3)
@@ -214,7 +216,7 @@ func TestClause11226BoundAndErrors(t *testing.T) {
 	// Every cut in the required content selects its printed receiver error arm.
 	for cut := 0; cut < 15; cut++ {
 		r, c := releaseReader(t, data, 184)
-		if _, err = r.PushLimit(cut); err != nil {
+		if err := r.PushLimit(cut); err != nil {
 			t.Fatal(err)
 		}
 		v, err := ecmessages.DecodePacketTBFReleaseMessageContentFrom(r)
@@ -235,13 +237,8 @@ func TestClause11226BoundAndErrors(t *testing.T) {
 			t.Fatalf("cut %d: %+v end=%d", cut, report, r.Position())
 		}
 		// The exact truncated received extent must replay without adding a sender suffix.
-		wire, err := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: data, BitLength: 14 + cut}, 14+cut, runtime.BitString{}, r.Wire())
-		if err != nil {
-			t.Fatal(err)
-		}
 		w := runtime.NewWriter()
-		w.WithWire(wire)
-		if _, err = w.PushLimit(14 + cut); err != nil {
+		if err := w.PushLimit(14 + cut); err != nil {
 			t.Fatal(err)
 		}
 		if err = w.WriteUint(0x40, 8); err != nil {
@@ -251,6 +248,9 @@ func TestClause11226BoundAndErrors(t *testing.T) {
 			t.Fatal(err)
 		}
 		if err = ecmessages.EncodePacketTBFReleaseMessageContentTo(w, v); err != nil {
+			t.Fatal(err)
+		}
+		if err := w.PopLimit(); err != nil {
 			t.Fatal(err)
 		}
 		got, err := w.FinishBits(runtime.BitString{})

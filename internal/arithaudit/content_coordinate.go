@@ -12,8 +12,9 @@ import (
 // Remainder by the nonzero constant 8 is defined for every signed int. A checked
 // runtime.Reader position is at most runtime/expr.go's maxBits (1<<20), so
 // adding the TS 44.060 V19.0.0 section 11.2.9d content extent 170 fits int32.
-// The addition is admitted only directly after Reader.Check and a phase guard;
-// no intervening statement can replace or mutate that checked reader.
+// Reader.Remaining calls Check and returns -1 on failure. The extracted
+// component therefore reaches the offset only with a checked reader, even
+// without the wrapper's explicit Check. Pin the return to exclude side effects.
 func checkGeneratedCoordinateArithmetic(file citationFile, fn *ast.FuncDecl, f Finding) error {
 	fail := func() error { return fmt.Errorf("generated content coordinate proof differs: %s", f.Key()) }
 	var expression *ast.BinaryExpr
@@ -57,21 +58,32 @@ func checkGeneratedCoordinateArithmetic(file citationFile, fn *ast.FuncDecl, f F
 	if len(parameter.Names) != 1 || parameter.Names[0].Name != "r" || emrPrintedNode(file, parameter.Type) != "*runtime.Reader" || len(fn.Body.List) < 3 {
 		return fail()
 	}
-	guard, ok := fn.Body.List[0].(*ast.IfStmt)
-	if !ok || guard.Else != nil || emrPrintedNode(file, guard.Init) != "err := r.Check()" || emrPrintedNode(file, guard.Cond) != "err != nil" || len(guard.Body.List) != 1 {
-		return fail()
+	statements := fn.Body.List
+	if fn.Name.Name == "readPACKETENHANCEDMEASUREMENTREPORTMessageContentComponent" {
+		const overflow = `if r.Remaining() > 170 {
+	return PACKETENHANCEDMEASUREMENTREPORTMessageContent{}, &runtime.DecodeError{Kind: runtime.Limit, Offset: r.Position() + 170, Detail: "PACKETENHANCEDMEASUREMENTREPORTMessageContent exceeds 170 bits"}
+}`
+		if emrPrintedNode(file, statements[1]) != overflow {
+			return fail()
+		}
+	} else {
+		guard, ok := fn.Body.List[0].(*ast.IfStmt)
+		if !ok || guard.Else != nil || emrPrintedNode(file, guard.Init) != "err := r.Check()" || emrPrintedNode(file, guard.Cond) != "err != nil" || len(guard.Body.List) != 1 {
+			return fail()
+		}
+		if _, ok := guard.Body.List[0].(*ast.ReturnStmt); !ok {
+			return fail()
+		}
+		statements = statements[1:]
 	}
-	if _, ok := guard.Body.List[0].(*ast.ReturnStmt); !ok {
-		return fail()
-	}
-	phase, ok := fn.Body.List[1].(*ast.IfStmt)
+	phase, ok := statements[0].(*ast.IfStmt)
 	if !ok || phase.Init != nil || phase.Else != nil || emrPrintedNode(file, phase.Cond) != "r.Position()%8 != 6" || len(phase.Body.List) != 1 {
 		return fail()
 	}
 	if _, ok := phase.Body.List[0].(*ast.ReturnStmt); !ok {
 		return fail()
 	}
-	limit, ok := fn.Body.List[2].(*ast.IfStmt)
+	limit, ok := statements[1].(*ast.IfStmt)
 	if !ok || limit.Init != nil || limit.Else != nil || emrPrintedNode(file, limit.Cond) != "r.Remaining() > 170" || len(limit.Body.List) != 1 {
 		return fail()
 	}

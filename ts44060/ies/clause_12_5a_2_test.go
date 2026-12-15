@@ -96,8 +96,7 @@ func TestType2BEPMeasurements(t *testing.T) {
 					t.Fatalf("unstable canonical %x: %v", stable, err)
 				}
 				reader := runtime.NewReader(append(append([]byte(nil), wire...), 0xff))
-				old, err := reader.PushLimit(n)
-				if err != nil {
+				if err := reader.PushLimit(n); err != nil {
 					t.Fatal(err)
 				}
 				if _, err := descriptor.DecodeFrom(reader); err != nil {
@@ -106,13 +105,13 @@ func TestType2BEPMeasurements(t *testing.T) {
 				if reader.Position() != n {
 					t.Fatalf("bounded reader at %d want %d", reader.Position(), n)
 				}
-				if err := reader.PopLimit(old); err != nil {
+				if err := reader.PopLimit(); err != nil {
 					t.Fatal(err)
 				}
 				// Every shorter bit extent is malformed, including cuts inside selectors.
 				for cut := range n {
 					short := runtime.NewReader(wire)
-					if _, err := short.PushLimit(cut); err != nil {
+					if err := short.PushLimit(cut); err != nil {
 						t.Fatal(err)
 					}
 					if _, err := descriptor.DecodeFrom(short); err == nil {

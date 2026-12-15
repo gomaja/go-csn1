@@ -80,7 +80,7 @@ func TestNCELLReportStructNestedOriginsAndTruncations(t *testing.T) {
 			if _, err := r.ReadUint(origin); err != nil {
 				t.Fatal(err)
 			}
-			if _, err := r.PushLimit(bits); err != nil {
+			if err := r.PushLimit(bits); err != nil {
 				t.Fatal(err)
 			}
 			got, err := DecodeNCELLReportStructFrom(r)

@@ -106,7 +106,7 @@ func TestChannelQualityType2Bounds(t *testing.T) {
 			wire := qualityPack(s)
 			for cut := range len(s) {
 				r := runtime.NewReader(wire)
-				if _, err := r.PushLimit(cut); err != nil {
+				if err := r.PushLimit(cut); err != nil {
 					t.Fatal(err)
 				}
 				_, err := DecodeEGPRSChannelQualityReportType2IEFrom(r)
@@ -122,14 +122,13 @@ func TestChannelQualityType2Bounds(t *testing.T) {
 				}
 			}
 			r := runtime.NewReader(qualityPack(s + "10101"))
-			old, err := r.PushLimit(len(s))
-			if err != nil {
+			if err := r.PushLimit(len(s)); err != nil {
 				t.Fatal(err)
 			}
 			if _, err := DecodeEGPRSChannelQualityReportType2IEFrom(r); err != nil {
 				t.Fatal(err)
 			}
-			if err := r.PopLimit(old); err != nil {
+			if err := r.PopLimit(); err != nil {
 				t.Fatal(err)
 			}
 			got, err := r.ReadUint(5)

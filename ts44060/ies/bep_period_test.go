@@ -17,7 +17,7 @@ func TestReservedBEPPeriodInR99Extension(t *testing.T) {
 		t.Fatal(err)
 	}
 	_, err = DecodeGPRSCellOptionsIE(wire)
-	requireDelegatedValueError(t, err, true)
+	requireDelegatedValueError(t, err, runtime.ReservedAlternative)
 }
 
 // TS 44.060 V19.0.0 §12.24 table 12.24.2 delegates BEP_PERIOD to
@@ -40,7 +40,7 @@ func TestDelegatedBEPPeriodReservation(t *testing.T) {
 				t.Run("decode", func(t *testing.T) {
 					d, err := DecodeGPRSCellOptionsIE(wire)
 					if code > 10 {
-						requireDelegatedValueError(t, err, true)
+						requireDelegatedValueError(t, err, runtime.ReservedAlternative)
 						return
 					}
 					if err != nil {
@@ -65,7 +65,7 @@ func TestDelegatedBEPPeriodReservation(t *testing.T) {
 							out, err = EncodeGPRSCellOptionsIE(d.Value)
 						}
 						if code > 10 {
-							requireDelegatedValueError(t, err, false)
+							requireDelegatedValueError(t, err, runtime.InvalidValue)
 						} else if err != nil || !bytes.Equal(out, wire) {
 							t.Fatalf("BEP_PERIOD %d: %x, want %x: %v", code, out, wire, err)
 						}
@@ -95,7 +95,7 @@ func TestIgnoredBEPPeriodReservation(t *testing.T) {
 				} else {
 					_, err = EncodeGPRSCellOptionsIE(v)
 				}
-				requireDelegatedValueError(t, err, false)
+				requireDelegatedValueError(t, err, runtime.ReservedAlternative)
 			})
 		}
 	}
@@ -109,7 +109,7 @@ func TestStandaloneBEPPeriodReservation(t *testing.T) {
 			t.Run("decode", func(t *testing.T) {
 				d, err := DecodeExtensionInformation(wire)
 				if code > 10 {
-					requireDelegatedValueError(t, err, true)
+					requireDelegatedValueError(t, err, runtime.ReservedAlternative)
 				} else if err != nil || d.Value.Group.EGPRSPACKETCHANNELREQUESTGroup == nil || d.Value.Group.EGPRSPACKETCHANNELREQUESTGroup.BEPPERIOD != code {
 					t.Fatalf("BEP_PERIOD %d: %+v: %v", code, d.Value, err)
 				}
@@ -128,7 +128,7 @@ func TestStandaloneBEPPeriodReservation(t *testing.T) {
 						out, err = EncodeExtensionInformation(d.Value)
 					}
 					if code > 10 {
-						requireDelegatedValueError(t, err, false)
+						requireDelegatedValueError(t, err, runtime.InvalidValue)
 					} else if err != nil || !bytes.Equal(out, wire) {
 						t.Fatalf("BEP_PERIOD %d: %x, want %x: %v", code, out, wire, err)
 					}

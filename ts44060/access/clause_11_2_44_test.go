@@ -36,12 +36,7 @@ func TestClause11244HandoverAccess(t *testing.T) {
 			if (len(report.Observations) > 0) != (spare != 0) {
 				t.Fatalf("spare %d: %+v", spare, report)
 			}
-			// The bare typed reader shares its layout stream with the caller.
-			// Seal the exact standalone extent before using a new writer.
-			v.Wire, err = runtime.SealBits(v, runtime.BitString{Bytes: accessBits(full), BitLength: len(full)}, r.Position(), runtime.BitString{}, r.Wire())
-			if err != nil {
-				t.Fatal(err)
-			}
+
 			accessEqual(t, accessEncode(t, v, access.EncodePSHandoverAccessMessageContent11BitMessageTo), full)
 			d, err := access.Lookup("PS Handover Access message content 11 bit message")
 			if err != nil {

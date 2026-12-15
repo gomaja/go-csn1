@@ -52,12 +52,7 @@ func TestClause11PaddingPhases(t *testing.T) {
 				if report := c.TakeReceiverReport(); len(report.Regions) != 0 || len(report.ZeroFill) != 0 {
 					t.Fatalf("unexpected receiver report %+v", report)
 				}
-				wire, err := runtime.SealBits(v, runtime.BitString{Bytes: data, BitLength: extent}, extent, runtime.BitString{}, r.Wire())
-				if err != nil {
-					t.Fatal(err)
-				}
 				w := runtime.NewWriter()
-				w.WithWire(wire)
 				if err = w.WriteUint(0, phase); err != nil {
 					t.Fatal(err)
 				}
@@ -77,7 +72,12 @@ func TestClause11PaddingPhases(t *testing.T) {
 					if canonical {
 						fw.WithWire(runtime.CanonicalTo(struct{ Wire runtime.WireInfo }{}, extent).Wire)
 					}
-					if _, err = fw.PushLimit(extent); err != nil {
+					// Fresh padding completes the current octet. Canonical padding fills the carrier.
+					want := extent
+					if !canonical && width > 0 {
+						want = (phase + 1 + 7) / 8 * 8
+					}
+					if err := fw.PushLimit(want); err != nil {
 						t.Fatal(err)
 					}
 					if err = fw.WriteUint(0, phase); err != nil {
@@ -88,15 +88,14 @@ func TestClause11PaddingPhases(t *testing.T) {
 					}
 					// Fresh positional padding completes the current octet; canonical fills
 					// the caller's exact extent (TS 24.007 V20.0.0 Annex B §B.1.2.2).
+					if err := fw.PopLimit(); err != nil {
+						t.Fatal(err)
+					}
 					out, err = fw.FinishBits(runtime.BitString{})
 					if err != nil {
 						t.Fatal(err)
 					}
 					if !canonical {
-						want := phase
-						if width > 0 {
-							want = ((phase + 1 + 7) / 8) * 8
-						}
 						if out.BitLength != want {
 							t.Fatalf("fresh end %d, want %d", out.BitLength, want)
 						}
@@ -135,8 +134,7 @@ func TestClause11IgnoreBoundAndReplay(t *testing.T) {
 			if _, err = r.ReadUint(phase); err != nil {
 				t.Fatal(err)
 			}
-			old, err := r.PushLimit(width)
-			if err != nil {
+			if err := r.PushLimit(width); err != nil {
 				t.Fatal(err)
 			}
 			v, err := padding.DecodePaddingBitsFrom(r)
@@ -154,11 +152,7 @@ func TestClause11IgnoreBoundAndReplay(t *testing.T) {
 			if len(report.Regions) != 1 || report.Regions[0].Label != runtime.Ignore || report.Regions[0].Location.BitOffset != phase+1 || report.Regions[0].Location.Width != width-1 {
 				t.Fatalf("Ignore report %+v", report)
 			}
-			wire, err := runtime.SealBits(v, runtime.BitString{Bytes: data, BitLength: extent}, extent, runtime.BitString{}, r.Wire())
-			if err != nil {
-				t.Fatal(err)
-			}
-			if err = r.PopLimit(old); err != nil {
+			if err := r.PopLimit(); err != nil {
 				t.Fatal(err)
 			}
 			sentinel, err := r.ReadUint(3)
@@ -166,7 +160,6 @@ func TestClause11IgnoreBoundAndReplay(t *testing.T) {
 				t.Fatalf("sentinel %d %v", sentinel, err)
 			}
 			w := runtime.NewWriter()
-			w.WithWire(wire)
 			if err = w.WriteUint(0, phase); err != nil {
 				t.Fatal(err)
 			}
@@ -190,14 +183,15 @@ func TestClause11IgnoreBoundAndReplay(t *testing.T) {
 			if err = padding.EncodePaddingBitsTo(cw, runtime.Canonical(v)); err == nil || !strings.Contains(err.Error(), "receiver error region has no canonical sender encoding") {
 				t.Fatalf("canonical Ignore: %v", err)
 			}
-			if err = padding.EncodePaddingBitsTo(runtime.NewWriter(), v); err == nil || !strings.Contains(err.Error(), "receiver error region requires received wire") {
+			fresh := v
+			fresh.Wire = runtime.WireInfo{}
+			if err = padding.EncodePaddingBitsTo(runtime.NewWriter(), fresh); err == nil || !strings.Contains(err.Error(), "receiver error region requires received wire") {
 				t.Fatalf("fresh Ignore: %v", err)
 			}
 			wrongLabel := v
 			saved := arm.Ignored.NoString
 			wrongLabel.IgnoreChoice.Ignore.Ignored.NoString.Label = runtime.MessageEscape
 			lw := runtime.NewWriter()
-			lw.WithWire(wire)
 			if err = lw.WriteUint(0, phase); err != nil {
 				t.Fatal(err)
 			}
@@ -209,8 +203,7 @@ func TestClause11IgnoreBoundAndReplay(t *testing.T) {
 				arm.Ignored.NoString.Bits.BitLength--
 				arm.Ignored.NoString.Location.Width--
 				short := runtime.NewWriter()
-				short.WithWire(wire)
-				if _, err = short.PushLimit(extent); err != nil {
+				if err := short.PushLimit(extent); err != nil {
 					t.Fatal(err)
 				}
 				if err = short.WriteUint(0, phase); err != nil {

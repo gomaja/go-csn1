@@ -12,7 +12,7 @@ func TestPSCGroupSecondEntryErrorHasIndex(t *testing.T) {
 	// TS 44.060 V19.0.0 §12.58: one complete PSC entry followed by
 	// a second entry with an incomplete nine-bit PSC.
 	r := runtime.NewReader([]byte{0x80, 0x20})
-	if _, err := r.PushLimit(15); err != nil {
+	if err := r.PushLimit(15); err != nil {
 		t.Fatal(err)
 	}
 	_, err := DecodePSCGroupIEFrom(r)

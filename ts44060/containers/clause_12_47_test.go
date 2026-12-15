@@ -35,8 +35,7 @@ func TestClause1247Container(t *testing.T) {
 					if _, err = rd.ReadUint(origin); err != nil {
 						t.Fatal(err)
 					}
-					old, err := rd.PushLimit(extent - origin)
-					if err != nil {
+					if err := rd.PushLimit(extent - origin); err != nil {
 						t.Fatal(err)
 					}
 					v, err := containers.DecodeCSHandoverRadioResourcesIEFrom(rd)
@@ -46,7 +45,7 @@ func TestClause1247Container(t *testing.T) {
 					if report := c.TakeReceiverReport(); len(report.Regions) != 0 {
 						t.Fatalf("regions %+v", report)
 					}
-					wire, err := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: raw, BitLength: extent}, extent, runtime.BitString{}, rd.Wire())
+					wire, err := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: raw, BitLength: extent}, extent, runtime.BitString{}, runtime.WireInfo{})
 					if err != nil {
 						t.Fatal(err)
 					}
@@ -73,7 +72,7 @@ func TestClause1247Container(t *testing.T) {
 							t.Fatalf("edit %+v %v", ev, e)
 						}
 					}
-					if err = rd.PopLimit(old); err != nil {
+					if err := rd.PopLimit(); err != nil {
 						t.Fatal(err)
 					}
 					sentinel, err := rd.ReadUint(3)
@@ -114,7 +113,7 @@ func FuzzClause1247Container(f *testing.F) {
 		if err != nil {
 			return
 		}
-		wire, err := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: raw, BitLength: len(raw) * 8}, len(raw)*8, runtime.BitString{}, rd.Wire())
+		wire, err := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: raw, BitLength: len(raw) * 8}, len(raw)*8, runtime.BitString{}, runtime.WireInfo{})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -159,7 +158,7 @@ func TestClause1247IgnoredGrowingExtent(t *testing.T) {
 		if region.Label != runtime.Ignore || region.Location.BitOffset != len(prefix)+1 || region.Location.Width != extent-len(prefix)-1 || region.Bits.BitLength != extent-len(prefix)-1 || len(region.Bits.Bytes) != (extent-len(prefix)-1+7)/8 {
 			t.Fatalf("retained Ignore extent %+v", region)
 		}
-		wire, e := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: raw, BitLength: extent}, extent, runtime.BitString{}, rd.Wire())
+		wire, e := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: raw, BitLength: extent}, extent, runtime.BitString{}, runtime.WireInfo{})
 		if e != nil {
 			t.Fatal(e)
 		}
@@ -196,15 +195,14 @@ func TestClause1247WholeControlBlockBounds(t *testing.T) {
 		if _, e = rd.ReadUint(11); e != nil {
 			t.Fatal(e)
 		}
-		old, e := rd.PushLimit(tc.end - 25)
-		if e != nil {
+		if e := rd.PushLimit(tc.end - 25); e != nil {
 			t.Fatal(e)
 		}
 		v, e := containers.DecodeCSHandoverRadioResourcesIEFrom(rd)
 		if e != nil || int(v.CSHANDOVERRADIORESOURCESLENGTH) != len(payload) || !bytes.Equal(v.CSHANDOVERRADIORESOURCESDATA.Bytes, payload) || rd.Position() != tc.end {
 			t.Fatalf("bounded CS payload %+v at %d: %v", v, rd.Position(), e)
 		}
-		if e = rd.PopLimit(old); e != nil {
+		if e := rd.PopLimit(); e != nil {
 			t.Fatal(e)
 		}
 		tag, e := rd.ReadUint(2)

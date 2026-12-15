@@ -160,7 +160,7 @@ func TestClause11_2_21bSourceVariants(t *testing.T) {
 			if report := c.TakeReceiverReport(); len(report.Regions) != 0 {
 				t.Fatalf("normal source arm entered error region: %+v", report)
 			}
-			sealed, err := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: raw, BitLength: tc.Extent}, tc.Extent, runtime.BitString{}, r.Wire())
+			sealed, err := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: raw, BitLength: tc.Extent}, tc.Extent, runtime.BitString{}, runtime.WireInfo{})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -246,7 +246,7 @@ func FuzzClause11_2_21bReplay(f *testing.F) {
 		if err != nil {
 			return
 		}
-		sealed, err := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: raw, BitLength: 184}, 184, runtime.BitString{}, r.Wire())
+		sealed, err := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: raw, BitLength: 184}, 184, runtime.BitString{}, runtime.WireInfo{})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -278,7 +278,7 @@ func TestClause11_2_21bReservedFDDDesignation(t *testing.T) {
 	if err != nil || v.PAGEMODEGroupFallback.Ignored == nil || len(report.Regions) != 1 || report.Regions[0].Label != runtime.DistributionPartError || report.Regions[0].Location.BitOffset != 14 || r.Position() != 184 {
 		t.Fatalf("malformed FDD designation: offset %d, report %+v, error %v", r.Position(), report, err)
 	}
-	wire, err := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: raw, BitLength: 184}, 184, runtime.BitString{}, r.Wire())
+	wire, err := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: raw, BitLength: 184}, 184, runtime.BitString{}, runtime.WireInfo{})
 	if err != nil {
 		t.Fatal(err)
 	}

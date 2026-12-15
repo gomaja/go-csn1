@@ -277,7 +277,7 @@ func TestMeasurementResultsNestedOriginsAndEveryTruncation(t *testing.T) {
 				if _, err := r.ReadUint(origin); err != nil {
 					t.Fatal(err)
 				}
-				if _, err := r.PushLimit(bits); err != nil {
+				if err := r.PushLimit(bits); err != nil {
 					t.Fatal(err)
 				}
 				got, err := DecodeMeasurementResultsContentsFrom(r)
@@ -344,7 +344,7 @@ func TestMeasurementResultsNestedCSGOrigins(t *testing.T) {
 			if _, err := r.ReadUint(origin); err != nil {
 				t.Fatal(err)
 			}
-			if _, err := r.PushLimit(128); err != nil {
+			if err := r.PushLimit(128); err != nil {
 				t.Fatal(err)
 			}
 			got, err := DecodeMeasurementResultsContentsFrom(r)
@@ -380,7 +380,7 @@ func TestMeasurementResultsNestedCSGOrigins(t *testing.T) {
 		if _, err := r.ReadUint(origin); err != nil {
 			t.Fatal(err)
 		}
-		if _, err := r.PushLimit(128); err != nil {
+		if err := r.PushLimit(128); err != nil {
 			t.Fatal(err)
 		}
 		_, err = DecodeMeasurementResultsContentsFrom(r)

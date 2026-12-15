@@ -101,8 +101,7 @@ func TestDynamicARFCNMappingPublication(t *testing.T) {
 				}
 			}
 			r := runtime.NewReader(append(append([]byte(nil), wire...), 0xa5))
-			old, e := r.PushLimit(len(wire) * 8)
-			if e != nil {
+			if e := r.PushLimit(len(wire) * 8); e != nil {
 				t.Fatal(e)
 			}
 			v, e := DecodeDynamicARFCNMappingFrom(r)
@@ -110,7 +109,7 @@ func TestDynamicARFCNMappingPublication(t *testing.T) {
 				t.Fatal(e)
 			}
 			check(v)
-			if e = r.PopLimit(old); e != nil {
+			if e := r.PopLimit(); e != nil {
 				t.Fatal(e)
 			}
 			sentinel, e := r.ReadUint(8)
@@ -121,7 +120,7 @@ func TestDynamicARFCNMappingPublication(t *testing.T) {
 			// truncation is permitted at the caller's bound and is not asserted invalid.
 			for cut := 0; cut < 8+32*count+1; cut++ {
 				r := runtime.NewReader(wire)
-				if _, e = r.PushLimit(cut); e != nil {
+				if e := r.PushLimit(cut); e != nil {
 					t.Fatal(e)
 				}
 				if _, e = DecodeDynamicARFCNMappingFrom(r); e == nil {

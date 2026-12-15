@@ -170,8 +170,7 @@ func TestClause12_48a_5(t *testing.T) {
 				if _, err := r.ReadUint(phase); err != nil {
 					t.Fatal(err)
 				}
-				old, err := r.PushLimit(len(tc.bits))
-				if err != nil {
+				if err := r.PushLimit(len(tc.bits)); err != nil {
 					t.Fatal(err)
 				}
 				decoded, err := d.DecodeFrom(r)
@@ -186,7 +185,7 @@ func TestClause12_48a_5(t *testing.T) {
 				if _, err := componentReader.ReadUint(phase); err != nil {
 					t.Fatal(err)
 				}
-				if _, err := componentReader.PushLimit(len(tc.bits)); err != nil {
+				if err := componentReader.PushLimit(len(tc.bits)); err != nil {
 					t.Fatal(err)
 				}
 				component, err := DecodeMultipleDownlinkAssignment2IEFrom(componentReader)
@@ -218,7 +217,7 @@ func TestClause12_48a_5(t *testing.T) {
 				} else if len(report.Regions) != 0 {
 					t.Fatalf("unexpected region %+v", report)
 				}
-				if err := r.PopLimit(old); err != nil {
+				if err := r.PopLimit(); err != nil {
 					t.Fatal(err)
 				}
 				sentinel, err := r.ReadUint(3)
@@ -229,14 +228,13 @@ func TestClause12_48a_5(t *testing.T) {
 				if err := w.WriteLiteral(prefix); err != nil {
 					t.Fatal(err)
 				}
-				old, err = w.PushLimit(len(tc.bits))
-				if err != nil {
+				if err := w.PushLimit(len(tc.bits)); err != nil {
 					t.Fatal(err)
 				}
 				if err := EncodeMultipleDownlinkAssignment2IETo(w, value); err != nil {
 					t.Fatalf("phase %d replay: %v", phase, err)
 				}
-				if err := w.PopLimit(old); err != nil {
+				if err := w.PopLimit(); err != nil {
 					t.Fatal(err)
 				}
 				if err := w.WriteUint(5, 3); err != nil {
@@ -252,8 +250,7 @@ func TestClause12_48a_5(t *testing.T) {
 				if err := w.WriteLiteral(prefix); err != nil {
 					t.Fatal(err)
 				}
-				_, err = w.PushLimit(len(tc.bits))
-				if err != nil {
+				if err := w.PushLimit(len(tc.bits)); err != nil {
 					t.Fatal(err)
 				}
 				err = EncodeMultipleDownlinkAssignment2IETo(w, canonical)
@@ -272,6 +269,9 @@ func TestClause12_48a_5(t *testing.T) {
 					if w.Position() != phase+len(tc.bits) {
 						t.Fatalf("canonical width %d want %d", w.Position(), phase+len(tc.bits))
 					}
+					if err := w.PopLimit(); err != nil {
+						t.Fatal(err)
+					}
 					out, err := w.FinishBits(runtime.BitString{})
 					if err != nil {
 						t.Fatal(err)
@@ -283,7 +283,7 @@ func TestClause12_48a_5(t *testing.T) {
 					if _, err := cr.ReadUint(phase); err != nil {
 						t.Fatal(err)
 					}
-					if _, err := cr.PushLimit(len(tc.bits)); err != nil {
+					if err := cr.PushLimit(len(tc.bits)); err != nil {
 						t.Fatal(err)
 					}
 					round, err := DecodeMultipleDownlinkAssignment2IEFrom(cr)
@@ -297,7 +297,7 @@ func TestClause12_48a_5(t *testing.T) {
 				if err := fw.WriteLiteral(prefix); err != nil {
 					t.Fatal(err)
 				}
-				if _, err := fw.PushLimit(len(tc.bits)); err != nil {
+				if err := fw.PushLimit(len(tc.bits)); err != nil {
 					t.Fatal(err)
 				}
 				freshErr := EncodeMultipleDownlinkAssignment2IETo(fw, fresh)
@@ -308,6 +308,8 @@ func TestClause12_48a_5(t *testing.T) {
 					}
 				} else if freshErr != nil {
 					t.Fatalf("fresh sender: %v", freshErr)
+				} else if err := fw.PopLimit(); err != nil {
+					t.Fatal(err)
 				}
 
 			}
@@ -434,7 +436,7 @@ func TestClause12_48a_5Edits(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if _, err := r.PushLimit(len(tc.bits)); err != nil {
+		if err := r.PushLimit(len(tc.bits)); err != nil {
 			t.Fatal(err)
 		}
 		v, err := DecodeMultipleDownlinkAssignment2IEFrom(r)
@@ -444,10 +446,13 @@ func TestClause12_48a_5Edits(t *testing.T) {
 		v = runtime.Canonical(v)
 		v.LINKQUALITYMEASUREMENTMODE = 1
 		w := runtime.NewWriter()
-		if _, err := w.PushLimit(len(tc.bits)); err != nil {
+		if err := w.PushLimit(len(tc.bits)); err != nil {
 			t.Fatal(err)
 		}
 		if err := EncodeMultipleDownlinkAssignment2IETo(w, v); err != nil {
+			t.Fatal(err)
+		}
+		if err := w.PopLimit(); err != nil {
 			t.Fatal(err)
 		}
 		out, err := w.FinishBits(runtime.BitString{})
@@ -461,7 +466,7 @@ func TestClause12_48a_5Edits(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if _, err := rd.PushLimit(out.BitLength); err != nil {
+		if err := rd.PushLimit(out.BitLength); err != nil {
 			t.Fatal(err)
 		}
 		changed, err := DecodeMultipleDownlinkAssignment2IEFrom(rd)

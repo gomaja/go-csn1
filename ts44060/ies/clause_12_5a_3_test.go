@@ -150,8 +150,7 @@ func TestTimeslotType2BoundsAndOffsets(t *testing.T) {
 				if _, err := r.ReadUint(prefix); err != nil {
 					t.Fatal(err)
 				}
-				old, err := r.PushLimit(len(s))
-				if err != nil {
+				if err := r.PushLimit(len(s)); err != nil {
 					t.Fatal(err)
 				}
 				v, err := DecodeEGPRSTimeslotLinkQualityMeasurementsType2IEFrom(r)
@@ -162,7 +161,7 @@ func TestTimeslotType2BoundsAndOffsets(t *testing.T) {
 				if r.Position() != prefix+len(s) {
 					t.Fatal("wrong bounded position")
 				}
-				if err := r.PopLimit(old); err != nil {
+				if err := r.PopLimit(); err != nil {
 					t.Fatal(err)
 				}
 				got, err := r.ReadUint(5)
@@ -172,7 +171,7 @@ func TestTimeslotType2BoundsAndOffsets(t *testing.T) {
 			}
 			for cut := range len(s) {
 				r := runtime.NewReader(qualityPack(s))
-				if _, err := r.PushLimit(cut); err != nil {
+				if err := r.PushLimit(cut); err != nil {
 					t.Fatal(err)
 				}
 				_, err := DecodeEGPRSTimeslotLinkQualityMeasurementsType2IEFrom(r)

@@ -23,16 +23,3 @@ func checkGeneratedCapabilitySender(file citationFile, fn *ast.FuncDecl) error {
 	}
 	return nil
 }
-
-// The foreign decoder advances the same bounded Reader; no fork is made and
-// the two snapshots remain unchanged until the successful receipt is stored.
-func checkGeneratedCapabilitySpan(file citationFile, fn *ast.FuncDecl) bool {
-	if fn.Type.Params == nil || len(fn.Type.Params.List) != 1 || generatedNodeText(file, fn.Type.Params.List[0]) != "r*runtime.Reader" {
-		return false
-	}
-	if fn.Type.Results == nil || len(fn.Type.Results.List) != 2 || generatedNodeText(file, fn.Type.Results.List[0]) != "msrac.MSRACapabilityValuePartStruct" || generatedNodeText(file, fn.Type.Results.List[1]) != "error" {
-		return false
-	}
-	const expected = "{senderStart:=r.Position()senderVirtual:=r.VirtualBits()v,err:=msrac.DecodeMSRACapabilityValuePartStructFrom(r)iferr!=nil{returnv,err}v.Wire.BitsConsumed=r.Position()-senderStartv.Wire.ImplicitZeros=r.VirtualBits()-senderVirtualreturnv,nil}"
-	return generatedNodeText(file, fn.Body) == expected
-}

@@ -51,8 +51,7 @@ func TestAdditionalPFCDependency(t *testing.T) {
 					if _, err = r.ReadUint(phase); err != nil {
 						t.Fatal(err)
 					}
-					old, err := r.PushLimit(want)
-					if err != nil {
+					if err := r.PushLimit(want); err != nil {
 						t.Fatal(err)
 					}
 					got, err := subject.DecodeAdditionalPFCsStructFrom(r)
@@ -62,7 +61,7 @@ func TestAdditionalPFCDependency(t *testing.T) {
 					if withNPM && *got.NPMTransferTime != 31 {
 						t.Fatal("NPM value")
 					}
-					if err = r.PopLimit(old); err != nil {
+					if err := r.PopLimit(); err != nil {
 						t.Fatal(err)
 					}
 					sentinel, err := r.ReadUint(3)

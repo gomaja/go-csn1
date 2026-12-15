@@ -119,8 +119,7 @@ func TestChannelRequestDescription2ReleaseArms(t *testing.T) {
 							if _, err := r.ReadUint(phase); err != nil {
 								t.Fatal(err)
 							}
-							old, err := r.PushLimit(len(body))
-							if err != nil {
+							if err := r.PushLimit(len(body)); err != nil {
 								t.Fatal(err)
 							}
 							v, err := DecodeChannelRequestDescription2ValuePartFrom(r)
@@ -138,11 +137,7 @@ func TestChannelRequestDescription2ReleaseArms(t *testing.T) {
 								t.Fatal("PFI lost")
 							}
 							checkChannelRequestCapabilities(t, v, depth, terminal == 1)
-							layout, sealErr := runtime.SealBits(v, runtime.BitString{Bytes: channelRequestPack(bits), BitLength: len(bits)}, len(bits), runtime.BitString{}, r.Wire())
-							if sealErr != nil {
-								t.Fatal(sealErr)
-							}
-							if err := r.PopLimit(old); err != nil {
+							if err := r.PopLimit(); err != nil {
 								t.Fatal(err)
 							}
 							sentinel, err := r.ReadUint(5)
@@ -155,21 +150,19 @@ func TestChannelRequestDescription2ReleaseArms(t *testing.T) {
 									value = runtime.Canonical(v)
 								}
 								w := runtime.NewWriter()
-								w.WithWire(layout)
 								if canonical {
 									w.WithWire(runtime.CanonicalTo(value, len(bits)).Wire)
 								}
 								if err := w.WriteLiteral(prefix); err != nil {
 									t.Fatal(err)
 								}
-								bound, err := w.PushLimit(len(body))
-								if err != nil {
+								if err := w.PushLimit(len(body)); err != nil {
 									t.Fatal(err)
 								}
 								if err := EncodeChannelRequestDescription2ValuePartTo(w, value); err != nil {
 									t.Fatalf("canonical=%v: %v", canonical, err)
 								}
-								if err := w.PopLimit(bound); err != nil {
+								if err := w.PopLimit(); err != nil {
 									t.Fatal(err)
 								}
 								encoded, err := w.FinishBits(runtime.BitString{})
@@ -179,14 +172,16 @@ func TestChannelRequestDescription2ReleaseArms(t *testing.T) {
 							}
 							v.PACKETESTABLISHMENTCAUSE = uint8(cause) ^ 3
 							w := runtime.NewWriter()
-							w.WithWire(layout)
 							if err := w.WriteLiteral(prefix); err != nil {
 								t.Fatal(err)
 							}
-							if _, err := w.PushLimit(len(body)); err != nil {
+							if err := w.PushLimit(len(body)); err != nil {
 								t.Fatal(err)
 							}
 							if err := EncodeChannelRequestDescription2ValuePartTo(w, v); err != nil {
+								t.Fatal(err)
+							}
+							if err := w.PopLimit(); err != nil {
 								t.Fatal(err)
 							}
 							edited, err := w.FinishBits(runtime.BitString{})
@@ -239,16 +234,14 @@ func FuzzChannelRequestDescription2(f *testing.F) {
 		if err != nil {
 			return
 		}
-		layout, err := runtime.SealBits(v, runtime.BitString{Bytes: data, BitLength: bits}, bits, runtime.BitString{}, r.Wire())
-		if err != nil {
-			t.Fatal(err)
-		}
 		w := runtime.NewWriter()
-		w.WithWire(layout)
-		if _, err := w.PushLimit(bits); err != nil {
+		if err := w.PushLimit(bits); err != nil {
 			t.Fatal(err)
 		}
 		if err := EncodeChannelRequestDescription2ValuePartTo(w, v); err != nil {
+			t.Fatal(err)
+		}
+		if err := w.PopLimit(); err != nil {
 			t.Fatal(err)
 		}
 		encoded, err := w.FinishBits(runtime.BitString{})

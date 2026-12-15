@@ -69,7 +69,7 @@ func TestTypedManualNestedOperations(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			r := runtime.NewReader(append(append([]byte{0xff}, tc.wire...), 0xa5))
 			_, _ = r.ReadUint(8)
-			if _, err := r.PushLimit(len(tc.wire) * 8); err != nil {
+			if err := r.PushLimit(len(tc.wire) * 8); err != nil {
 				t.Fatal(err)
 			}
 			v, err := tc.from(r)
@@ -112,7 +112,9 @@ func TestManualNestedErrorsAreAbsolute(t *testing.T) {
 	}
 	r = runtime.NewReader([]byte{0xff, 0x1a, 0x13})
 	_, _ = r.ReadUint(8)
-	_, _ = r.PushLimit(16)
+	if err := r.PushLimit(16); err != nil {
+		t.Fatal(err)
+	}
 	_, err = DecodeGERANPSFrom(r)
 	if !errors.As(err, &op) || !errors.As(err, &de) || op.Location.BitOffset != baseDecode.Offset+8 || de.Offset != baseDecode.Offset+8 {
 		t.Fatalf("nested capability origin: %+v; base %+v", err, baseError)

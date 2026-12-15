@@ -218,8 +218,7 @@ func TestFollowingSentinel(t *testing.T) {
 		if _, err := r.ReadUint(14); err != nil {
 			t.Fatal(err)
 		}
-		old, err := r.PushLimit(170)
-		if err != nil {
+		if err := r.PushLimit(170); err != nil {
 			t.Fatal(err)
 		}
 		got, err := DecodePACKETENHANCEDMEASUREMENTREPORTMessageContentFrom(r)
@@ -230,7 +229,7 @@ func TestFollowingSentinel(t *testing.T) {
 		if len(*reports(got)) != 128 {
 			t.Fatalf("physical bitmap positions %d", len(*reports(got)))
 		}
-		if err := r.PopLimit(old); err != nil {
+		if err := r.PopLimit(); err != nil {
 			t.Fatal(err)
 		}
 		sentinel, err := r.ReadUint(3)
@@ -329,8 +328,7 @@ func TestReplayedSignificantCarrier(t *testing.T) {
 	if _, err := r.ReadUint(14); err != nil {
 		t.Fatal(err)
 	}
-	old, err := r.PushLimit(170)
-	if err != nil {
+	if err := r.PushLimit(170); err != nil {
 		t.Fatal(err)
 	}
 	var decoded runtime.Decoded[PACKETENHANCEDMEASUREMENTREPORTMessageContent]
@@ -353,7 +351,7 @@ func TestReplayedSignificantCarrier(t *testing.T) {
 	if !found {
 		t.Fatal("root descriptor absent")
 	}
-	if err := r.PopLimit(old); err != nil {
+	if err := r.PopLimit(); err != nil {
 		t.Fatal(err)
 	}
 	sentinel, err := r.ReadUint(3)
@@ -561,14 +559,13 @@ func TestSignificantExtentAndCompletion(t *testing.T) {
 		if _, err := r.ReadUint(14); err != nil {
 			t.Fatal(err)
 		}
-		old, err := r.PushLimit(170)
-		if err != nil {
+		if err := r.PushLimit(170); err != nil {
 			t.Fatal(err)
 		}
 		if _, err := DecodePACKETENHANCEDMEASUREMENTREPORTMessageContentFrom(r); err != nil {
 			t.Fatal(err)
 		}
-		if err := r.PopLimit(old); err != nil {
+		if err := r.PopLimit(); err != nil {
 			t.Fatal(err)
 		}
 		if sentinel, err := r.ReadUint(3); err != nil || sentinel != 5 {

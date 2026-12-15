@@ -52,7 +52,7 @@ func TestManualReadersRejectBelowMinimumExtent(t *testing.T) {
 				t.Fatal("byte decoder accepted a shorter container")
 			}
 			r := runtime.NewReader(tc.data)
-			if _, err := r.PushLimit(tc.bits); err != nil {
+			if err := r.PushLimit(tc.bits); err != nil {
 				t.Fatal(err)
 			}
 			err := tc.decodeFrom(r)

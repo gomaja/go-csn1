@@ -83,17 +83,12 @@ func accessRejectEncode(t testing.TB, v controlmessages.PacketAccessRejectMessag
 	w := runtime.NewWriter()
 	if canonical {
 		w.WithWire(runtime.CanonicalTo(struct{ Wire runtime.WireInfo }{}, extent).Wire)
-		var err error
-		if _, err = w.PushLimit(extent); err != nil {
-			t.Fatal(err)
-		}
 		v = runtime.Canonical(v)
-	} else {
-		wire, err := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: data, BitLength: extent}, extent, runtime.BitString{}, r.Wire())
-		if err != nil {
-			t.Fatal(err)
-		}
-		w.WithWire(wire)
+	} else if r.Position() != extent {
+		t.Fatalf("received end %d, want %d", r.Position(), extent)
+	}
+	if err := w.PushLimit(extent); err != nil {
+		t.Fatal(err)
 	}
 	for i := 0; i < offset; i++ {
 		if err := w.WriteUint(uint64((data[i/8]>>uint(7-i%8))&1), 1); err != nil {
@@ -101,6 +96,9 @@ func accessRejectEncode(t testing.TB, v controlmessages.PacketAccessRejectMessag
 		}
 	}
 	if err := controlmessages.EncodePacketAccessRejectMessageContentTo(w, v); err != nil {
+		t.Fatal(err)
+	}
+	if err := w.PopLimit(); err != nil {
 		t.Fatal(err)
 	}
 	out, err := w.FinishBits(runtime.BitString{})
@@ -359,8 +357,7 @@ func TestClause1121NestedIgnoreKeepsPrefixAndBound(t *testing.T) {
 				// A distinct octet follows the explicit caller extent in the same backing input.
 				bounded := accessRejectBits(t, bits+"11010101")
 				r, c := accessRejectReader(t, bounded, len(bits)+8, 14)
-				old, err := r.PushLimit(len(bits) - 14)
-				if err != nil {
+				if err := r.PushLimit(len(bits) - 14); err != nil {
 					t.Fatal(err)
 				}
 				v, err := controlmessages.DecodePacketAccessRejectMessageContentFrom(r)
@@ -391,7 +388,7 @@ func TestClause1121NestedIgnoreKeepsPrefixAndBound(t *testing.T) {
 				if len(report.Regions) != 1 || report.Regions[0].Label != runtime.Ignore || report.Regions[0].Location.BitOffset != start || report.Regions[0].Location.Width != len(bad) {
 					t.Fatalf("receiver report %+v", report)
 				}
-				if err = r.PopLimit(old); err != nil {
+				if err := r.PopLimit(); err != nil {
 					t.Fatal(err)
 				}
 				sentinel, err := r.ReadUint(8)
@@ -408,7 +405,7 @@ func TestClause1121NestedIgnoreKeepsPrefixAndBound(t *testing.T) {
 				fresh := runtime.Canonical(v)
 				w := runtime.NewWriter()
 				w.WithWire(runtime.CanonicalTo(struct{ Wire runtime.WireInfo }{}, len(bits)).Wire)
-				if _, err = w.PushLimit(len(bits)); err != nil {
+				if err := w.PushLimit(len(bits)); err != nil {
 					t.Fatal(err)
 				}
 				if err = w.WriteUint(0, 14); err != nil {
@@ -722,7 +719,7 @@ func TestClause1121EditsAfterNestedIgnoreFail(t *testing.T) {
 		t.Fatal("accepted prefix absent")
 	}
 	accessRejectEqual(t, accessRejectEncode(t, v, data, len(bits), 14, r, false), data, len(bits))
-	wire, err := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: data, BitLength: len(bits)}, len(bits), runtime.BitString{}, r.Wire())
+	wire, err := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: data, BitLength: len(bits)}, len(bits), runtime.BitString{}, runtime.WireInfo{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -864,7 +861,7 @@ func positionContentFixture(t testing.TB, data []byte, bits int) ([]byte, int) {
 	if err := w.WriteUint(0, 14); err != nil {
 		t.Fatal(err)
 	}
-	if err := w.WriteBitString(runtime.BitString{Bytes: data, BitLength: bits}, bits); err != nil {
+	if err := w.WriteBitString(runtime.BitString{Bytes: data[:(bits+7)/8], BitLength: bits}, bits); err != nil {
 		t.Fatal(err)
 	}
 	raw, err := w.FinishBits(runtime.BitString{})

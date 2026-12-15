@@ -239,7 +239,7 @@ func measurementContentReader(t testing.TB, data []byte, bits int) *runtime.Read
 	if err := w.WriteUint(0, 14); err != nil {
 		t.Fatal(err)
 	}
-	if err := w.WriteBitString(runtime.BitString{Bytes: data, BitLength: bits}, bits); err != nil {
+	if err := w.WriteBitString(runtime.BitString{Bytes: data[:(bits+7)/8], BitLength: bits}, bits); err != nil {
 		t.Fatal(err)
 	}
 	raw, err := w.FinishBits(runtime.BitString{})
@@ -437,12 +437,7 @@ func TestClause1129CompleteUplinkBlocks(t *testing.T) {
 			if r.Position() != total {
 				t.Fatalf("position %d", r.Position())
 			}
-			wire, err := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: data, BitLength: total}, total, runtime.BitString{}, r.Wire())
-			if err != nil {
-				t.Fatal(err)
-			}
 			w := runtime.NewWriter()
-			w.WithWire(wire)
 			if err = w.WriteUint(0x40, 8); err != nil {
 				t.Fatal(err)
 			}
@@ -463,7 +458,7 @@ func TestClause1129CompleteUplinkBlocks(t *testing.T) {
 			}
 			cw := runtime.NewWriter()
 			cw.WithWire(runtime.CanonicalTo(struct{ Wire runtime.WireInfo }{}, extent).Wire)
-			if _, err = cw.PushLimit(extent); err != nil {
+			if err := cw.PushLimit(extent); err != nil {
 				t.Fatal(err)
 			}
 			if err = cw.WriteUint(0x40, 8); err != nil {
@@ -473,6 +468,9 @@ func TestClause1129CompleteUplinkBlocks(t *testing.T) {
 				t.Fatal(err)
 			}
 			if err = measurementreport.EncodePacketMeasurementReportMessageContentTo(cw, fresh); err != nil {
+				t.Fatal(err)
+			}
+			if err := cw.PopLimit(); err != nil {
 				t.Fatal(err)
 			}
 			canonical, err := cw.FinishBits(runtime.BitString{})
@@ -489,7 +487,6 @@ func TestClause1129CompleteUplinkBlocks(t *testing.T) {
 			}
 			v.TLLIGRNTI ^= 1
 			ew := runtime.NewWriter()
-			ew.WithWire(wire)
 			if err = ew.WriteUint(0x40, 8); err != nil {
 				t.Fatal(err)
 			}
@@ -524,17 +521,16 @@ func TestClause1129NullTruncationAndSentinel(t *testing.T) {
 		}
 		raw := measurementBits(t, s+"101011")
 		r := measurementContentReader(t, raw, len(s)+6)
-		prior, err := r.PushLimit(len(s))
-		if err != nil {
+		if err := r.PushLimit(len(s)); err != nil {
 			t.Fatal(err)
 		}
-		if _, err = measurementreport.DecodePacketMeasurementReportMessageContentFrom(r); err != nil {
+		if _, err := measurementreport.DecodePacketMeasurementReportMessageContentFrom(r); err != nil {
 			t.Fatalf("release%d null: %v", rel, err)
 		}
 		if r.Position() != 14+len(s) {
 			t.Fatalf("release%d crossed limit", rel)
 		}
-		if err = r.PopLimit(prior); err != nil {
+		if err := r.PopLimit(); err != nil {
 			t.Fatal(err)
 		}
 		sentinel, err := r.ReadUint(6)
@@ -664,8 +660,7 @@ func TestClause1129PaddingPhasesAndEdits(t *testing.T) {
 		if _, err = r.ReadUint(phase); err != nil {
 			t.Fatal(err)
 		}
-		prior, err := r.PushLimit(len(s) - phase)
-		if err != nil {
+		if err := r.PushLimit(len(s) - phase); err != nil {
 			t.Fatal(err)
 		}
 		v, err := measurementreport.DecodePacketMeasurementReportMessageContentFrom(r)
@@ -688,7 +683,7 @@ func TestClause1129PaddingPhasesAndEdits(t *testing.T) {
 			t.Fatalf("phase%d: %v", phase, err)
 		}
 		checkMeasurement(t, c, v)
-		if err = r.PopLimit(prior); err != nil {
+		if err := r.PopLimit(); err != nil {
 			t.Fatal(err)
 		}
 		sentinel, err := r.ReadUint(6)
@@ -699,7 +694,7 @@ func TestClause1129PaddingPhasesAndEdits(t *testing.T) {
 		fresh.NCMeasurementReport.RXLEVSERVINGCELL = 44
 		w := runtime.NewWriter()
 		w.WithWire(runtime.CanonicalTo(struct{ Wire runtime.WireInfo }{}, len(s)).Wire)
-		if _, err = w.PushLimit(len(s)); err != nil {
+		if err := w.PushLimit(len(s)); err != nil {
 			t.Fatal(err)
 		}
 		for i := 0; i < phase; i++ {
@@ -708,6 +703,9 @@ func TestClause1129PaddingPhasesAndEdits(t *testing.T) {
 			}
 		}
 		if err = measurementreport.EncodePacketMeasurementReportMessageContentTo(w, fresh); err != nil {
+			t.Fatal(err)
+		}
+		if err := w.PopLimit(); err != nil {
 			t.Fatal(err)
 		}
 		out, err := w.FinishBits(runtime.BitString{})
@@ -801,12 +799,7 @@ func TestClause1129PaddingIgnoreKeepsPrefix(t *testing.T) {
 	if len(report.Regions) != 1 || report.Regions[0].Label != runtime.Ignore || r.Position() != 184 {
 		t.Fatalf("padding Ignore report %+v at %d", report, r.Position())
 	}
-	wire, err := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: data, BitLength: 184}, 184, runtime.BitString{}, r.Wire())
-	if err != nil {
-		t.Fatal(err)
-	}
 	w := runtime.NewWriter()
-	w.WithWire(wire)
 	if err = w.WriteUint(0x40, 8); err != nil {
 		t.Fatal(err)
 	}

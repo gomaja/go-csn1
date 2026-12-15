@@ -20,11 +20,10 @@ func encodeRemainder(w *runtime.Writer, v []uint8) error {
 		}
 	}
 	if remaining < 0 { return fmt.Errorf("%w: whole-octet remainder requires a containing extent", runtime.ErrContextRequired) }
-	oldBound, err := w.PushLimit(remaining / 8 * 8)
-	if err != nil { return err }
+	if err := w.PushLimit(remaining / 8 * 8); err != nil { return err }
 	if len(v) != remaining / 8 { return w.LengthBoundError("whole-octet remainder must fill every complete octet") }
 	for _, element := range v { if err := encodeOctet(w, element); err != nil { return err } }
-	return w.PopLimit(oldBound)
+	return w.PopLimit()
 }`
 	for _, tc := range []struct {
 		name        string
@@ -61,7 +60,7 @@ func encodeRemainder(w *runtime.Writer, v []uint8) error {
 				text = strings.Replace(text, tc.old, tc.replacement, 1)
 			}
 			if tc.name == "unrelated subtraction" {
-				text = strings.Replace(text, "return w.PopLimit(oldBound)\n}", "_ = bits - w.Position(); return w.PopLimit(oldBound)\n}", 1)
+				text = strings.Replace(text, "return w.PopLimit()\n}", "_ = bits - w.Position(); return w.PopLimit()\n}", 1)
 			}
 			root := t.TempDir()
 			if err := os.WriteFile(filepath.Join(root, "generated.go"), []byte(text), 0600); err != nil {
@@ -99,17 +98,17 @@ func encodeRemainder(w *runtime.Writer,v []uint8)error{
  if target,present:=w.RemainingCanonicalTarget();present&&(remaining<0||target<remaining){remaining=target}
  if remaining<0{if bits,received:=w.ReceivedBits();received{if bits<0||bits>1048576||w.Position()<0||w.Position()>bits{return w.ComponentError(runtime.InvalidValue,"Octets",0,fmt.Errorf("invalid received whole-octet remainder extent"))};remaining=bits-w.Position()}}
  if remaining<0{return w.ComponentError(runtime.InvalidValue,"Octets",0,fmt.Errorf("%w: whole-octet remainder requires a containing extent",runtime.ErrContextRequired))}
- oldBound,err:=w.PushLimit(remaining/8*8);if err!=nil{return err}
+ if err:=w.PushLimit(remaining/8*8);err!=nil{return err}
  if len(v)!=remaining/8{return w.LengthBoundError("whole-octet remainder must fill every complete octet")}
  for _,element:=range v{if err:=encodeOctet(w,element);err!=nil{return err}}
- return w.PopLimit(oldBound)
+ return w.PopLimit()
 }`
 	for _, tc := range []struct{ name, old, replacement string }{
 		{name: "located missing extent"},
 		{"wrong location path", `"Octets",0,fmt.Errorf("%w:`, `"Other",0,fmt.Errorf("%w:`},
 		{"wrong location kind", `"Octets",0,fmt.Errorf("%w:`, `"Octets",1,fmt.Errorf("%w:`},
 		{"missing canonical minimum", `if target,present:=w.RemainingCanonicalTarget();present&&(remaining<0||target<remaining){remaining=target}`, ``},
-		{"missing bound", `oldBound,err:=w.PushLimit(remaining/8*8)`, `oldBound,err:=unbounded()`},
+		{"missing bound", `err:=w.PushLimit(remaining/8*8)`, `err:=unbounded()`},
 		{"nonrejecting wrapper", `return w.ComponentError(runtime.InvalidValue,"Octets",0,fmt.Errorf("%w: whole-octet remainder requires a containing extent",runtime.ErrContextRequired))`, `_ = w.ComponentError(runtime.InvalidValue,"Octets",0,fmt.Errorf("%w: whole-octet remainder requires a containing extent",runtime.ErrContextRequired))`},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

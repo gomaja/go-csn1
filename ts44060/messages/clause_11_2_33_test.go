@@ -30,11 +30,10 @@ func checkAccessBoundaries(t *testing.T, d runtime.Descriptor, bits int) {
 			if _, err := r.ReadUint(prefix); err != nil {
 				t.Fatal(err)
 			}
-			old, err := r.PushLimit(width)
-			if err != nil {
+			if err := r.PushLimit(width); err != nil {
 				t.Fatal(err)
 			}
-			_, err = d.DecodeFrom(r)
+			_, err := d.DecodeFrom(r)
 			if width < bits {
 				var located *runtime.OperationError
 				if err == nil || !errors.As(err, &located) {
@@ -47,7 +46,7 @@ func checkAccessBoundaries(t *testing.T, d runtime.Descriptor, bits int) {
 				t.Fatalf("exact bound prefix %d: position %d error %v", prefix, r.Position(), err)
 			}
 			position := r.Position()
-			if err := r.PopLimit(old); err != nil {
+			if err := r.PopLimit(); err != nil {
 				t.Fatal(err)
 			}
 			if r.Position() != position {

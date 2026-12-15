@@ -43,14 +43,13 @@ func TestECDummyAssignedMessageType(t *testing.T) {
 			t.Fatal(err)
 		}
 		reader := runtime.NewReader(append(wire, 0xff))
-		old, err := reader.PushLimit(n * 8)
-		if err != nil {
+		if err := reader.PushLimit(n * 8); err != nil {
 			t.Fatal(err)
 		}
 		if _, err := DecodeECDummyMessageContentFrom(reader); err != nil {
 			t.Fatal(err)
 		}
-		if err := reader.PopLimit(old); err != nil {
+		if err := reader.PopLimit(); err != nil {
 			t.Fatal(err)
 		}
 		if reader.Position() != n*8 {

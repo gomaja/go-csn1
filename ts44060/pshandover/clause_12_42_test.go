@@ -42,11 +42,13 @@ func packed(bits string) []byte {
 	}
 	return data
 }
-func written(t testing.TB, v PSHandoverRadioResourcesIE, phase, extent int, wire runtime.WireInfo) []byte {
+func written(t testing.TB, v PSHandoverRadioResourcesIE, phase, extent int, canonical bool) []byte {
 	t.Helper()
 	w := runtime.NewWriter()
-	w.WithWire(wire)
-	if _, e := w.PushLimit(extent); e != nil {
+	if canonical {
+		w.WithWire(runtime.CanonicalTo(v, extent).Wire)
+	}
+	if e := w.PushLimit(extent); e != nil {
 		t.Fatal(e)
 	}
 	if e := w.WriteUint(0, phase); e != nil {
@@ -54,6 +56,9 @@ func written(t testing.TB, v PSHandoverRadioResourcesIE, phase, extent int, wire
 	}
 	if e := EncodePSHandoverRadioResourcesIETo(w, v); e != nil {
 		t.Fatal(e)
+	}
+	if err := w.PopLimit(); err != nil {
+		t.Fatal(err)
 	}
 	b, e := w.FinishBits(runtime.BitString{})
 	if e != nil || b.BitLength != extent {
@@ -109,8 +114,7 @@ func TestClause1242Standalone(t *testing.T) {
 				if _, e = rd.ReadUint(phase); e != nil {
 					t.Fatal(e)
 				}
-				old, e := rd.PushLimit(len(tc.Bits))
-				if e != nil {
+				if e := rd.PushLimit(len(tc.Bits)); e != nil {
 					t.Fatal(e)
 				}
 				v, e := DecodePSHandoverRadioResourcesIEFrom(rd)
@@ -151,29 +155,24 @@ func TestClause1242Standalone(t *testing.T) {
 						}
 					}
 				}
-				wire, e := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: raw, BitLength: extent}, extent, runtime.BitString{}, rd.Wire())
-				if e != nil {
-					t.Fatal(e)
-				}
-				got := written(t, v, phase, extent, wire)
+				got := written(t, v, phase, extent, false)
 				if !bytes.Equal(got, raw) {
 					t.Fatalf("replay %x want %x", got, raw)
 				}
 				cv := runtime.Canonical(v)
-				cw := runtime.CanonicalTo(struct{ Wire runtime.WireInfo }{}, extent).Wire
-				got = written(t, cv, phase, extent, cw)
+				got = written(t, cv, phase, extent, true)
 				if !bytes.Equal(got, raw) {
 					t.Fatalf("canonical %x want %x", got, raw)
 				}
 				cv.ARFCN = 342
-				edited := written(t, cv, phase, extent, cw)
+				edited := written(t, cv, phase, extent, true)
 				er, _ := runtime.NewChoiceReaderBits(edited, extent, nil)
 				_, _ = er.ReadUint(phase)
 				ev, e := DecodePSHandoverRadioResourcesIEFrom(er)
 				if e != nil || ev.ARFCN != 342 {
 					t.Fatalf("edit %+v %v", ev, e)
 				}
-				if e = rd.PopLimit(old); e != nil {
+				if e := rd.PopLimit(); e != nil {
 					t.Fatal(e)
 				}
 				sentinel, e := rd.ReadUint(3)
@@ -218,7 +217,7 @@ func FuzzClause1242(f *testing.F) {
 		if e != nil {
 			return
 		}
-		if _, e = rd.PushLimit(n - phase); e != nil {
+		if e := rd.PushLimit(n - phase); e != nil {
 			return
 		}
 		v, e := DecodePSHandoverRadioResourcesIEFrom(rd)
@@ -227,8 +226,7 @@ func FuzzClause1242(f *testing.F) {
 		}
 		used := rd.Position()
 		w := runtime.NewWriter()
-		w.WithWire(rd.Wire())
-		if _, e = w.PushLimit(n); e != nil {
+		if e := w.PushLimit(used); e != nil {
 			t.Fatal(e)
 		}
 		if e = w.WriteUint(prefix, phase); e != nil {
@@ -236,6 +234,9 @@ func FuzzClause1242(f *testing.F) {
 		}
 		if e = EncodePSHandoverRadioResourcesIETo(w, v); e != nil {
 			t.Fatal(e)
+		}
+		if err := w.PopLimit(); err != nil {
+			t.Fatal(err)
 		}
 		got, e := w.FinishBits(runtime.BitString{})
 		if e != nil || got.BitLength != used {
@@ -251,7 +252,7 @@ func FuzzClause1242(f *testing.F) {
 		c := runtime.NewReceiverCollector()
 		rr, _ := runtime.NewChoiceReaderBits(data, n, c)
 		_, _ = rr.ReadUint(phase)
-		if _, e = rr.PushLimit(n - phase); e != nil {
+		if e := rr.PushLimit(n - phase); e != nil {
 			t.Fatal(e)
 		}
 		reported, e := DecodePSHandoverRadioResourcesIEFrom(rr)
@@ -334,7 +335,7 @@ func TestClause1242TruncationAndChangedAllocation(t *testing.T) {
 		global := value.GPRSModeChoice.GPRSMode.GPRSMode.GlobalTimeslotDescriptionGroup
 		global.GlobalTimeslotDescription.MSTIMESLOTALLOCATIONChoice.MSTIMESLOTALLOCATION.MSTIMESLOTALLOCATION = 0xe0
 		w := runtime.NewWriter()
-		if _, err := w.PushLimit(len(tc.Bits) + 8); err != nil {
+		if err := w.PushLimit(len(tc.Bits) + 8); err != nil {
 			t.Fatal(err)
 		}
 		w.Set("N", 2)

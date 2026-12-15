@@ -152,8 +152,7 @@ func TestClause1126cUncompressedBoundGrowth(t *testing.T) {
 		prefix := fmt.Sprintf("000010%05b00%06b00", 21, 37) + "01" + "10" + fmt.Sprintf("%010b", 341) + "1"
 		bits := prefix + strings.Repeat("1", n)
 		r := acknowledgementReader(t, acknowledgementBits(bits+"10101"), len(bits)+5, 0)
-		old, err := r.PushLimit(len(bits))
-		if err != nil {
+		if err := r.PushLimit(len(bits)); err != nil {
 			t.Fatal(err)
 		}
 		v, err := DecodePacketDBPSCHDownlinkAckNackType2MessageFrom(r)
@@ -164,7 +163,7 @@ func TestClause1126cUncompressedBoundGrowth(t *testing.T) {
 		if len(bitmap) != n || cap(bitmap) > 2*n+16 || r.Position() != len(bits) {
 			t.Fatalf("bitmap length %d capacity %d position %d", len(bitmap), cap(bitmap), r.Position())
 		}
-		if err = r.PopLimit(old); err != nil {
+		if err := r.PopLimit(); err != nil {
 			t.Fatal(err)
 		}
 		sentinel, err := r.ReadUint(5)

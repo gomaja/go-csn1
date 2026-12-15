@@ -79,8 +79,7 @@ func TestClause11234ZeroFillScope(t *testing.T) {
 		end := 6 + n
 		c := runtime.NewReceiverCollector()
 		r, _ := runtime.NewChoiceReaderBits(raw, 24, c)
-		old, e := r.PushLimit(end)
-		if e != nil {
+		if e := r.PushLimit(end); e != nil {
 			t.Fatal(e)
 		}
 		v, e := controlmessages.DecodePhysicalInformationMessageContentFrom(r)
@@ -99,7 +98,7 @@ func TestClause11234ZeroFillScope(t *testing.T) {
 			t.Fatalf("cut %d fills %d", n, fills)
 		}
 		simpleControlReplay(t, raw, end, 0, r, func(w *runtime.Writer) error { return controlmessages.EncodePhysicalInformationMessageContentTo(w, v) })
-		if e = r.PopLimit(old); e != nil {
+		if e := r.PopLimit(); e != nil {
 			t.Fatal(e)
 		}
 		got, e := r.ReadUint(1)

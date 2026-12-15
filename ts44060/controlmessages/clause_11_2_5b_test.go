@@ -133,8 +133,7 @@ func TestClause1125bZeroFillScope(t *testing.T) {
 	raw := simpleControlBits(prefix, 184)
 	for end := 25; end <= len(prefix); end++ {
 		r, c := contentReader(t, raw, 184, runtime.RLCMACDownlink, 14)
-		old, e := r.PushLimit(end - 14)
-		if e != nil {
+		if e := r.PushLimit(end - 14); e != nil {
 			t.Fatal(e)
 		}
 		v, e := controlmessages.DecodePacketDBPSCHAssignmentMessageContentFrom(r)
@@ -160,7 +159,7 @@ func TestClause1125bZeroFillScope(t *testing.T) {
 		simpleControlReplay(t, raw, end, 14, r, func(w *runtime.Writer) error {
 			return controlmessages.EncodePacketDBPSCHAssignmentMessageContentTo(w, v)
 		})
-		if e = r.PopLimit(old); e != nil {
+		if e := r.PopLimit(); e != nil {
 			t.Fatal(e)
 		}
 		got, e := r.ReadUint(1)
@@ -181,8 +180,7 @@ func TestClause1125bZeroFillScope(t *testing.T) {
 	}
 	for end := 14; end < 25; end++ {
 		r, c := contentReader(t, raw, 184, runtime.RLCMACDownlink, 14)
-		_, e := r.PushLimit(end - 14)
-		if e != nil {
+		if e := r.PushLimit(end - 14); e != nil {
 			t.Fatal(e)
 		}
 		_, _ = controlmessages.DecodePacketDBPSCHAssignmentMessageContentFrom(r)
@@ -217,8 +215,7 @@ func TestClause1125bReceiverRegions(t *testing.T) {
 	}{{15, "10", runtime.DistributionPartError, false}, {20, "1000010101", runtime.AddressInformationPartError, true}, {184, "10000101011", runtime.MessageEscape, true}} {
 		raw := simpleControlBits("01000000001110"+tc.prefix, 184)
 		r, c := contentReader(t, raw, 184, runtime.RLCMACDownlink, 14)
-		_, e := r.PushLimit(tc.end - 14)
-		if e != nil {
+		if e := r.PushLimit(tc.end - 14); e != nil {
 			t.Fatal(e)
 		}
 		v, e := controlmessages.DecodePacketDBPSCHAssignmentMessageContentFrom(r)

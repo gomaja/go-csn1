@@ -92,8 +92,7 @@ func TestClause12_3_2EnclosingBitmapExtent(t *testing.T) {
 			if _, err := r.ReadUint(3); err != nil {
 				t.Fatal(err)
 			}
-			outer, err := r.PushLimit(len(payload))
-			if err != nil {
+			if err := r.PushLimit(len(payload)); err != nil {
 				t.Fatal(err)
 			}
 			value, err := DecodeFLOAckNackDescriptionIEFrom(r)
@@ -116,7 +115,7 @@ func TestClause12_3_2EnclosingBitmapExtent(t *testing.T) {
 			if r.Remaining() != 0 {
 				t.Fatalf("enclosing bits left: %d", r.Remaining())
 			}
-			if err := r.PopLimit(outer); err != nil {
+			if err := r.PopLimit(); err != nil {
 				t.Fatal(err)
 			}
 			marker, err := r.ReadUint(5)
@@ -127,14 +126,13 @@ func TestClause12_3_2EnclosingBitmapExtent(t *testing.T) {
 			if err := w.WriteUint(5, 3); err != nil {
 				t.Fatal(err)
 			}
-			bound, err := w.PushLimit(len(payload))
-			if err != nil {
+			if err := w.PushLimit(len(payload)); err != nil {
 				t.Fatal(err)
 			}
 			if err := EncodeFLOAckNackDescriptionIETo(w, runtime.Canonical(value)); err != nil {
 				t.Fatal(err)
 			}
-			if err := w.PopLimit(bound); err != nil {
+			if err := w.PopLimit(); err != nil {
 				t.Fatal(err)
 			}
 			if err := w.WriteUint(21, 5); err != nil {
@@ -148,7 +146,7 @@ func TestClause12_3_2EnclosingBitmapExtent(t *testing.T) {
 			// bits, rather than treating them as padding or a following field.
 			if n > 0 {
 				short := runtime.NewReader(clausePack(payload))
-				if _, err := short.PushLimit(len(payload) - 1); err != nil {
+				if err := short.PushLimit(len(payload) - 1); err != nil {
 					t.Fatal(err)
 				}
 				decoded, err := DecodeFLOAckNackDescriptionIEFrom(short)
@@ -174,7 +172,7 @@ func TestClause12_3_2BitmapAllocationGrowth(t *testing.T) {
 			goruntime.ReadMemStats(&before)
 			for range 16 {
 				reader := runtime.NewReader(wire)
-				if _, err := reader.PushLimit(13 + n); err != nil {
+				if err := reader.PushLimit(13 + n); err != nil {
 					t.Fatal(err)
 				}
 				value, err := DecodeFLOAckNackDescriptionIEFrom(reader)

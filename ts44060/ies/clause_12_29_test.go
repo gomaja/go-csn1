@@ -170,7 +170,7 @@ func checkCOMPACTReducedMAVectors(t *testing.T, clause, name string, typ reflect
 			}
 			for limit := 0; limit < vector.Bits; limit++ {
 				r := runtime.NewReader(wire)
-				if _, err := r.PushLimit(limit); err != nil {
+				if err := r.PushLimit(limit); err != nil {
 					t.Fatal(err)
 				}
 				if _, err := d.DecodeFrom(r); err == nil {
@@ -184,8 +184,7 @@ func checkCOMPACTReducedMAVectors(t *testing.T, clause, name string, typ reflect
 			if _, err := r.ReadUint(3); err != nil {
 				t.Fatal(err)
 			}
-			old, err := r.PushLimit(vector.Bits)
-			if err != nil {
+			if err := r.PushLimit(vector.Bits); err != nil {
 				t.Fatal(err)
 			}
 			bounded, err := d.DecodeFrom(r)
@@ -196,7 +195,7 @@ func checkCOMPACTReducedMAVectors(t *testing.T, clause, name string, typ reflect
 			if !runtime.SemanticallyEqual(boundedValue.Interface(), expected.Interface()) {
 				t.Fatal("bounded typed value differs")
 			}
-			if err := r.PopLimit(old); err != nil {
+			if err := r.PopLimit(); err != nil {
 				t.Fatal(err)
 			}
 			tail, err := r.ReadUint(5)

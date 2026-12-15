@@ -61,10 +61,10 @@ func checkGeneratedWholeOctetRemainder(file citationFile, fn *ast.FuncDecl, find
  if target,present:=w.RemainingCanonicalTarget();present&&(remaining<0||target<remaining){remaining=target}
  if remaining<0{if bits,received:=w.ReceivedBits();received{if bits<0||bits>1048576||w.Position()<0||w.Position()>bits{return w.ComponentError(runtime.InvalidValue,` + path + `,0,fmt.Errorf("invalid received whole-octet remainder extent"))};remaining=bits-w.Position()}}
  if remaining<0{return fmt.Errorf("%w: whole-octet remainder requires a containing extent",runtime.ErrContextRequired)}
- oldBound,err:=w.PushLimit(remaining/8*8);if err!=nil{return err}
+ if err:=w.PushLimit(remaining/8*8);err!=nil{return err}
  if len(v)!=remaining/8{return w.LengthBoundError("whole-octet remainder must fill every complete octet")}
  for _,element:=range v{if err:=` + child + `(w,element);err!=nil{return err}}
- return w.PopLimit(oldBound)}`
+ return w.PopLimit()}`
 	compact := strings.ReplaceAll(generatedWhitespace.ReplaceAllString(want, ""), ";", "")
 	// Source emission returns the context error directly; the location pass
 	// wraps exactly that return using the same authenticated component path.

@@ -79,7 +79,7 @@ func TestClause11232AdditionalCapabilities(t *testing.T) {
 				t.Fatal("canonical capability content changed")
 			}
 			v.MSRadioAccessCapability2.Entries[0].AccessTechnologyTypeChoice.AccessCapabilities.AccessTechnologyType = 2
-			edited := simpleControlWrite(t, raw, 14, 184, r.Wire(), func(w *runtime.Writer) error {
+			edited := simpleControlWrite(t, raw, 14, 184, func(w *runtime.Writer) error {
 				return controlmessages.EncodeAdditionalMSRadioAccessCapabilitiesMessageContentTo(w, v)
 			})
 			read, _ := contentReader(t, edited.Bytes, 184, runtime.RLCMACUplink, 11)
@@ -106,15 +106,14 @@ func TestClause11232CapabilityBounds(t *testing.T) {
 	// may read the sentinel after the exact message extent.
 	withSentinel := append(append([]byte(nil), raw...), 0xa0)
 	r, _ := runtime.NewChoiceReaderBits(withSentinel, 187, nil)
-	old, err := r.PushLimit(184)
-	if err != nil {
+	if err := r.PushLimit(184); err != nil {
 		t.Fatal(err)
 	}
 	_, _ = r.ReadUint(14)
-	if _, err = controlmessages.DecodeAdditionalMSRadioAccessCapabilitiesMessageContentFrom(r); err != nil {
+	if _, err := controlmessages.DecodeAdditionalMSRadioAccessCapabilitiesMessageContentFrom(r); err != nil {
 		t.Fatal(err)
 	}
-	if err = r.PopLimit(old); err != nil {
+	if err := r.PopLimit(); err != nil {
 		t.Fatal(err)
 	}
 	got, err := r.ReadUint(3)

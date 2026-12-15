@@ -164,8 +164,7 @@ func TestDLMCBounds(t *testing.T) {
 					if _, err := r.ReadUint(prefix); err != nil {
 						t.Fatal(err)
 					}
-					old, err := r.PushLimit(len(bits))
-					if err != nil {
+					if err := r.PushLimit(len(bits)); err != nil {
 						t.Fatal(err)
 					}
 					v, err := DecodeDLMCChannelQualityReportIEFrom(r)
@@ -176,7 +175,7 @@ func TestDLMCBounds(t *testing.T) {
 					if r.Position() != prefix+len(bits) {
 						t.Fatal("wrong limit")
 					}
-					if err = r.PopLimit(old); err != nil {
+					if err := r.PopLimit(); err != nil {
 						t.Fatal(err)
 					}
 					got, err := r.ReadUint(5)
@@ -186,7 +185,7 @@ func TestDLMCBounds(t *testing.T) {
 				}
 				for cut := range len(bits) {
 					r := runtime.NewReader(dlmcPack(bits))
-					if _, err := r.PushLimit(cut); err != nil {
+					if err := r.PushLimit(cut); err != nil {
 						t.Fatal(err)
 					}
 					if _, err := DecodeDLMCChannelQualityReportIEFrom(r); err == nil {

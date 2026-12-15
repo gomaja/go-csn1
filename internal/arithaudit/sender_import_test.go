@@ -226,3 +226,28 @@ func checkImportedSenderSource(t *testing.T, source, child string, want bool) {
 		}
 	}
 }
+
+func TestSenderCapturedPaddingReader(t *testing.T) {
+	data, err := os.ReadFile("../../ts44060/padding/generated.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	child := strings.ReplaceAll(string(data), "github.com/gomaja/go-csn1/runtime", "example.test/codec/runtime")
+	source := strings.Replace(senderEndingSequence, "package sample", "package sample\nimport dep \"example.test/codec/child\"", 1)
+	source = strings.Replace(source, "value,err:=r.ReadUint(3);return uint8(value),err", "return dep.DecodePaddingBitsFrom(r)", 1)
+	for _, tc := range []struct{ name, old, replacement string }{
+		{name: "published capture"},
+		{"swapped reader", "valueWire(r, start, before, false)", "valueWire(start, r, before, false)"},
+		{"snapshot committed", "v.Wire = wire", "r.Commit(start); v.Wire = wire"},
+		{"helper rewind", "r.ValueWire(origin, before, includeTail)", "r.ValueWire(origin, before, includeTail); r.Commit(origin)"},
+		{"component rewind", "return decodePaddingBits(r)", "r.Commit(other); return decodePaddingBits(r)"},
+		{"foreign runtime", "example.test/codec/runtime", "example.test/other/runtime"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if !strings.Contains(child, tc.old) {
+				t.Fatalf("missing mutation target %q", tc.old)
+			}
+			checkImportedSenderSource(t, source, strings.Replace(child, tc.old, tc.replacement, 1), tc.old == "")
+		})
+	}
+}

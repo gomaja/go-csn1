@@ -191,7 +191,7 @@ func ecRRBound(t *testing.T, wire []byte, minimum int, decode func(*runtime.Read
 	t.Helper()
 	for cut := 0; cut < minimum; cut++ {
 		r := runtime.NewReader(wire)
-		if _, err := r.PushLimit(cut); err != nil {
+		if err := r.PushLimit(cut); err != nil {
 			t.Fatal(err)
 		}
 		if err := decode(r); err == nil {
@@ -202,8 +202,7 @@ func ecRRBound(t *testing.T, wire []byte, minimum int, decode func(*runtime.Read
 		}
 	}
 	r := runtime.NewReader(append(bytes.Clone(wire), 0xa5))
-	old, err := r.PushLimit(len(wire) * 8)
-	if err != nil {
+	if err := r.PushLimit(len(wire) * 8); err != nil {
 		t.Fatal(err)
 	}
 	if err := decode(r); err != nil {
@@ -212,7 +211,7 @@ func ecRRBound(t *testing.T, wire []byte, minimum int, decode func(*runtime.Read
 	if r.Position() != len(wire)*8 {
 		t.Fatalf("consumed %d", r.Position())
 	}
-	if err := r.PopLimit(old); err != nil {
+	if err := r.PopLimit(); err != nil {
 		t.Fatal(err)
 	}
 	v, err := r.ReadUint(8)

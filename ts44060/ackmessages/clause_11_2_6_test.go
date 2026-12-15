@@ -48,7 +48,7 @@ func acknowledgementWrite(t testing.TB, bits string, origin int, wire runtime.Wi
 	t.Helper()
 	w := runtime.NewWriter()
 	w.WithWire(wire)
-	if _, err := w.PushLimit(len(bits)); err != nil {
+	if err := w.PushLimit(len(bits)); err != nil {
 		t.Fatal(err)
 	}
 	for _, b := range bits[:origin] {
@@ -58,6 +58,9 @@ func acknowledgementWrite(t testing.TB, bits string, origin int, wire runtime.Wi
 	}
 	if err := encode(w); err != nil {
 		return nil, err
+	}
+	if err := w.PopLimit(); err != nil {
+		t.Fatal(err)
 	}
 	out, err := w.FinishBits(runtime.BitString{})
 	if err == nil && out.BitLength != len(bits) {
@@ -75,7 +78,7 @@ func checkAcknowledgement[T any](t *testing.T, bits string, origin, minimum, edi
 		t.Fatalf("decode position %d want %d: %v", r.Position(), len(bits), err)
 	}
 	inspect(value)
-	wire, err := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: raw, BitLength: len(bits)}, len(bits), runtime.BitString{}, r.Wire())
+	wire, err := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: raw, BitLength: len(bits)}, len(bits), runtime.BitString{}, runtime.WireInfo{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -132,8 +135,7 @@ func checkAcknowledgement[T any](t *testing.T, bits string, origin, minimum, edi
 	for _, phase := range []int{0, 1, 2, 3, 4, 5, 6, 7, 14, 22} {
 		frame := strings.Repeat("1", phase) + bits[origin:] + "10101"
 		rd := acknowledgementReader(t, acknowledgementBits(frame), len(frame), phase)
-		old, err := rd.PushLimit(len(bits) - origin)
-		if err != nil {
+		if err := rd.PushLimit(len(bits) - origin); err != nil {
 			t.Fatal(err)
 		}
 		// Padding depends on the absolute coordinate. Replaying the body at a different
@@ -160,7 +162,7 @@ func checkAcknowledgement[T any](t *testing.T, bits string, origin, minimum, edi
 		if rd.Position() != phase+len(bits)-origin {
 			t.Fatalf("phase %d consumed sentinel", phase)
 		}
-		if err = rd.PopLimit(old); err != nil {
+		if err := rd.PopLimit(); err != nil {
 			t.Fatal(err)
 		}
 		sentinel, err := rd.ReadUint(5)
@@ -284,7 +286,7 @@ func TestClause1126ReleaseGates(t *testing.T) {
 				// preceding zero survives; a requested longer byte extent must refuse.
 				w := runtime.NewWriter()
 				w.WithWire(runtime.CanonicalTo(struct{ Wire runtime.WireInfo }{}, len(prefix)+1).Wire)
-				if _, e := w.PushLimit(len(prefix) + 1); e != nil {
+				if e := w.PushLimit(len(prefix) + 1); e != nil {
 					t.Fatal(e)
 				}
 				for _, b := range bits[:14] {
@@ -294,6 +296,9 @@ func TestClause1126ReleaseGates(t *testing.T) {
 				}
 				if e := EncodePacketDownlinkAckNackMessageContentTo(w, fresh); e != nil {
 					t.Fatal(e)
+				}
+				if err := w.PopLimit(); err != nil {
+					t.Fatal(err)
 				}
 				out, e := w.FinishBits(runtime.BitString{})
 				if e != nil || out.BitLength != len(prefix)+1 || !bytes.Equal(out.Bytes, acknowledgementBits(bits[:len(prefix)+1])) {
@@ -316,7 +321,7 @@ func TestClause1126ReleaseGates(t *testing.T) {
 					}
 				}
 			}
-			wire, err := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: acknowledgementBits(bits), BitLength: len(bits)}, len(bits), runtime.BitString{}, r.Wire())
+			wire, err := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: acknowledgementBits(bits), BitLength: len(bits)}, len(bits), runtime.BitString{}, runtime.WireInfo{})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -415,7 +420,7 @@ func FuzzClause1126DownlinkAcknowledgementReplay(f *testing.F) {
 		if err != nil {
 			return
 		}
-		wire, err := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: raw, BitLength: 184}, 184, runtime.BitString{}, r.Wire())
+		wire, err := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: raw, BitLength: 184}, 184, runtime.BitString{}, runtime.WireInfo{})
 		if err != nil {
 			t.Fatal(err)
 		}

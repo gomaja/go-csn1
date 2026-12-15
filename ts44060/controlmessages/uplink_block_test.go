@@ -58,7 +58,7 @@ func encodeUplinkContent(t testing.TB, data []byte, extent int, wire runtime.Wir
 	t.Helper()
 	w := runtime.NewWriter()
 	w.WithWire(wire)
-	if _, e := w.PushLimit(extent); e != nil {
+	if e := w.PushLimit(extent); e != nil {
 		t.Fatal(e)
 	}
 	if e := w.WriteUint(uint64(data[0]), 8); e != nil {
@@ -70,6 +70,9 @@ func encodeUplinkContent(t testing.TB, data []byte, extent int, wire runtime.Wir
 	if e := encode(w); e != nil {
 		t.Fatal(e)
 	}
+	if err := w.PopLimit(); err != nil {
+		t.Fatal(err)
+	}
 	out, e := w.FinishBits(runtime.BitString{})
 	if e != nil || out.BitLength != extent {
 		t.Fatalf("extent %d: %v", out.BitLength, e)
@@ -79,11 +82,10 @@ func encodeUplinkContent(t testing.TB, data []byte, extent int, wire runtime.Wir
 
 func uplinkReplay(t testing.TB, data []byte, r *runtime.Reader, encode func(*runtime.Writer) error) {
 	t.Helper()
-	wire, e := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: data, BitLength: 184}, 184, runtime.BitString{}, r.Wire())
-	if e != nil {
-		t.Fatal(e)
+	if r.Position() != 184 {
+		t.Fatalf("received end %d, want 184", r.Position())
 	}
-	if got := encodeUplinkContent(t, data, 184, wire, encode); !bytes.Equal(got, data) {
+	if got := encodeUplinkContent(t, data, 184, runtime.WireInfo{}, encode); !bytes.Equal(got, data) {
 		t.Fatalf("replay %x want %x", got, data)
 	}
 }

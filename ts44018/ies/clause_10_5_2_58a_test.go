@@ -125,8 +125,7 @@ func TestMBMSSessionParametersListValuePartPublication(t *testing.T) {
 				if _, e = reader.ReadUint(phase); e != nil {
 					t.Fatal(e)
 				}
-				old, e := reader.PushLimit(vector.bits)
-				if e != nil {
+				if e := reader.PushLimit(vector.bits); e != nil {
 					t.Fatal(e)
 				}
 				bounded, e := descriptor.DecodeFrom(reader)
@@ -141,7 +140,7 @@ func TestMBMSSessionParametersListValuePartPublication(t *testing.T) {
 						t.Errorf("phase %d %s=%d want %d", phase, path, got, want)
 					}
 				}
-				if e = reader.PopLimit(old); e != nil {
+				if e := reader.PopLimit(); e != nil {
 					t.Fatal(e)
 				}
 				sentinel, e := reader.ReadUint(8)
@@ -151,7 +150,7 @@ func TestMBMSSessionParametersListValuePartPublication(t *testing.T) {
 			}
 			for cut := 0; cut < vector.semanticBits; cut++ {
 				r := runtime.NewReader(wire)
-				if _, e = r.PushLimit(cut); e != nil {
+				if e := r.PushLimit(cut); e != nil {
 					t.Fatal(e)
 				}
 				if _, e = descriptor.DecodeFrom(r); e == nil {
@@ -323,7 +322,7 @@ func TestMBMSSessionParametersListValuePartMinimum(t *testing.T) {
 		t.Fatalf("short sender extent %x %v", out, err)
 	}
 	reader := runtime.NewReader([]byte{0, 0})
-	if _, err = reader.PushLimit(8); err != nil {
+	if err := reader.PushLimit(8); err != nil {
 		t.Fatal(err)
 	}
 	if _, err = d.DecodeFrom(reader); err == nil {

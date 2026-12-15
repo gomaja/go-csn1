@@ -102,8 +102,7 @@ func TestNonGPRSCellOptions(t *testing.T) {
 								if _, err := r.ReadUint(phase); err != nil {
 									t.Fatal(err)
 								}
-								old, err := r.PushLimit(len(text))
-								if err != nil {
+								if err := r.PushLimit(len(text)); err != nil {
 									t.Fatal(err)
 								}
 								got, err := DecodeNonGPRSCellOptionsIEFrom(r)
@@ -113,7 +112,7 @@ func TestNonGPRSCellOptions(t *testing.T) {
 								if extension && (got.ExtensionLengthGroup.Content.Known == nil || got.ExtensionLengthGroup.Content.Known.N3GECSR != ecsr) {
 									t.Fatalf("binary ECSR changed at phase %d", phase)
 								}
-								if err := r.PopLimit(old); err != nil {
+								if err := r.PopLimit(); err != nil {
 									t.Fatal(err)
 								}
 								sentinel, err := r.ReadUint(5)
@@ -123,7 +122,7 @@ func TestNonGPRSCellOptions(t *testing.T) {
 							}
 							for cut := 0; cut < len(text); cut++ {
 								r := runtime.NewReader(wire)
-								if _, err := r.PushLimit(cut); err != nil {
+								if err := r.PushLimit(cut); err != nil {
 									t.Fatal(err)
 								}
 								if _, err := DecodeNonGPRSCellOptionsIEFrom(r); err == nil {
@@ -184,14 +183,13 @@ func TestNonGPRSTruncatedExtensionErrorRegion(t *testing.T) {
 			t.Fatalf("ignored typed edit %x want %x: %v", changed, want, err)
 		}
 		r := runtime.NewReader(cellOptionsPack(text + "10101"))
-		old, err := r.PushLimit(len(text))
-		if err != nil {
+		if err := r.PushLimit(len(text)); err != nil {
 			t.Fatal(err)
 		}
 		if _, err := DecodeNonGPRSCellOptionsIEFrom(r); err != nil {
 			t.Fatal(err)
 		}
-		if err := r.PopLimit(old); err != nil {
+		if err := r.PopLimit(); err != nil {
 			t.Fatal(err)
 		}
 		sentinel, err := r.ReadUint(5)

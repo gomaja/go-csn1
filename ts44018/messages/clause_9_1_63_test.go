@@ -240,7 +240,7 @@ func TestECPagingRequestSource(t *testing.T) {
 		if tc.ext == 2 {
 			for cut := tc.mandatory + 1; cut < tc.content; cut++ {
 				r := runtime.NewReader(wire)
-				if _, err := r.PushLimit(cut); err != nil {
+				if err := r.PushLimit(cut); err != nil {
 					t.Fatal(err)
 				}
 				if _, err := DecodeECPagingRequestMessageContentFrom(r); err == nil {
@@ -250,7 +250,7 @@ func TestECPagingRequestSource(t *testing.T) {
 		}
 		// The null alternative is available only at the exact received end.
 		r := runtime.NewReader(wire)
-		if _, err := r.PushLimit(tc.mandatory); err != nil {
+		if err := r.PushLimit(tc.mandatory); err != nil {
 			t.Fatal(err)
 		}
 		short, err := DecodeECPagingRequestMessageContentFrom(r)
@@ -348,15 +348,14 @@ func TestECPagingRequestEveryOrigin(t *testing.T) {
 		if _, err := r.ReadUint(tc.origin); err != nil {
 			t.Fatal(err)
 		}
-		old, err := r.PushLimit(tc.length)
-		if err != nil {
+		if err := r.PushLimit(tc.length); err != nil {
 			t.Fatal(err)
 		}
 		v, err := DecodeECPagingRequestMessageContentFrom(r)
 		if err != nil || !runtime.SemanticallyEqual(v, want) || r.Position() != tc.origin+tc.length {
 			t.Fatalf("origin %d ext %d: %#v %v", tc.origin, tc.ext, v, err)
 		}
-		if err := r.PopLimit(old); err != nil {
+		if err := r.PopLimit(); err != nil {
 			t.Fatal(err)
 		}
 		sentinel, err := r.ReadUint(8)
@@ -364,22 +363,19 @@ func TestECPagingRequestEveryOrigin(t *testing.T) {
 			t.Fatalf("sentinel origin %d: %x %v", tc.origin, sentinel, err)
 		}
 		w := runtime.NewWriter()
+		w.WithWire(runtime.CanonicalTo(want, len(wire)*8).Wire)
 		if err := w.WriteUint(0, tc.origin); err != nil {
 			t.Fatal(err)
 		}
-		// The containing writer supplies the exact canonical bit extent.
-		w.WithWire(runtime.CanonicalTo(want, tc.origin+tc.length).Wire)
-		prior, err := w.PushLimit(tc.length)
-		if err != nil {
+		if err := w.PushLimit(tc.length); err != nil {
 			t.Fatal(err)
 		}
 		if err := EncodeECPagingRequestMessageContentTo(w, want); err != nil {
 			t.Fatal(err)
 		}
-		if err := w.PopLimit(prior); err != nil {
+		if err := w.PopLimit(); err != nil {
 			t.Fatal(err)
 		}
-		w.WithWire(runtime.WireInfo{})
 		if err := w.WriteUint(0xa5, 8); err != nil {
 			t.Fatal(err)
 		}

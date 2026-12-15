@@ -44,7 +44,7 @@ func checkSI10FixedCarrier(t *testing.T, clause, name string, value any, wire []
 	}
 	for cut := 0; cut < 168; cut++ {
 		r := runtime.NewReader(wire)
-		if _, err := r.PushLimit(cut); err != nil {
+		if err := r.PushLimit(cut); err != nil {
 			t.Fatal(err)
 		}
 		if _, err := d.DecodeFrom(r); err == nil {
@@ -55,8 +55,7 @@ func checkSI10FixedCarrier(t *testing.T, clause, name string, value any, wire []
 		}
 	}
 	r := runtime.NewReader(append(append([]byte{}, wire...), 0xa5))
-	old, err := r.PushLimit(168)
-	if err != nil {
+	if err := r.PushLimit(168); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := d.DecodeFrom(r); err != nil {
@@ -65,7 +64,7 @@ func checkSI10FixedCarrier(t *testing.T, clause, name string, value any, wire []
 	if r.Position() != 168 {
 		t.Fatalf("carrier consumed %d bits", r.Position())
 	}
-	if err := r.PopLimit(old); err != nil {
+	if err := r.PopLimit(); err != nil {
 		t.Fatal(err)
 	}
 	sentinel, err := r.ReadUint(8)

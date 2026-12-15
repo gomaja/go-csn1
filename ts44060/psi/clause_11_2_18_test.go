@@ -111,23 +111,13 @@ func psiRead(t testing.TB, raw []byte, extent int, tag uint64) (*runtime.Reader,
 	}
 	return rd, c
 }
-func psiEncode(t testing.TB, codec psiCodec, value any, raw []byte, extent int, replay *runtime.Reader) runtime.BitString {
+func psiEncode(t testing.TB, codec psiCodec, value any, extent int, canonical bool) runtime.BitString {
 	t.Helper()
-	raw = append([]byte(nil), raw[:(extent+7)/8]...)
-	if extent%8 != 0 {
-		raw[len(raw)-1] &= 0xff << uint(8-extent%8)
-	}
 	w := runtime.NewWriter()
-	if replay != nil {
-		wire, e := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: raw, BitLength: extent}, extent, runtime.BitString{}, replay.Wire())
-		if e != nil {
-			t.Fatal(e)
-		}
-		w.WithWire(wire)
-	} else {
+	if canonical {
 		w.WithWire(runtime.CanonicalTo(struct{ Wire runtime.WireInfo }{}, extent).Wire)
 	}
-	if _, e := w.PushLimit(extent); e != nil {
+	if e := w.PushLimit(extent); e != nil {
 		t.Fatal(e)
 	}
 	if e := w.WriteUint(0x40, 8); e != nil {
@@ -138,6 +128,9 @@ func psiEncode(t testing.TB, codec psiCodec, value any, raw []byte, extent int, 
 	}
 	if e := codec.encode(w, value); e != nil {
 		t.Fatal(e)
+	}
+	if err := w.PopLimit(); err != nil {
+		t.Fatal(err)
 	}
 	out, e := w.FinishBits(runtime.BitString{})
 	if e != nil {
@@ -173,8 +166,7 @@ func psiCheckVectors(t *testing.T, codec psiCodec, rows []psiVector) {
 				carrier = psiPack(bits)
 			}
 			rd, c := psiRead(t, carrier, 184, codec.tag)
-			old, e := rd.PushLimit(row.extent - 14)
-			if e != nil {
+			if e := rd.PushLimit(row.extent - 14); e != nil {
 				t.Fatal(e)
 			}
 			v, e := codec.decode(rd)
@@ -194,15 +186,15 @@ func psiCheckVectors(t *testing.T, codec psiCodec, rows []psiVector) {
 			if report := c.TakeReceiverReport(); len(report.Regions) != 0 {
 				t.Fatalf("unexpected error region %+v", report)
 			}
-			psiEqualBits(t, psiEncode(t, codec, v, raw, row.extent, rd), raw, row.extent)
+			psiEqualBits(t, psiEncode(t, codec, v, row.extent, false), raw, row.extent)
 			// TS 44.060 V19.0.0 paragraphs 16838, 17693 and 17773: no-string remainders carry no sender bits.
-			psiEqualBits(t, psiEncode(t, codec, codec.canonical(v), raw, row.canonicalExtent, nil), raw, row.canonicalExtent)
+			psiEqualBits(t, psiEncode(t, codec, codec.canonical(v), row.canonicalExtent, true), raw, row.canonicalExtent)
 			edited := codec.edit(v, (page+1)%4)
-			out := psiEncode(t, codec, edited, raw, row.extent, rd)
+			out := psiEncode(t, codec, edited, row.extent, false)
 			want := append([]byte(nil), raw...)
 			want[1] = (want[1] & 0xfc) | ((page + 1) % 4)
 			psiEqualBits(t, out, want, row.extent)
-			if e = rd.PopLimit(old); e != nil {
+			if e := rd.PopLimit(); e != nil {
 				t.Fatal(e)
 			}
 			if row.extent < 184 {
@@ -255,7 +247,7 @@ func psiFuzz(f *testing.F, codec psiCodec, row psiVector) {
 		v, e := codec.decode(rd)
 		if e == nil {
 			extent := rd.Position()
-			out := psiEncode(t, codec, v, raw, extent, rd)
+			out := psiEncode(t, codec, v, extent, false)
 			out.Bytes[0] = raw[0]
 			out.Bytes[1] = (out.Bytes[1] & 3) | (raw[1] & 0xfc)
 			psiEqualBits(t, out, raw, extent)
@@ -399,14 +391,8 @@ func psiCheckPhases(t *testing.T, codec psiCodec, row psiVector) {
 			if canonical {
 				w.WithWire(runtime.CanonicalTo(struct{ Wire runtime.WireInfo }{}, extent).Wire)
 				value = codec.canonical(v)
-			} else {
-				wire, e := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: raw, BitLength: extent}, extent, runtime.BitString{}, rd.Wire())
-				if e != nil {
-					t.Fatal(e)
-				}
-				w.WithWire(wire)
 			}
-			if _, e = w.PushLimit(extent); e != nil {
+			if e := w.PushLimit(extent); e != nil {
 				t.Fatal(e)
 			}
 			if e = w.WriteUint(0, origin); e != nil {
@@ -414,6 +400,9 @@ func psiCheckPhases(t *testing.T, codec psiCodec, row psiVector) {
 			}
 			if e = codec.encode(w, value); e != nil {
 				t.Fatal(e)
+			}
+			if err := w.PopLimit(); err != nil {
+				t.Fatal(err)
 			}
 			got, e := w.FinishBits(runtime.BitString{})
 			if e != nil {
@@ -462,7 +451,7 @@ func TestPSI1MalformedDistribution(t *testing.T) {
 	if _, e = psi1Codec.canonicalAt(v, 22); e == nil {
 		t.Fatal("receiver error arm has a canonical sender encoding")
 	}
-	psiEqualBits(t, psiEncode(t, psi1Codec, v, raw, 184, rd), raw, 184)
+	psiEqualBits(t, psiEncode(t, psi1Codec, v, 184, false), raw, 184)
 }
 
 func psiCompleteVector(rows []psiVector) psiVector {

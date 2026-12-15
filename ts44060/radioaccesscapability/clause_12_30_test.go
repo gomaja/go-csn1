@@ -41,15 +41,12 @@ func capabilityBytes(bits string) []byte {
 	return out
 }
 
-func capabilityEmit(t testing.TB, v radioaccesscapability.MSRadioAccessCapability2IE, phase int, wire runtime.WireInfo, canonical bool) runtime.BitString {
+func capabilityEmit(t testing.TB, v radioaccesscapability.MSRadioAccessCapability2IE, phase int, canonical bool) runtime.BitString {
 	t.Helper()
 	if canonical {
 		v = runtime.Canonical(v)
 	}
 	w := runtime.NewWriter()
-	if !canonical {
-		w.WithWire(wire)
-	}
 	if err := w.WriteLiteral(strings.Repeat("1", phase)); err != nil {
 		t.Fatal(err)
 	}
@@ -79,8 +76,7 @@ func TestClause1230TypedCapability(t *testing.T) {
 				if _, err = r.ReadUint(phase); err != nil {
 					t.Fatal(err)
 				}
-				old, err := r.PushLimit(len(body))
-				if err != nil {
+				if err := r.PushLimit(len(body)); err != nil {
 					t.Fatal(err)
 				}
 				v, err := radioaccesscapability.DecodeMSRadioAccessCapability2IEFrom(r)
@@ -100,8 +96,7 @@ func TestClause1230TypedCapability(t *testing.T) {
 				if r.Position() != phase+len(body) {
 					t.Fatalf("wrapper consumed spare bits: %d", r.Position())
 				}
-				wire := r.Wire()
-				if err = r.PopLimit(old); err != nil {
+				if err := r.PopLimit(); err != nil {
 					t.Fatal(err)
 				}
 				sentinel, err := r.ReadUint(3)
@@ -109,7 +104,7 @@ func TestClause1230TypedCapability(t *testing.T) {
 					t.Fatalf("sentinel %d: %v", sentinel, err)
 				}
 				for _, canonical := range []bool{false, true} {
-					out := capabilityEmit(t, v, phase, wire, canonical)
+					out := capabilityEmit(t, v, phase, canonical)
 					want := capabilityBytes(strings.Repeat("1", phase) + body)
 					if out.BitLength != phase+len(body) || !bytes.Equal(out.Bytes, want) {
 						t.Fatal("exact wrapper extent changed")
@@ -121,7 +116,7 @@ func TestClause1230TypedCapability(t *testing.T) {
 				first := *edited.MSRACapability.Entries[0].AccessTechnologyTypeChoice.AccessCapabilities
 				first.AccessTechnologyType = 3
 				edited.MSRACapability.Entries[0].AccessTechnologyTypeChoice.AccessCapabilities = &first
-				out := capabilityEmit(t, edited, phase, wire, false)
+				out := capabilityEmit(t, edited, phase, false)
 				rr, _ := runtime.NewChoiceReaderBits(out.Bytes, out.BitLength, nil)
 				_, _ = rr.ReadUint(phase)
 				changed, err := radioaccesscapability.DecodeMSRadioAccessCapability2IEFrom(rr)

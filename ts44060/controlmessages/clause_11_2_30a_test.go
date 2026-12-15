@@ -55,14 +55,13 @@ func TestClause11230aPause(t *testing.T) {
 	// The printed null padding arm ends exactly after the 80 payload bits.
 	raw := uplinkControlBits("01000000001001"+fmt.Sprintf("%080b", 0), 184, false)
 	rd, _ := uplinkContentReader(t, raw, 9)
-	old, e := rd.PushLimit(80)
-	if e != nil {
+	if e := rd.PushLimit(80); e != nil {
 		t.Fatal(e)
 	}
-	if _, e = controlmessages.DecodePacketPauseMessageContentFrom(rd); e != nil || rd.Position() != 94 {
+	if _, e := controlmessages.DecodePacketPauseMessageContentFrom(rd); e != nil || rd.Position() != 94 {
 		t.Fatalf("null padding at %d: %v", rd.Position(), e)
 	}
-	if e = rd.PopLimit(old); e != nil {
+	if e := rd.PopLimit(); e != nil {
 		t.Fatal(e)
 	}
 	sentinel, e := rd.ReadUint(3)

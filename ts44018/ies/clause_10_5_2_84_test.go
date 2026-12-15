@@ -76,8 +76,7 @@ func TestECPacketChannelDescriptionType1Publication(t *testing.T) {
 				containing[pos/8] |= ((byte(0xa5) >> uint(7-bit)) & 1) << uint(7-pos%8)
 			}
 			reader := runtime.NewReader(containing)
-			old, e := reader.PushLimit(vector.bits)
-			if e != nil {
+			if e := reader.PushLimit(vector.bits); e != nil {
 				t.Fatal(e)
 			}
 			boundedDecoded, e := descriptor.DecodeFrom(reader)
@@ -91,7 +90,7 @@ func TestECPacketChannelDescriptionType1Publication(t *testing.T) {
 			if reader.Position() != vector.bits {
 				t.Fatalf("consumed %d of %d bits", reader.Position(), vector.bits)
 			}
-			if e = reader.PopLimit(old); e != nil {
+			if e := reader.PopLimit(); e != nil {
 				t.Fatal(e)
 			}
 			sentinel, e := reader.ReadUint(8)
@@ -113,7 +112,7 @@ func TestECPacketChannelDescriptionType1Publication(t *testing.T) {
 			check(typed)
 			for _, cut := range vector.rejectCuts {
 				truncated := runtime.NewReader(containing)
-				if _, e = truncated.PushLimit(cut); e != nil {
+				if e := truncated.PushLimit(cut); e != nil {
 					t.Fatal(e)
 				}
 				if _, e = descriptor.DecodeFrom(truncated); e == nil {
@@ -129,7 +128,7 @@ func TestECPacketChannelDescriptionType1Publication(t *testing.T) {
 					t.Fatalf("bounded canonical %x: %v", encoded, e)
 				}
 				freshReader := runtime.NewReader(encoded)
-				if _, e = freshReader.PushLimit(vector.bits); e != nil {
+				if e := freshReader.PushLimit(vector.bits); e != nil {
 					t.Fatal(e)
 				}
 				fresh, e := descriptor.DecodeFrom(freshReader)

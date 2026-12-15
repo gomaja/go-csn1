@@ -151,7 +151,7 @@ func elementaryClause(t *testing.T, clause, name, encodedVectors string) {
 			}
 			// TS 24.007 V20.0.0 Annex B: every field must fit inside the caller's bit extent.
 			bounded := runtime.NewReader(append(append([]byte{}, wire...), 0xff))
-			if _, err := bounded.PushLimit(vector.Bits); err != nil {
+			if err := bounded.PushLimit(vector.Bits); err != nil {
 				t.Fatal(err)
 			}
 			from, err := descriptor.DecodeFrom(bounded)
@@ -161,7 +161,7 @@ func elementaryClause(t *testing.T, clause, name, encodedVectors string) {
 			check(from)
 			for cut := 0; cut < vector.Bits; cut++ {
 				r := runtime.NewReader(wire)
-				if _, err := r.PushLimit(cut); err != nil {
+				if err := r.PushLimit(cut); err != nil {
 					t.Fatal(err)
 				}
 				if _, err := descriptor.DecodeFrom(r); err == nil {

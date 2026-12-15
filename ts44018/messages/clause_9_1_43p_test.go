@@ -82,7 +82,7 @@ func checkECSourceCases(t *testing.T, clause, name string, messageType uint8, ca
 			}
 			for bits := 0; bits < c.contentBits; bits++ {
 				reader := runtime.NewReader(wire)
-				if _, err := reader.PushLimit(bits); err != nil {
+				if err := reader.PushLimit(bits); err != nil {
 					t.Fatal(err)
 				}
 				if _, err := d.DecodeFrom(reader); err == nil {
@@ -93,8 +93,7 @@ func checkECSourceCases(t *testing.T, clause, name string, messageType uint8, ca
 				}
 			}
 			reader := runtime.NewReader(append(append([]byte(nil), wire...), 0xd7))
-			old, err := reader.PushLimit(len(wire) * 8)
-			if err != nil {
+			if err := reader.PushLimit(len(wire) * 8); err != nil {
 				t.Fatal(err)
 			}
 			if _, err := d.DecodeFrom(reader); err != nil {
@@ -103,7 +102,7 @@ func checkECSourceCases(t *testing.T, clause, name string, messageType uint8, ca
 			if reader.Position() != len(wire)*8 {
 				t.Fatalf("bounded reader position %d", reader.Position())
 			}
-			if err := reader.PopLimit(old); err != nil {
+			if err := reader.PopLimit(); err != nil {
 				t.Fatal(err)
 			}
 			tail, err := reader.ReadUint(8)

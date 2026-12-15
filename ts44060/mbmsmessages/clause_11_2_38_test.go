@@ -76,7 +76,7 @@ func mbmsEncode(t testing.TB, data []byte, extent int, wire runtime.WireInfo, en
 	t.Helper()
 	w := runtime.NewWriter()
 	w.WithWire(wire)
-	if _, e := w.PushLimit(extent); e != nil {
+	if e := w.PushLimit(extent); e != nil {
 		t.Fatal(e)
 	}
 	if e := w.WriteUint(uint64(data[0]), 8); e != nil {
@@ -88,6 +88,9 @@ func mbmsEncode(t testing.TB, data []byte, extent int, wire runtime.WireInfo, en
 	if e := encode(w); e != nil {
 		t.Fatal(e)
 	}
+	if err := w.PopLimit(); err != nil {
+		t.Fatal(err)
+	}
 	out, e := w.FinishBits(runtime.BitString{})
 	if e != nil || out.BitLength != extent {
 		t.Fatalf("extent %d: %v", out.BitLength, e)
@@ -96,7 +99,7 @@ func mbmsEncode(t testing.TB, data []byte, extent int, wire runtime.WireInfo, en
 }
 func mbmsReplay(t testing.TB, data []byte, r *runtime.Reader, encode func(*runtime.Writer) error) {
 	t.Helper()
-	wire, e := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: data, BitLength: 184}, 184, runtime.BitString{}, r.Wire())
+	wire, e := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: data, BitLength: 184}, 184, runtime.BitString{}, runtime.WireInfo{})
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -168,14 +171,13 @@ func TestClause11238ServiceRequest(t *testing.T) {
 							if _, e = sr.ReadUint(14); e != nil {
 								t.Fatal(e)
 							}
-							limit, e := sr.PushLimit(170)
-							if e != nil {
+							if e := sr.PushLimit(170); e != nil {
 								t.Fatal(e)
 							}
 							if _, e = mbmsmessages.DecodeMBMSServiceRequestMessageContentFrom(sr); e != nil {
 								t.Fatal(e)
 							}
-							if e = sr.PopLimit(limit); e != nil {
+							if e := sr.PopLimit(); e != nil {
 								t.Fatal(e)
 							}
 							sentinel, e := sr.ReadUint(3)

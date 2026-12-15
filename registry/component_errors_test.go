@@ -60,10 +60,16 @@ func TestListComponentPathParity(t *testing.T) {
 	wire[1] = 1
 	_, decodeErr := restoctets.DecodeSI18RestOctets(wire)
 	_, encodeErr := restoctets.EncodeSI18RestOctets(restoctets.SI18RestOctets{NonGSMMessageList: []restoctets.NonGSMMessageStruct{{NROFCONTAINEROCTETS: 1, CONTAINERList: []uint8{0}}}})
-	for _, err := range []error{decodeErr, encodeErr} {
+	for _, tc := range []struct {
+		err  error
+		kind runtime.ErrorKind
+	}{
+		{decodeErr, runtime.ReservedAlternative},
+		{encodeErr, runtime.InvalidValue},
+	} {
 		var op *runtime.OperationError
-		if !errors.As(err, &op) || op.Location.Path != "SI18RestOctets/SI18RestOctetsNonGSMMessageList[0]" || op.Kind != runtime.InvalidValue {
-			t.Fatalf("list: %v", err)
+		if !errors.As(tc.err, &op) || op.Location.Path != "SI18RestOctets/SI18RestOctetsNonGSMMessageList[0]" || op.Kind != tc.kind {
+			t.Fatalf("want list element error %s, got %v", tc.kind, tc.err)
 		}
 	}
 }

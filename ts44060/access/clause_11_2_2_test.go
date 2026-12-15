@@ -60,17 +60,16 @@ func accessTruncations[T any](t testing.TB, bits string, decode func(*runtime.Re
 func accessSentinel[T any](t testing.TB, bits string, decode func(*runtime.Reader) (T, error)) {
 	t.Helper()
 	r := accessReader(t, bits+"10101101", nil)
-	old, err := r.PushLimit(len(bits))
-	if err != nil {
+	if err := r.PushLimit(len(bits)); err != nil {
 		t.Fatal(err)
 	}
-	if _, err = decode(r); err != nil {
+	if _, err := decode(r); err != nil {
 		t.Fatal(err)
 	}
 	if r.Position() != len(bits) {
 		t.Fatalf("extent %d want %d", r.Position(), len(bits))
 	}
-	if err = r.PopLimit(old); err != nil {
+	if err := r.PopLimit(); err != nil {
 		t.Fatal(err)
 	}
 	v, err := r.ReadUint(8)
@@ -266,7 +265,7 @@ func TestClause1122NormalBlock(t *testing.T) {
 					}
 				}
 			}
-			wire, err := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: accessBits(bits), BitLength: len(bits)}, len(bits), runtime.BitString{}, r.Wire())
+			wire, err := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: accessBits(bits), BitLength: len(bits)}, len(bits), runtime.BitString{}, runtime.WireInfo{})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -402,7 +401,7 @@ func fuzzAccessCodec[T any](t *testing.T, data []byte, extent int, decode func(*
 		return
 	}
 	bits := stringBits(runtime.BitString{Bytes: data, BitLength: r.Position()})
-	wire, err := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: accessBits(bits), BitLength: len(bits)}, len(bits), runtime.BitString{}, r.Wire())
+	wire, err := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: accessBits(bits), BitLength: len(bits)}, len(bits), runtime.BitString{}, runtime.WireInfo{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -500,7 +499,7 @@ func TestClause1122CompleteControlBlocks(t *testing.T) {
 					if err != nil || r.Position() != 184 || int(v.CTRLACK) != ack || v.TLLIGRNTI != 0x12345678 {
 						t.Fatalf("full block: %+v %v", v, err)
 					}
-					wire, err := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: accessBits(bits), BitLength: 184}, 184, runtime.BitString{}, r.Wire())
+					wire, err := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: accessBits(bits), BitLength: 184}, 184, runtime.BitString{}, runtime.WireInfo{})
 					if err != nil {
 						t.Fatal(err)
 					}
@@ -512,13 +511,16 @@ func TestClause1122CompleteControlBlocks(t *testing.T) {
 							cv = runtime.Canonical(v)
 						}
 						w.WithWire(wire)
-						if _, err = w.PushLimit(184); err != nil {
+						if err := w.PushLimit(184); err != nil {
 							t.Fatal(err)
 						}
 						if err = w.WriteUint(0x1001, 14); err != nil {
 							t.Fatal(err)
 						}
 						if err = access.EncodePacketControlAcknowledgementMessageContentTo(w, cv); err != nil {
+							t.Fatal(err)
+						}
+						if err := w.PopLimit(); err != nil {
 							t.Fatal(err)
 						}
 						out, err := w.FinishBits(runtime.BitString{})
@@ -591,7 +593,7 @@ func TestClause1122NormalBlockTruncations(t *testing.T) {
 	if err != nil || v.TLLIGRNTI != 0x12345678 || v.CTRLACK != 3 || r.Position() != 184 || len(c.TakeReceiverReport().Regions) == 0 {
 		t.Fatalf("receiver error arm lost known fields: %+v %v", v, err)
 	}
-	wire, err := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: accessBits(bits), BitLength: 184}, 184, runtime.BitString{}, r.Wire())
+	wire, err := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: accessBits(bits), BitLength: 184}, 184, runtime.BitString{}, runtime.WireInfo{})
 	if err != nil {
 		t.Fatal(err)
 	}

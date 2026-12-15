@@ -46,15 +46,14 @@ func TestExtensionBits(t *testing.T) {
 					if _, err := r.ReadUint(phase); err != nil {
 						t.Fatal(err)
 					}
-					old, err := r.PushLimit(len(text))
-					if err != nil {
+					if err := r.PushLimit(len(text)); err != nil {
 						t.Fatal(err)
 					}
 					v, err := DecodeExtensionBitsIEFrom(r)
 					if err != nil || v.ExtensionLength != uint8(code) || r.Remaining() != 0 {
 						t.Fatalf("bounded phase %d: %+v %v", phase, v, err)
 					}
-					if err := r.PopLimit(old); err != nil {
+					if err := r.PopLimit(); err != nil {
 						t.Fatal(err)
 					}
 					sentinel, err := r.ReadUint(5)
@@ -64,7 +63,7 @@ func TestExtensionBits(t *testing.T) {
 				}
 				for cut := 0; cut < len(text); cut++ {
 					r := runtime.NewReader(wire)
-					if _, err := r.PushLimit(cut); err != nil {
+					if err := r.PushLimit(cut); err != nil {
 						t.Fatal(err)
 					}
 					if _, err := DecodeExtensionBitsIEFrom(r); err == nil {

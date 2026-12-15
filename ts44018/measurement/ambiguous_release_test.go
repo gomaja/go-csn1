@@ -60,7 +60,7 @@ func TestEnhancedMeasurementReportNonzeroReleaseTail(t *testing.T) {
 	if _, err := r.ReadUint(3); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := r.PushLimit(168); err != nil {
+	if err := r.PushLimit(168); err != nil {
 		t.Fatal(err)
 	}
 	got, err := measurement.DecodeEnhancedMeasurementReportFrom(r)

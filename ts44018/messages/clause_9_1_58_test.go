@@ -89,7 +89,7 @@ func TestNotifyApplicationDataVectors(t *testing.T) {
 			}
 			for cut := 0; cut < vector.contentBits; cut++ {
 				r := runtime.NewReader(wire)
-				if _, err := r.PushLimit(cut); err != nil {
+				if err := r.PushLimit(cut); err != nil {
 					t.Fatal(err)
 				}
 				if _, err := DecodeNOTIFYAPPLICATIONDATAFrom(r); err == nil {
@@ -100,8 +100,7 @@ func TestNotifyApplicationDataVectors(t *testing.T) {
 				}
 			}
 			r := runtime.NewReader(append(append([]byte{}, wire...), 0xa5))
-			old, err := r.PushLimit(8 * len(wire))
-			if err != nil {
+			if err := r.PushLimit(8 * len(wire)); err != nil {
 				t.Fatal(err)
 			}
 			got, err := DecodeNOTIFYAPPLICATIONDATAFrom(r)
@@ -111,7 +110,7 @@ func TestNotifyApplicationDataVectors(t *testing.T) {
 			if r.Position() != 8*len(wire) {
 				t.Fatal("wrong bounded consumption")
 			}
-			if err := r.PopLimit(old); err != nil {
+			if err := r.PopLimit(); err != nil {
 				t.Fatal(err)
 			}
 			sentinel, err := r.ReadUint(8)

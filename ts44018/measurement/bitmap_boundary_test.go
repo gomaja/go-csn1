@@ -22,7 +22,7 @@ func TestEnhancedMeasurementReportZeroTailBoundary(t *testing.T) {
 		t.Run(fmt.Sprint(count), func(t *testing.T) {
 			wire := absentLegacyCarrier()
 			r := runtime.NewReader(wire)
-			if _, err := r.PushLimit(15 + count); err != nil {
+			if err := r.PushLimit(15 + count); err != nil {
 				t.Fatal(err)
 			}
 			v, err := DecodeEnhancedMeasurementReportFrom(r)
@@ -62,15 +62,14 @@ func TestEnhancedMeasurementReportNonzeroTailBoundary(t *testing.T) {
 	wire := absentLegacyCarrier()
 	wire[20] = 1
 	r := runtime.NewReader(wire)
-	old, err := r.PushLimit(160)
-	if err != nil {
+	if err := r.PushLimit(160); err != nil {
 		t.Fatal(err)
 	}
 	v, err := DecodeEnhancedMeasurementReportFrom(r)
 	if err != nil || len(*v.REPORTINGQUANTITYList) != 145 || v.BITMAPLENGTHChoice.AltUnlabeled == nil {
 		t.Fatalf("enclosing boundary: %+v: %v", v, err)
 	}
-	if err := r.PopLimit(old); err != nil {
+	if err := r.PopLimit(); err != nil {
 		t.Fatal(err)
 	}
 	last, err := r.ReadUint(8)
@@ -132,7 +131,7 @@ func TestEnhancedMeasurementReportNilBitmapConstruction(t *testing.T) {
 		t.Fatalf("nil bitmap at length: %x: %v", out, err)
 	}
 	r := runtime.NewReader(absentLegacyCarrier())
-	if _, err := r.PushLimit(15); err != nil {
+	if err := r.PushLimit(15); err != nil {
 		t.Fatal(err)
 	}
 	decoded, err := DecodeEnhancedMeasurementReportFrom(r)
@@ -242,7 +241,7 @@ func TestEnhancedMeasurementReportBoundaryGrowth(t *testing.T) {
 	// of counts. Each absent position consumes exactly one input bit.
 	for bits := 15; bits <= 168; bits++ {
 		r := runtime.NewReader(absentLegacyCarrier())
-		if _, err := r.PushLimit(bits); err != nil {
+		if err := r.PushLimit(bits); err != nil {
 			t.Fatal(err)
 		}
 		v, err := DecodeEnhancedMeasurementReportFrom(r)
@@ -263,7 +262,7 @@ func TestEnhancedMeasurementReportEveryReleaseTruncation(t *testing.T) {
 	}
 	for bits := 111; bits <= 168; bits++ {
 		r := runtime.NewReader(base)
-		if _, err := r.PushLimit(bits); err != nil {
+		if err := r.PushLimit(bits); err != nil {
 			t.Fatal(err)
 		}
 		decoded, err := DecodeEnhancedMeasurementReportFrom(r)
@@ -281,7 +280,7 @@ func TestEnhancedMeasurementReportEveryReleaseTruncation(t *testing.T) {
 		}
 		// Parse the independently fixed release boundary for comparison.
 		suffixReader := runtime.NewReader(base)
-		if _, e := suffixReader.PushLimit(bits); e != nil {
+		if e := suffixReader.PushLimit(bits); e != nil {
 			t.Fatal(e)
 		}
 		if _, e := suffixReader.ReadBitString(111); e != nil {

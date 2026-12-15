@@ -25,7 +25,7 @@ func TestReservedAlternatives(t *testing.T) {
 			wire, _ := hex.DecodeString(tc.wire)
 			err := tc.decode(wire)
 			var de *runtime.DecodeError
-			if !errors.As(err, &de) || de.Kind != runtime.InvalidValue || !strings.Contains(err.Error(), "reserved CSN.1 alternative") {
+			if !errors.As(err, &de) || de.Kind != runtime.ReservedAlternative || !strings.Contains(err.Error(), "reserved CSN.1 alternative") {
 				t.Fatalf("decode: %v", err)
 			}
 		})
@@ -92,14 +92,15 @@ func TestAllocatedBlocksSourceTable(t *testing.T) {
 			continue
 		}
 		var de *runtime.DecodeError
-		if !errors.As(err, &de) || de.Kind != runtime.InvalidValue {
+		if !errors.As(err, &de) || de.Kind != runtime.ReservedAlternative {
 			t.Errorf("decode count %d: %v", count, err)
 		}
 		valid, _ := DecodeMultipleBlocksPacketDownlinkAssignment([]byte{0, 0, 8, 0, 0, 0})
 		value := valid.Value
 		value.NUMBEROFALLOCATEDBLOCKS = count
 		for name, encode := range map[string]func() ([]byte, error){"plain": func() ([]byte, error) { return EncodeMultipleBlocksPacketDownlinkAssignment(value) }, "canonical": func() ([]byte, error) { return EncodeMultipleBlocksPacketDownlinkAssignmentCanonicalAtLength(value, 6) }} {
-			if _, err := encode(); err == nil || !strings.Contains(err.Error(), "value reserved by source table") {
+			var op *runtime.OperationError
+			if _, err := encode(); !errors.As(err, &op) || op.Kind != runtime.InvalidValue || !strings.Contains(err.Error(), "value reserved by source table") {
 				t.Errorf("%s count %d: %v", name, count, err)
 			}
 		}
@@ -175,7 +176,7 @@ func TestAdditionalReservedSourceTableRows(t *testing.T) {
 					continue
 				}
 				var de *runtime.DecodeError
-				if !errors.As(err, &de) || de.Kind != runtime.InvalidValue {
+				if !errors.As(err, &de) || de.Kind != runtime.ReservedAlternative {
 					t.Errorf("decode %d: %v", code, err)
 				}
 				copy := reflect.New(reflect.ValueOf(valid).FieldByName("Value").Type()).Elem()
@@ -184,7 +185,8 @@ func TestAdditionalReservedSourceTableRows(t *testing.T) {
 					t.Fatalf("missing field %s", tc.field)
 				}
 				for name, encode := range map[string]func() ([]byte, error){"plain": func() ([]byte, error) { return codec.Encode(copy.Interface()) }, "canonical": func() ([]byte, error) { return codec.CanonicalAtLength(copy.Interface(), len(wire)) }} {
-					if _, err := encode(); err == nil || !strings.Contains(err.Error(), "value reserved by source table") {
+					var op *runtime.OperationError
+					if _, err := encode(); !errors.As(err, &op) || op.Kind != runtime.InvalidValue || !strings.Contains(err.Error(), "value reserved by source table") {
 						t.Errorf("%s %d: %v", name, code, err)
 					}
 				}
