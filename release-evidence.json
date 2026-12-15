@@ -1,11 +1,11 @@
 {
   "runtime_contract": {
-    "revision": "c174faea279fce573bfd4f48cae8ae7d7c5b00b0",
+    "revision": "6ba9d6488f840e5700b4a4dfaf3a5277d9b1eb1c",
     "api_sha256": "ac7942455a816897b8c536b6e4eb5dee8494557036bb3cb2f36980530870701e",
     "api_ledger_sha256": "647329d26f1837796cb10f9d9ecb861cc1d2a2aaa25f07016cdac9186351303e"
   },
   "schema_version": 1,
-  "compiler_commit": "89a938a4132791f406230b1103cb8a829f835580",
+  "compiler_commit": "1920ac3d3f1ad3860d1dca85fad2f419f2ba58c3",
   "sources": [
     {
       "standard": "TS 24.008",
