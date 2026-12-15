@@ -1,0 +1,326 @@
+{
+  "version": 1,
+  "generator": "csn1",
+  "files": [
+    {
+      "path": "registry/descriptors_gen.go",
+      "sha256": "411b5cf135bbbfe27ce5e56b27d543fb0aea9794307b350758032df68aeb618f",
+      "role": "source"
+    },
+    {
+      "path": "release-evidence.json",
+      "sha256": "b9cae3952714fa91882d52fcc3e70888d8e073036d9671e947d2ccfaeec62983",
+      "role": "evidence"
+    },
+    {
+      "path": "ts24008/classmark/generated.go",
+      "sha256": "7a07900750727c98298791709e882f8bb6a3ac53d8de2b73ffcd19cd2f3a04b5",
+      "role": "source"
+    },
+    {
+      "path": "ts24008/msnetcap/generated.go",
+      "sha256": "53afacfca60541dd308a9872bd52106ff96ed69c3bf54d9e5896a553e2de9659",
+      "role": "source"
+    },
+    {
+      "path": "ts24008/msrac/generated.go",
+      "sha256": "bb1e0e9dc4edb98cd0d7c2d682d0622cfd4a0e555c600e2400bc896f969e52c5",
+      "role": "source"
+    },
+    {
+      "path": "ts36331/uecapability/generated.go",
+      "sha256": "4f32a2f6c2b172a2124763e53a714b909ea265dfdf5c913524f2bbce0bff499f",
+      "role": "source"
+    },
+    {
+      "path": "ts44018/cellselection/generated.go",
+      "sha256": "c338f31b3672de9f5974325e500b3db1c0fe4f90cbff15586848e031cb3019cf",
+      "role": "source"
+    },
+    {
+      "path": "ts44018/ecaccess/generated.go",
+      "sha256": "ecc492b655ee54399993b7205f415d7fa52d529e4ca095e9fe8ec2cb304b27de",
+      "role": "source"
+    },
+    {
+      "path": "ts44018/ecimmediateassignment2/generated.go",
+      "sha256": "4e99cbc5eb23dd808af24cb38b2d238d622670880925e894a36326925c308533",
+      "role": "source"
+    },
+    {
+      "path": "ts44018/ies/generated.go",
+      "sha256": "56b5db47043d33d39c62ec48b54c7e9f1592f1637d3c2f46a40188f8c83f4d88",
+      "role": "source"
+    },
+    {
+      "path": "ts44018/measurement/generated.go",
+      "sha256": "1ab285718357be3f5236a317f1a6a7b7e15d11b9b62be4fc3d42635a8a480d88",
+      "role": "source"
+    },
+    {
+      "path": "ts44018/messages/generated.go",
+      "sha256": "d80632589ab091f408d752a0d24c7dbf1e520a2f78c3ea74d383f1d9c818f11e",
+      "role": "source"
+    },
+    {
+      "path": "ts44018/notification/generated.go",
+      "sha256": "feb3cb62ae6c1ec908dd863e95977e5171e05d5ac2059be2c3f5b2a7a0279b03",
+      "role": "source"
+    },
+    {
+      "path": "ts44018/packetdlassignment/generated.go",
+      "sha256": "c371b3116e026b8961f9038d06a9f797cf1eb1a96c177f77f51c1559541ab8e1",
+      "role": "source"
+    },
+    {
+      "path": "ts44018/packetdlassignment2/generated.go",
+      "sha256": "dc4e52df7a2511a48ea7c9e52e222198949c1f702ba5968b11ea4214b4372424",
+      "role": "source"
+    },
+    {
+      "path": "ts44018/restoctets/generated.go",
+      "sha256": "2bdfe325bd6398894112aa75fe5bdeb31b181fd8a6d42ca429c94fe76f0bfa56",
+      "role": "source"
+    },
+    {
+      "path": "ts44018/vgcsreconfigure/generated.go",
+      "sha256": "9ecae267067762f8c779231b36f05427ae4a5aeb8cc42128a1ee55fee825576f",
+      "role": "source"
+    },
+    {
+      "path": "ts44018/vgcsreconfigure2/generated.go",
+      "sha256": "8ffaea9ef8089e6e3b0f5801c67fcec0dc847e54322fb9de52396400f0f25b2a",
+      "role": "source"
+    },
+    {
+      "path": "ts44060/access/generated.go",
+      "sha256": "7e218a484b80a93d7bfeee399422ab53612ce1801ea3c177715fa40431595bef",
+      "role": "source"
+    },
+    {
+      "path": "ts44060/ackmessages/generated.go",
+      "sha256": "41605dfa2495e152a874b2be1a40c5773a5b8e952414ffa4e0d19e61fd06a232",
+      "role": "source"
+    },
+    {
+      "path": "ts44060/acknack/generated.go",
+      "sha256": "6014975b61dccadc7a2e7c88e202eef19679c64de501ac0358485ae064f36828",
+      "role": "source"
+    },
+    {
+      "path": "ts44060/assignmentmessages/generated.go",
+      "sha256": "5e3bd03441a8eebfd28369c37f040a52ae93edd5887ebc71af824508d0c73a50",
+      "role": "source"
+    },
+    {
+      "path": "ts44060/celldata/generated.go",
+      "sha256": "7ecae74e1c150db18bf5b8d45a1c6bf7f36246ee0dce004e32fbcad179d7fa18",
+      "role": "source"
+    },
+    {
+      "path": "ts44060/containers/generated.go",
+      "sha256": "72655fc4f885e3dc4b48d7758096f398b7b65c6a466f83099e4d307d0dd0da18",
+      "role": "source"
+    },
+    {
+      "path": "ts44060/controlmessages/generated.go",
+      "sha256": "0027f34fcdf3e5d9f75ca991964985122ea05a9a046cea2b0b90a33c9249ee50",
+      "role": "source"
+    },
+    {
+      "path": "ts44060/csgreport/generated.go",
+      "sha256": "6139e9728f96ab07e93a4e07758a91133048928ae56e25e5e5e6360a3a6a9f23",
+      "role": "source"
+    },
+    {
+      "path": "ts44060/dbpschuplinkack/generated.go",
+      "sha256": "606bfbf612a559c0cd27bba7823643177783e935b21f7df2d2893f4eeb44ddf4",
+      "role": "source"
+    },
+    {
+      "path": "ts44060/dbpschuplinkack2/generated.go",
+      "sha256": "4ef06292372174cc5837827d7d741a1c47c6c3b8bf57a308b198be214076d7fb",
+      "role": "source"
+    },
+    {
+      "path": "ts44060/dtmhandover/generated.go",
+      "sha256": "11a28f55fd324937697b7ab238d720d357da84d56a92efb54d1f324409099217",
+      "role": "source"
+    },
+    {
+      "path": "ts44060/dtmhandover2/generated.go",
+      "sha256": "9b68dcfba00ccd6e229a511606e8edd2fdf7d2209d0878ba03e0fa42551f3ba6",
+      "role": "source"
+    },
+    {
+      "path": "ts44060/dtmhandover3/generated.go",
+      "sha256": "f1a8225f5df3379ef85139dbef605dd178bb67f930f340dfb94d0c6f53505d1d",
+      "role": "source"
+    },
+    {
+      "path": "ts44060/ecmessages/generated.go",
+      "sha256": "0212edc054f23ddcb58e143908721c835f3b1aa46a0b9d05f30736022fffc103",
+      "role": "source"
+    },
+    {
+      "path": "ts44060/egprsmode2/generated.go",
+      "sha256": "44f5385b0012a5fc9f921534d893b727802a8862e299e5d3a879c70543332f38",
+      "role": "source"
+    },
+    {
+      "path": "ts44060/eutrancsgtarget/generated.go",
+      "sha256": "91fd98d8811c3a4d70f43c0e386f909158b5fcb2c80824c9a11402d00bd066be",
+      "role": "source"
+    },
+    {
+      "path": "ts44060/ies/generated.go",
+      "sha256": "097b9fb2132a9b4c69f344454de2bac6fa665090a3354c560833f8c880d2f974",
+      "role": "source"
+    },
+    {
+      "path": "ts44060/mbmsassignment/generated.go",
+      "sha256": "af942fba7a65d38dcca36e32f3598d67cdd4c44a754753d3cc06927b191330e8",
+      "role": "source"
+    },
+    {
+      "path": "ts44060/mbmsmessages/generated.go",
+      "sha256": "44ef5fdd79bfdc46c5eaf09a658ea5dc544e5b104480b43b920024bd028b4694",
+      "role": "source"
+    },
+    {
+      "path": "ts44060/measurementreport/generated.go",
+      "sha256": "9cf8faedf40929c6d0864d46d50c5b4a74a6322419b70c6828f254daa2dbce15",
+      "role": "source"
+    },
+    {
+      "path": "ts44060/messages/generated.go",
+      "sha256": "b9fa933e8dd3673cec4d5684183193965f5daba0e51384347738966d750687f8",
+      "role": "source"
+    },
+    {
+      "path": "ts44060/multipledownlink/generated.go",
+      "sha256": "f2daa928d904d40caf297459d89688209a6237c865ae1f8bf0a200dbf0013201",
+      "role": "source"
+    },
+    {
+      "path": "ts44060/multipleuplinkassignment2/generated.go",
+      "sha256": "0cc45fd13c725287ba629f0d604a765b23ece75d66dff0a61aa107b3489b9e06",
+      "role": "source"
+    },
+    {
+      "path": "ts44060/neighbourcelldata/generated.go",
+      "sha256": "2bc906155643eb0e8e10a51e8c4c9f41b49a0924da3b95b63a2069f222cbf4c0",
+      "role": "source"
+    },
+    {
+      "path": "ts44060/nongprsoptions/generated.go",
+      "sha256": "8deeb88a5101bfa084d263f2ae6e63d8ac724b5991075ec6d035c04c0c5e8dd2",
+      "role": "source"
+    },
+    {
+      "path": "ts44060/packetcsreleaseindication/generated.go",
+      "sha256": "2b9bf5ad3d46760d4cb5edcb8c899a1a306bd21529de2e6d31c7d36434271c66",
+      "role": "source"
+    },
+    {
+      "path": "ts44060/packetdownlinkassignment/generated.go",
+      "sha256": "d8dcd43426a097a0fd6363219e51a59b03fc60af1231d5ceaf1cd8c8f3434d32",
+      "role": "source"
+    },
+    {
+      "path": "ts44060/packetenhancedmeasurement/generated.go",
+      "sha256": "c146ab23963ded727b4041f36d9eda1c0ecba0677b92aa7e7ee17a09fd9d696c",
+      "role": "source"
+    },
+    {
+      "path": "ts44060/packetmeasurementorder/generated.go",
+      "sha256": "6a48f75d5e1cb5ae5249adf51eb22c76705a5d3d1dbc4dbdaa9e653e79d04182",
+      "role": "source"
+    },
+    {
+      "path": "ts44060/packetsysteminformationtype3/generated.go",
+      "sha256": "7d582079b03f6bf58bec77aa4575c649756770f3d22f7cac627063e41684b2d9",
+      "role": "source"
+    },
+    {
+      "path": "ts44060/packettimeslotreconfigure/generated.go",
+      "sha256": "f363f6d9a2881c4bc52b632faf974458cab8c004e23090f37ec9cf888a5ff777",
+      "role": "source"
+    },
+    {
+      "path": "ts44060/packetuplinkassignment/generated.go",
+      "sha256": "64af7720a7a36dd07040187685f8f76df91b9e3473cb48c03e93cd279ac48d16",
+      "role": "source"
+    },
+    {
+      "path": "ts44060/padding/generated.go",
+      "sha256": "160f17092322c7f1920dd698511c1d27b73bba2b293bbb886c076e57bc78116a",
+      "role": "source"
+    },
+    {
+      "path": "ts44060/pdchpairs/generated.go",
+      "sha256": "12f2344b8817ca62be6df39bb6782fa5eeb7580147decca75261cdf49f471e5f",
+      "role": "source"
+    },
+    {
+      "path": "ts44060/pshandover/generated.go",
+      "sha256": "b1feb69f723fc2cfb665f644c5d1f92a82a80352327774bfeac07a9ab0a8fd81",
+      "role": "source"
+    },
+    {
+      "path": "ts44060/pshandover2/generated.go",
+      "sha256": "2f4923ccba551a4142db21031b9d80a38000d22b741105ac9094e57469e8c88e",
+      "role": "source"
+    },
+    {
+      "path": "ts44060/pshandoverradioresources3/generated.go",
+      "sha256": "bec148c166bf5c8d55dbb60407ffcb691b4a207c2e0d364e9ae87fe9da599219",
+      "role": "source"
+    },
+    {
+      "path": "ts44060/psi/generated.go",
+      "sha256": "d2b6a9c5b966382232c00640cc7c0d146eabe653c2031ddae1ca941310a3b772",
+      "role": "source"
+    },
+    {
+      "path": "ts44060/psilegacy/generated.go",
+      "sha256": "4373ea55f9ac93f89f6bbd4952fade31c595e7fc708b7cf7bee45b58873267a5",
+      "role": "source"
+    },
+    {
+      "path": "ts44060/psineighbours/generated.go",
+      "sha256": "2f9e3781a870054a6f5f88b08774bef4a20544fbb8e6d01a49ad7667c4ac07da",
+      "role": "source"
+    },
+    {
+      "path": "ts44060/pulseformat/generated.go",
+      "sha256": "b2edd3ec349ff87b344472ffc2d7bb07f7cd23f8fd3b4626422f875e53a4aaad",
+      "role": "source"
+    },
+    {
+      "path": "ts44060/radioaccesscapability/generated.go",
+      "sha256": "796022064ff31fa5b7ceed8688b2f0fe9a55045c3ae34e29f493f86a7edc0b4c",
+      "role": "source"
+    },
+    {
+      "path": "ts44060/servingcelldata/generated.go",
+      "sha256": "035173f32be427fa1dc73b1236168c90041202469badf83ec3f980e6742e2b05",
+      "role": "source"
+    },
+    {
+      "path": "ts44060/singledownlink/generated.go",
+      "sha256": "2915771b46e9247bd81f89db0b7f5997516712bf0e68a07fb97714b80a35f3c6",
+      "role": "source"
+    },
+    {
+      "path": "ts44060/singleuplink/generated.go",
+      "sha256": "d00d907d39c99f691d66d251a598eac828ca75c93863c9251da424d0686bd73b",
+      "role": "source"
+    },
+    {
+      "path": "ts44060/utrancsgtarget/generated.go",
+      "sha256": "d679b264163cb6f7c88f1f9b7f6f9ccbe837e1d79d60b6cfbb98cfaf082a8cc8",
+      "role": "source"
+    }
+  ]
+}
