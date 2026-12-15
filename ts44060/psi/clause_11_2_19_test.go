@@ -199,8 +199,7 @@ func TestReferenceFrequencyBoundAndSentinel(t *testing.T) {
 		if e != nil {
 			t.Fatal(e)
 		}
-		old, e := rd.PushLimit(extent)
-		if e != nil {
+		if e := rd.PushLimit(extent); e != nil {
 			t.Fatal(e)
 		}
 		v, e := psi.DecodeReferenceFrequencyStructFrom(rd)
@@ -212,7 +211,7 @@ func TestReferenceFrequencyBoundAndSentinel(t *testing.T) {
 				t.Fatal("octet contents changed")
 			}
 		}
-		if e = rd.PopLimit(old); e != nil {
+		if e := rd.PopLimit(); e != nil {
 			t.Fatal(e)
 		}
 		sentinel, e := rd.ReadUint(3)
@@ -225,8 +224,7 @@ func TestReferenceFrequencyBoundAndSentinel(t *testing.T) {
 		if e != nil {
 			t.Fatal(e)
 		}
-		prior, e := bad.PushLimit(extent - 1)
-		if e != nil {
+		if e := bad.PushLimit(extent - 1); e != nil {
 			t.Fatal(e)
 		}
 		if _, e = psi.DecodeReferenceFrequencyStructFrom(bad); e == nil {
@@ -238,7 +236,7 @@ func TestReferenceFrequencyBoundAndSentinel(t *testing.T) {
 		if _, e = bad.ReadBitString(extent - 9); e != nil {
 			t.Fatal(e)
 		}
-		if e = bad.PopLimit(prior); e != nil {
+		if e := bad.PopLimit(); e != nil {
 			t.Fatal(e)
 		}
 		sentinel, e = bad.ReadUint(3)

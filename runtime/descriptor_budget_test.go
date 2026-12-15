@@ -21,9 +21,9 @@ func TestDescriptorSourceOriginCollectorBudgets(t *testing.T) {
 						if err != nil || !r.Collecting() {
 							return value, err
 						}
-						c := r.collector.observationCollector()
-						if c.eventLimit != int32(bits) || c.pathBudget != bits*128 {
-							t.Errorf("origin %d: observation budgets = %d/%d, want %d/%d", origin, c.eventLimit, c.pathBudget, bits, bits*128)
+						c := r.collector
+						if c.budget.limit != bits || c.budget.pathBudget != bits*128 {
+							t.Errorf("origin %d: observation budgets = %d/%d, want %d/%d", origin, c.budget.limit, c.budget.pathBudget, bits, bits*128)
 						}
 						path := "Field"
 						visits := bits + 2
@@ -43,7 +43,7 @@ func TestDescriptorSourceOriginCollectorBudgets(t *testing.T) {
 							}
 						}
 						for range bits + 130 {
-							if _, err = r.ReadErrorRegion(Ignore, 0, Source{}); err != nil {
+							if _, err = r.ReadErrorRegion(testSite(Ignore, Source{}), 0); err != nil {
 								return nil, err
 							}
 						}

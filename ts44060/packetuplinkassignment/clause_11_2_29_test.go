@@ -118,7 +118,7 @@ func sourceFields(v any) []string {
 	walk(reflect.ValueOf(v), "")
 	return out
 }
-func reader(t testing.TB, tc sourceVector) (*runtime.Reader, *runtime.Collector, int) {
+func reader(t testing.TB, tc sourceVector) (*runtime.Reader, *runtime.Collector) {
 	t.Helper()
 	c := runtime.NewReceiverCollector()
 	r, e := runtime.NewChoiceReaderBits(pack(tc.Bits+"110"), tc.Extent+3, c)
@@ -127,8 +127,7 @@ func reader(t testing.TB, tc sourceVector) (*runtime.Reader, *runtime.Collector,
 	}
 	if tc.FullBlock {
 		ctx := runtime.RLCMACContext{Direction: runtime.RLCMACDownlink, Mode: runtime.RLCMACOrdinary, Channel: runtime.RLCMACPACCH}
-		old, e := r.PushLimit(tc.Extent)
-		if e != nil {
+		if e := r.PushLimit(tc.Extent); e != nil {
 			t.Fatal(e)
 		}
 		if _, e = controlblock.DecodeBlockHeaderFrom(r, ctx, controlblock.CS1); e != nil {
@@ -138,16 +137,15 @@ func reader(t testing.TB, tc sourceVector) (*runtime.Reader, *runtime.Collector,
 		if e != nil || tag != 10 {
 			t.Fatalf("downlink selector %d: %v", tag, e)
 		}
-		return r, c, old
+		return r, c
 	}
 	if _, e = r.ReadUint(tc.Origin); e != nil {
 		t.Fatal(e)
 	}
-	old, e := r.PushLimit(tc.Extent - tc.Origin)
-	if e != nil {
+	if e := r.PushLimit(tc.Extent - tc.Origin); e != nil {
 		t.Fatal(e)
 	}
-	return r, c, old
+	return r, c
 }
 func encode(tc sourceVector, wire runtime.WireInfo, v subject.PacketUplinkAssignmentMessageContent) (runtime.BitString, error) {
 	w := runtime.NewWriter()
@@ -173,7 +171,7 @@ func encode(tc sourceVector, wire runtime.WireInfo, v subject.PacketUplinkAssign
 func TestSourceVariants(t *testing.T) {
 	for _, tc := range vectors(t) {
 		t.Run(tc.Name, func(t *testing.T) {
-			r, c, old := reader(t, tc)
+			r, c := reader(t, tc)
 			v, e := subject.DecodePacketUplinkAssignmentMessageContentFrom(r)
 			if e != nil {
 				t.Fatalf("typed source decode: %v", e)
@@ -228,8 +226,7 @@ func TestSourceVariants(t *testing.T) {
 			if len(report.Observations) != oi || len(regions.Regions) != ri || report.Dropped != 0 || regions.Dropped != 0 {
 				t.Fatalf("unexpected report %+v %+v", report, regions)
 			}
-			wire := r.Wire()
-			if e = r.PopLimit(old); e != nil {
+			if e := r.PopLimit(); e != nil {
 				t.Fatal(e)
 			}
 			sentinel, e := r.ReadUint(3)
@@ -237,7 +234,7 @@ func TestSourceVariants(t *testing.T) {
 				t.Fatalf("containing extent ate sentinel %d: %v", sentinel, e)
 			}
 			raw := pack(tc.Bits)
-			sealed, e := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: raw, BitLength: tc.Extent}, tc.Extent, runtime.BitString{}, wire)
+			sealed, e := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: raw, BitLength: tc.Extent}, tc.Extent, runtime.BitString{}, runtime.WireInfo{})
 			if e != nil {
 				t.Fatal(e)
 			}
@@ -298,7 +295,7 @@ func FuzzSourceReplay(f *testing.F) {
 		if _, e = r.ReadUint(14); e != nil {
 			return
 		}
-		if _, e = r.PushLimit(bits - 14); e != nil {
+		if e := r.PushLimit(bits - 14); e != nil {
 			return
 		}
 		v, e := subject.DecodePacketUplinkAssignmentMessageContentFrom(r)
@@ -308,7 +305,7 @@ func FuzzSourceReplay(f *testing.F) {
 		if r.Position() != bits {
 			t.Fatalf("accepted receiver extent %d/%d", r.Position(), bits)
 		}
-		wire, e := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: pack(tc.Bits), BitLength: bits}, bits, runtime.BitString{}, r.Wire())
+		wire, e := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: pack(tc.Bits), BitLength: bits}, bits, runtime.BitString{}, runtime.WireInfo{})
 		if e != nil {
 			t.Fatal(e)
 		}
@@ -326,7 +323,7 @@ func TestPacketUplinkAssignmentEditsAndPrefixes(t *testing.T) {
 		if !tc.FullBlock {
 			continue
 		}
-		r, _, _ := reader(t, tc)
+		r, _ := reader(t, tc)
 		v, err := subject.DecodePacketUplinkAssignmentMessageContentFrom(r)
 		if err != nil {
 			t.Fatal(err)
@@ -336,7 +333,7 @@ func TestPacketUplinkAssignmentEditsAndPrefixes(t *testing.T) {
 			t.Fatal("synthetic PAGE_MODE prefix selected a receiver error region")
 		}
 		raw := pack(tc.Bits)
-		sealed, err := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: raw, BitLength: tc.Extent}, tc.Extent, runtime.BitString{}, r.Wire())
+		sealed, err := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: raw, BitLength: tc.Extent}, tc.Extent, runtime.BitString{}, runtime.WireInfo{})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -356,7 +353,7 @@ func TestPacketUplinkAssignmentEditsAndPrefixes(t *testing.T) {
 		if _, err = short.ReadUint(14); err != nil {
 			t.Fatal(err)
 		}
-		if _, err = short.PushLimit(1); err != nil {
+		if err := short.PushLimit(1); err != nil {
 			t.Fatal(err)
 		}
 		partial, err := subject.DecodePacketUplinkAssignmentMessageContentFrom(short)

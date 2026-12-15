@@ -23,7 +23,7 @@ func releaseAllocationSenderSeed(t *testing.T) packetcsreleaseindication.PacketC
 	if _, err := r.ReadUint(14); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := r.PushLimit(50); err != nil {
+	if err := r.PushLimit(50); err != nil {
 		t.Fatal(err)
 	}
 	v, err := packetcsreleaseindication.DecodePacketCSReleaseMessageContentFrom(r)
@@ -39,10 +39,13 @@ func encodeReleaseAllocationWitness(v packetcsreleaseindication.PacketCSReleaseM
 	if err := w.WriteUint(0, 14); err != nil {
 		return err
 	}
-	if _, err := w.PushLimit(50); err != nil {
+	if err := w.PushLimit(50); err != nil {
 		return err
 	}
 	if err := packetcsreleaseindication.EncodePacketCSReleaseMessageContentTo(w, v); err != nil {
+		return err
+	}
+	if err := w.PopLimit(); err != nil {
 		return err
 	}
 	_, err := w.FinishBits(runtime.BitString{})

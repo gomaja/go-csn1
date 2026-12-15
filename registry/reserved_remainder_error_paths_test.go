@@ -27,7 +27,7 @@ func reservedRemainderErrorFamilies(t *testing.T) map[string]bool {
 	fresh.Wire = runtime.WireInfo{}
 	w := runtime.NewWriter()
 	w.WithWire(base.Wire)
-	if _, e = w.PushLimit(7); e != nil {
+	if e = w.PushLimit(7); e != nil {
 		t.Fatal(e)
 	}
 	cases := map[string]func() error{

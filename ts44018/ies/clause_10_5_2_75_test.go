@@ -105,8 +105,7 @@ func TestIndividualPrioritiesPublication(t *testing.T) {
 			if _, e := r.ReadUint(vector.phase); e != nil {
 				t.Fatal(e)
 			}
-			old, e := r.PushLimit(len(vector.bits))
-			if e != nil {
+			if e := r.PushLimit(len(vector.bits)); e != nil {
 				t.Fatal(e)
 			}
 			v, e := DecodeIndividualPrioritiesFrom(r)
@@ -116,7 +115,7 @@ func TestIndividualPrioritiesPublication(t *testing.T) {
 			if r.Position() != len(bits) {
 				t.Fatalf("consumed %d want %d", r.Position(), len(bits))
 			}
-			if e = r.PopLimit(old); e != nil {
+			if e := r.PopLimit(); e != nil {
 				t.Fatal(e)
 			}
 			sentinel, e := r.ReadUint(8)
@@ -174,7 +173,7 @@ func TestIndividualPrioritiesPublication(t *testing.T) {
 				if _, e := r.ReadUint(vector.phase); e != nil {
 					t.Fatal(e)
 				}
-				if _, e := r.PushLimit(len(vector.bits)); e != nil {
+				if e := r.PushLimit(len(vector.bits)); e != nil {
 					t.Fatal(e)
 				}
 				changed, e := DecodeIndividualPrioritiesFrom(r)
@@ -194,7 +193,7 @@ func TestIndividualPrioritiesPublication(t *testing.T) {
 					if _, e := r.ReadUint(vector.phase); e != nil {
 						t.Fatal(e)
 					}
-					if _, e := r.PushLimit(cut); e != nil {
+					if e := r.PushLimit(cut); e != nil {
 						t.Fatal(e)
 					}
 					if _, e := DecodeIndividualPrioritiesFrom(r); e == nil {
@@ -259,7 +258,7 @@ func TestIndividualPrioritiesGrowingList(t *testing.T) {
 			}
 		}
 		r := runtime.NewReader(data)
-		if _, e := r.PushLimit(len(bits)); e != nil {
+		if e := r.PushLimit(len(bits)); e != nil {
 			t.Fatal(e)
 		}
 		v, e := DecodeIndividualPrioritiesFrom(r)

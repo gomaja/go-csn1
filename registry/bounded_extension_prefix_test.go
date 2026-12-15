@@ -55,7 +55,7 @@ func TestBoundedExtensionComponents(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if _, err := r.PushLimit(bits.BitLength); err != nil {
+			if err := r.PushLimit(bits.BitLength); err != nil {
 				t.Fatal(err)
 			}
 			value, err := d.DecodeFrom(r)
@@ -99,10 +99,13 @@ func TestBoundedExtensionComponents(t *testing.T) {
 				}
 			}
 			out := runtime.NewWriter()
-			if _, err := out.PushLimit(bits.BitLength); err != nil {
+			if err := out.PushLimit(bits.BitLength); err != nil {
 				t.Fatal(err)
 			}
 			if err := tc.encode(out, value); err != nil {
+				t.Fatal(err)
+			}
+			if err := out.PopLimit(); err != nil {
 				t.Fatal(err)
 			}
 			replay, err := out.FinishBits(runtime.BitString{})

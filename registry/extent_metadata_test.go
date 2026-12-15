@@ -107,7 +107,7 @@ func TestDescriptorExtentMetadataAgainstAcceptedSamples(t *testing.T) {
 				for bits := 0; bits < e.MinimumBits && !canonicalSourceCarrier(d); bits++ {
 					wire := bytes.Repeat([]byte{fill}, (bits+7)/8)
 					r := readerAtOrigin(t, d, wire, len(wire)*8, nil)
-					if _, err := r.PushLimit(bits); err != nil {
+					if err := r.PushLimit(bits); err != nil {
 						t.Fatal(err)
 					}
 					var value any
@@ -575,7 +575,7 @@ func TestDescriptorLargeMinimumIsAttained(t *testing.T) {
 					t.Fatalf("minimal byte value (ACS %v): %v", acs, err)
 				}
 				r := readerAtOrigin(t, d, wire, len(wire)*8, nil)
-				if _, err := r.PushLimit(fixture.bits); err != nil {
+				if err := r.PushLimit(fixture.bits); err != nil {
 					t.Fatal(err)
 				}
 				if d.DecodeFromWithContext == nil {

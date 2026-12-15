@@ -16,10 +16,10 @@ import (
 // checkGeneratedEMRArithmetic pins the complete emitted origin/copy functions
 // and their two callers. TS 44.060 V19.0.0 §10.3.2 figure 10.3.2.1 and
 // §11.2.9d supply the 14-bit origin and 170 significant content bits.
-// runtime/expr.go maxBits is 1<<20. runtime/direct.go InputBits bounds the
-// reader input; Reader.bit checks the position before advancing it. Thus the
-// origin reader's additions fit even a 32-bit int and Position()-14 cannot
-// overflow. Its loop shifts are 0..7 and both indices address allocated bits.
+// runtime/bit_extent.go NewReaderBitsAt checks the backing length and
+// absolute end. The pinned caller caps input at 170 bits, so Position()
+// stays in [14, 184] and subtracting 14 recovers the relative extent.
+// The canonical writer installs its absolute target (170+14) before the prefix.
 //
 // The raw subtraction precedes its local guard: its provenance is essential.
 // runtime/bit_extent.go Writer.FinishBits returns the checked writer position
@@ -234,23 +234,7 @@ var emrOriginFunctions = map[string]string{
 	return runtime.Decoded[PACKETENHANCEDMEASUREMENTREPORTMessageContent]{Value: v, BitsConsumed: consumed, Tail: tail}, nil
 }`,
 	"emrContentReader": `func emrContentReader(data []byte, bits int, c *runtime.Collector) (*runtime.Reader, error) {
-	if bits < 0 || bits > runtime.InputBits(data) {
-		return nil, fmt.Errorf("content extent outside input")
-	}
-	const origin = 14
-	joined := make([]byte, (origin+bits+7)/8)
-	for i := 0; i < bits; i++ {
-		bit := (data[i/8] >> uint(7-i%8)) & 1
-		joined[(origin+i)/8] |= bit << uint(7-(origin+i)%8)
-	}
-	r, err := runtime.NewReaderBits(joined, origin+bits, c)
-	if err != nil {
-		return nil, err
-	}
-	if _, err := r.ReadUint(origin); err != nil {
-		return nil, err
-	}
-	return r, nil
+	return runtime.NewReaderBitsAt(data, bits, 14, c)
 }`,
 	"emrContentBytes": `func emrContentBytes(raw runtime.BitString, completion runtime.BitString) ([]byte, error) {
 	const origin = 14
@@ -276,13 +260,16 @@ var emrOriginFunctions = map[string]string{
 		if target != 170 && target != 176 {
 			return nil, fmt.Errorf("canonical target differs from the significant content carrier")
 		}
-		v = runtime.CanonicalTo(v, 170)
+		v = runtime.CanonicalTo(v, 170+14)
 	}
 	completion := runtime.BitString{}
 	if v.Wire.BitsConsumed == 170 && v.Wire.TransmittedBits == 176 && v.Wire.Tail.BitLength == 6 {
 		completion = v.Wire.Tail
 	}
 	w := runtime.NewWriter()
+	if probe.Canonical() {
+		w.WithWire(v.Wire)
+	}
 	if err := w.WriteUint(0, 14); err != nil {
 		return nil, err
 	}
@@ -297,8 +284,8 @@ var emrOriginFunctions = map[string]string{
 }`,
 }
 
-// checkGeneratedEMRLoopIncrements admits only the two fully pinned copy-loop
-// functions. Each i starts at zero and advances strictly below its int bound;
+// checkGeneratedEMRLoopIncrements admits only the pinned origin helpers.
+// Only the writer copies bits. Each i starts at zero and advances strictly below its int bound;
 // the raw helper first limits content to 170 bits and completion to six.
 func checkGeneratedEMRLoopIncrements(file citationFile, fn *ast.FuncDecl) (int, error) {
 	expected, present := emrOriginFunctions[fn.Name.Name]

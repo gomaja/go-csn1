@@ -25,7 +25,7 @@ func TestCanonicalNullRequiresEnd(t *testing.T) {
 			w := NewWriter()
 			w.WithWire(WireInfo{canonical: tc.canonical, targetSet: tc.target >= 0, targetBits: tc.target})
 			if tc.bound >= 0 {
-				if _, err := w.PushLimit(tc.bound); err != nil {
+				if err := w.PushLimit(tc.bound); err != nil {
 					t.Fatal(err)
 				}
 			}

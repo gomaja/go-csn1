@@ -30,7 +30,7 @@ func TestReservedBEPPeriodInSI13Extension(t *testing.T) {
 			t.Run("decode", func(t *testing.T) {
 				_, err := restoctets.DecodeSI13RestOctets(wire)
 				var de *runtime.DecodeError
-				if !errors.As(err, &de) || de.Kind != runtime.InvalidValue || de.Detail != "value reserved by source table" {
+				if !errors.As(err, &de) || de.Kind != runtime.ReservedAlternative || de.Detail != "value reserved by source table" {
 					t.Fatalf("reserved BEP_PERIOD: %v", err)
 				}
 			})

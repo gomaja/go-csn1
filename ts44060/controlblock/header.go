@@ -1,6 +1,10 @@
 package controlblock
 
-import "github.com/gomaja/go-csn1/runtime"
+import (
+	"errors"
+
+	"github.com/gomaja/go-csn1/runtime"
+)
 
 // BlockFormat selects the logical block fields of §10.3, excluding physical
 // coding, channel spare bits and EC's separately encoded USF.
@@ -178,7 +182,7 @@ func readHeaderFields(r *runtime.Reader, fields ...headerField) error {
 		if err := r.Enter(f.name); err != nil {
 			return err
 		}
-		v, err := r.ReadUint(f.width)
+		v, err := r.ReadReceivedUint(f.width)
 		r.Leave()
 		if err != nil {
 			return err
@@ -190,11 +194,28 @@ func readHeaderFields(r *runtime.Reader, fields ...headerField) error {
 
 func writeHeaderFields(w *runtime.Writer, fields ...headerField) error {
 	for _, f := range fields {
-		if err := w.WriteUint(*f.value, f.width); err != nil {
+		if err := w.Enter(f.name); err != nil {
 			return err
+		}
+		at := w.Position()
+		err := w.WriteUint(*f.value, f.width)
+		w.Leave()
+		if err != nil {
+			kind := runtime.InvalidValue
+			var op *runtime.OperationError
+			if errors.As(err, &op) {
+				kind = op.Kind
+			}
+			return &runtime.OperationError{Operation: "encode", Kind: kind, Location: runtime.Location{Path: f.name, BitOffset: at, Width: f.width, Source: headerSource}, Cause: err}
 		}
 	}
 	return nil
+}
+
+var headerSource = runtime.Source{Standard: "TS 44.060", Version: "19.0.0", Clause: "10.3"}
+
+func encodeHeaderError(w *runtime.Writer, field string, width int, detail string) error {
+	return &runtime.OperationError{Operation: "encode", Kind: runtime.InvalidValue, Location: runtime.Location{Path: field, BitOffset: w.Position(), Width: width, Source: headerSource}, Detail: detail}
 }
 
 func headerError(r *runtime.Reader, detail string) error {
@@ -262,7 +283,7 @@ func DecodeControlHeader(r *runtime.Reader) (ControlHeader, error) {
 // EncodeDownlinkHeader writes figure 10.3.1.1.1, preserving received spare bits.
 func EncodeDownlinkHeader(w *runtime.Writer, h DownlinkHeader) error {
 	if (h.MAC.PayloadType != 1 && h.MAC.PayloadType != 2) || (h.MAC.PayloadType == 2) != (h.Control != nil) {
-		return invalidHeader("payload type and optional control octet disagree")
+		return encodeHeaderError(w, "PayloadType", 2, "payload type and optional control octet disagree")
 	}
 	m := &h.MAC
 	if err := writeHeaderFields(w, headerField{"PayloadType", 2, &m.PayloadType}, headerField{"RRBP", 2, &m.RRBP}, headerField{"SP", 1, &m.SP}, headerField{"USF", 3, &m.USF}); err != nil {
@@ -292,7 +313,7 @@ func CanonicalDownlinkHeader(w *runtime.Writer, h DownlinkHeader) error {
 // EncodeControlHeader writes the control octets in logical figure order.
 func EncodeControlHeader(w *runtime.Writer, c ControlHeader) error {
 	if (c.RBSN == 1 && c.FS == 0) != (c.Extension != nil) {
-		return invalidHeader("RBSN/FS and extension octet disagree")
+		return encodeHeaderError(w, "RBSN/FS", 7, "RBSN/FS and extension octet disagree")
 	}
 	var ac uint64
 	if c.Address != nil {

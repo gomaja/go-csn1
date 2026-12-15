@@ -79,7 +79,7 @@ func (r *Reader) LHBit(symbol rune) (uint8, error) {
 	if err != nil {
 		return 0, r.lhPositionFailure(err)
 	}
-	return literalBit(symbol, position), nil
+	return LHBit(symbol, position)
 }
 
 func (r *Reader) lhPositionFailure(err error) error {
@@ -123,7 +123,7 @@ func (w *Writer) LHBit(symbol rune) (uint8, error) {
 		}
 		return 0, w.operationFailure(cause, 0, kind)
 	}
-	return literalBit(symbol, position), nil
+	return LHBit(symbol, position)
 }
 
 // inferredLHPositionPossible keeps transmitted literals on their physical

@@ -10,15 +10,13 @@ import (
 func TestRuntimeAndGeneratedArithmeticIsClassified(t *testing.T) {
 	requireStandardLibraryTypes(t)
 	root := filepath.Join("..", "..")
-	findings, err := ScanTree(root, []string{"runtime", "registry", "ts24008", "ts36331", "ts44018", "ts44060"})
-	if err != nil {
-		t.Fatal(err)
-	}
+	snapshot := auditSnapshot(t)
+	findings := snapshot.findings
 	allowed, err := ReadAllowlist(filepath.Join(root, "arithmetic-allowlist.tsv"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	citations := &citationChecker{root: root, files: make(map[string]citationFile)}
+	citations := &citationChecker{root: root, files: snapshot.files}
 	counted, err := citations.checkStructuralSpareFindings(findings, allowed)
 	if err != nil {
 		t.Fatal(err)
@@ -36,12 +34,7 @@ func TestRuntimeAndGeneratedArithmeticIsClassified(t *testing.T) {
 			}
 			continue
 		}
-		classification := allowed[finding.Signature()]
-		if strings.HasPrefix(classification.Reason, "BOUNDED: ") {
-			if err := citations.check(finding, classification.Reason); err != nil {
-				t.Fatalf("%s: %v", finding.Key(), err)
-			}
-		}
+		t.Logf("%s [%s] %s %s", finding.Key(), finding.Model, finding.Declaration, finding.Proof)
 	}
 	checked := 0
 	widened := 0
@@ -49,41 +42,33 @@ func TestRuntimeAndGeneratedArithmeticIsClassified(t *testing.T) {
 	loopIncrements := 0
 	rangeNext := 0
 
-	generatedFiles, err := filepath.Glob(filepath.Join(root, "ts*", "*", "generated.go"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, full := range generatedFiles {
-		file, err := filepath.Rel(root, full)
-		if err != nil {
-			t.Fatal(err)
+	for file, src := range snapshot.files {
+		if !strings.HasSuffix(file, "/generated.go") {
+			continue
 		}
-		file = filepath.ToSlash(file)
-
-		contents, err := os.ReadFile(filepath.Join(root, file))
-		if err != nil {
-			t.Fatal(err)
-		}
-		n, err := CheckGeneratedNarrowing(file, contents)
+		n, err := checkNarrowingAST(file, src.set, src.file, src.source)
 		if err != nil {
 			t.Fatal(err)
 		}
 		checked += n
-		packageSources, err := readGeneratedPackageSources(filepath.Dir(full))
-		if err != nil {
-			t.Fatal(err)
+		for _, sibling := range snapshot.packages[filepath.ToSlash(filepath.Dir(file))] {
+			for builtin := range integerConversions {
+				if sibling.Scope.Lookup(builtin) != nil {
+					t.Fatalf("shadowed %s in %s", builtin, file)
+				}
+			}
 		}
-		n, err = checkGeneratedPackageUint64Conversions(filepath.Base(full), packageSources)
+		n, err = checkWideningAST(file, src.set, src.file, true)
 		if err != nil {
 			t.Fatal(err)
 		}
 		widened += n
-		n, err = CheckGeneratedChoiceCounters(file, contents)
+		n, err = checkChoiceAST(file, src.file)
 		if err != nil {
 			t.Fatal(err)
 		}
 		choiceCounters += n
-		incs, next, err := CheckGeneratedLoopArithmetic(file, contents)
+		incs, next, err := checkLoopsAST(file, src.set, src.file, src.source)
 		if err != nil {
 			t.Fatal(err)
 		}

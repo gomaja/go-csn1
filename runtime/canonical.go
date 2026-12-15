@@ -4,14 +4,16 @@ import (
 	"errors"
 	"fmt"
 	"reflect"
+	"sync"
 )
 
 var wireInfoType = reflect.TypeFor[WireInfo]()
 var bitStringType = reflect.TypeFor[BitString]()
 
 type canonicalPointer struct {
-	typ reflect.Type
-	ptr uintptr
+	typ    reflect.Type
+	ptr    uintptr
+	length int
 }
 
 // Canonical makes an independent copy of a generated value and removes all
@@ -32,7 +34,8 @@ func canonicalCopyValue(value any, rawErrors bool) any {
 	if !reflected.IsValid() {
 		return value
 	}
-	return canonicalValue(reflected, make(map[canonicalPointer]reflect.Value), rawErrors).Interface()
+	state := newCanonicalState()
+	return canonicalValue(reflected, state, rawErrors).Interface()
 }
 
 // CanonicalTo gives a fresh value an explicit transmitted length in bits.
@@ -46,6 +49,12 @@ func canonicalTo[T any](value T, bits int, rawErrors bool) T {
 }
 
 func setCanonicalTarget(rv reflect.Value, bits int, rawErrors bool) {
+	if rv.Kind() == reflect.Interface {
+		rv = rv.Elem()
+	}
+	if rv.Kind() == reflect.Pointer {
+		rv = rv.Elem()
+	}
 	if rv.Kind() == reflect.Struct {
 		field := rv.FieldByName("Wire")
 		if field.IsValid() && field.CanSet() && field.Type() == wireInfoType {
@@ -55,7 +64,33 @@ func setCanonicalTarget(rv reflect.Value, bits int, rawErrors bool) {
 }
 
 func SemanticallyEqual[T any](a, b T) bool {
-	return reflect.DeepEqual(canonicalCopyValue(a, false), canonicalCopyValue(b, false))
+	return semanticComparator(a)(a, b)
+}
+
+// The reference value is invariant across all candidate lengths. Each
+// candidate still gets an independent copy for the caller's encode callback.
+func semanticComparator[T any](value T) func(T, T) bool {
+	want, ok := normalized(value)
+	return func(_ T, got T) bool {
+		other, valid := normalized(got)
+		return ok && valid && reflect.DeepEqual(want, other)
+	}
+}
+
+func normalized(value any) (any, bool) {
+	if value == nil {
+		return nil, true
+	}
+	state := newCanonicalState()
+	v := canonicalValue(reflect.ValueOf(value), state, false)
+	return v.Interface(), !state.invalid
+}
+
+func canonicalExtent(octets, minOctets, maxOctets int) (int, error) {
+	if minOctets < 0 || octets < 0 || octets > maxBits/8 || maxOctets < minOctets || maxOctets > maxBits/8 || octets < minOctets || octets > maxOctets {
+		return 0, &ExtentError{Actual: octets, Minimum: minOctets, Maximum: maxOctets}
+	}
+	return octets * 8, nil
 }
 
 // CanonicalEncode tries a fresh encoding, then the permitted octet extents
@@ -75,7 +110,7 @@ func SemanticallyEqual[T any](a, b T) bool {
 // Bytes that decode to a different typed value give an untyped error.
 func CanonicalEncode[T any](value T, minOctets, maxOctets int, shortest bool, encode func(T) ([]byte, error), decode func([]byte) (Decoded[T], error), equivalent func(T, T) bool) ([]byte, error) {
 	if equivalent == nil {
-		equivalent = SemanticallyEqual[T]
+		equivalent = semanticComparator(value)
 	}
 	return canonicalEncode(minOctets, maxOctets, shortest,
 		func(bits int, target bool) ([]byte, error) {
@@ -110,7 +145,7 @@ func canonicalEncode(minOctets, maxOctets int, shortest bool, encode func(int, b
 	if maxOctets == 0 {
 		return nil, &ExtentError{Minimum: minOctets, Required: true}
 	}
-	if minOctets < 0 || maxOctets < minOctets || maxOctets > maxBits/8 {
+	if _, err := canonicalExtent(minOctets, minOctets, maxOctets); err != nil {
 		return nil, canonicalFailure(fmt.Errorf("invalid canonical extent range"))
 	}
 	try := func(bits int, target bool) ([]byte, error, bool) {
@@ -130,9 +165,13 @@ func canonicalEncode(minOctets, maxOctets int, shortest bool, encode func(int, b
 	targetBits := 0
 	search := func() ([]byte, bool) {
 		for octets := minOctets; octets <= maxOctets; octets++ {
-			out, err, _ := try(octets*8, true)
+			bits, extentErr := canonicalExtent(octets, minOctets, maxOctets)
+			if extentErr != nil {
+				return nil, false
+			}
+			out, err, _ := try(bits, true)
 			if targetErr == nil && err != nil {
-				targetErr, targetBits = err, octets*8
+				targetErr, targetBits = err, bits
 			}
 			if err == nil && len(out) == octets {
 				return out, true
@@ -193,7 +232,7 @@ func canonicalEncode(minOctets, maxOctets int, shortest bool, encode func(int, b
 // Bytes that decode to a different typed value give an untyped error.
 func CanonicalEncodeAtLength[T any](value T, octets, minOctets, maxOctets int, encode func(T) ([]byte, error), decode func([]byte) (Decoded[T], error), equivalent func(T, T) bool) ([]byte, error) {
 	if equivalent == nil {
-		equivalent = SemanticallyEqual[T]
+		equivalent = semanticComparator(value)
 	}
 	return canonicalEncodeAtLength(octets, minOctets, maxOctets,
 		func(bits int) ([]byte, error) { return encode(CanonicalTo(value, bits)) },
@@ -215,10 +254,11 @@ func canonicalEncodeAtLength(octets, minOctets, maxOctets int, encode func(int) 
 	if maxOctets == 0 {
 		maxOctets = maxBits / 8
 	}
-	if octets < minOctets || octets > maxOctets || maxOctets > maxBits/8 {
-		return nil, &ExtentError{Actual: octets, Minimum: minOctets, Maximum: maxOctets}
+	bits, err := canonicalExtent(octets, minOctets, maxOctets)
+	if err != nil {
+		return nil, err
 	}
-	out, err := encode(octets * 8)
+	out, err := encode(bits)
 	if err != nil {
 		return nil, err
 	}
@@ -239,16 +279,48 @@ var (
 	canonicalRawErrorsWire = reflect.ValueOf(WireInfo{canonical: true, rawErrors: true})
 )
 
-func canonicalValue(value reflect.Value, seen map[canonicalPointer]reflect.Value, rawErrors bool) reflect.Value {
+type canonicalState struct {
+	visited map[canonicalPointer]reflect.Value
+	invalid bool
+}
+
+func newCanonicalState() *canonicalState {
+	return &canonicalState{visited: make(map[canonicalPointer]reflect.Value)}
+}
+
+var canonicalFields sync.Map // reflect.Type -> immutable indexes of exported fields
+
+func fieldPlan(t reflect.Type) []int {
+	if fields, ok := canonicalFields.Load(t); ok {
+		return fields.([]int)
+	}
+	fields := make([]int, 0, t.NumField())
+	for i := range t.NumField() {
+		if t.Field(i).IsExported() {
+			fields = append(fields, i)
+		}
+	}
+	actual, _ := canonicalFields.LoadOrStore(t, fields)
+	return actual.([]int)
+}
+
+func canonicalValue(value reflect.Value, seen *canonicalState, rawErrors bool) reflect.Value {
 	if !value.IsValid() {
 		return value
 	}
-	// TS 44.060 V19.0.0 §12.29 paragraphs 23515–23520 permits a
-	// zero-length bitmap: neither nil nor an empty byte slice transmits
-	// any bitmap bits. Normalize only that representation, keeping malformed
-	// nonempty storage and all other slice distinctions visible.
-	if value.Type() == bitStringType && value.Field(1).Int() == 0 && value.Field(0).Len() == 0 {
-		return reflect.Zero(bitStringType)
+	if value.Type() == bitStringType {
+		v := value.Interface().(BitString).clone()
+		if !v.valid() {
+			seen.invalid = true
+			return reflect.ValueOf(v)
+		}
+		if v.BitLength == 0 {
+			return reflect.Zero(bitStringType)
+		}
+		if rem := v.BitLength % 8; rem != 0 {
+			v.Bytes[len(v.Bytes)-1] &= 0xff << (8 - rem)
+		}
+		return reflect.ValueOf(v)
 	}
 	if value.Type() == wireInfoType {
 		if rawErrors {
@@ -276,20 +348,20 @@ func canonicalValue(value reflect.Value, seen map[canonicalPointer]reflect.Value
 
 // Keep each reflection branch in a separate compilation body. Recursive
 // copies retain one shared pointer-identity map and the same wire policy.
-func canonicalPointerValue(value reflect.Value, seen map[canonicalPointer]reflect.Value, rawErrors bool) reflect.Value {
+func canonicalPointerValue(value reflect.Value, seen *canonicalState, rawErrors bool) reflect.Value {
 	if value.IsNil() {
 		return reflect.Zero(value.Type())
 	}
-	key := canonicalPointer{value.Type(), value.Pointer()}
-	if prior, ok := seen[key]; ok {
+	key := canonicalPointer{typ: value.Type(), ptr: value.Pointer()}
+	if prior, ok := seen.visited[key]; ok {
 		return prior
 	}
 	out := reflect.New(value.Type().Elem())
-	seen[key] = out
+	seen.visited[key] = out
 	out.Elem().Set(canonicalValue(value.Elem(), seen, rawErrors))
 	return out
 }
-func canonicalInterfaceValue(value reflect.Value, seen map[canonicalPointer]reflect.Value, rawErrors bool) reflect.Value {
+func canonicalInterfaceValue(value reflect.Value, seen *canonicalState, rawErrors bool) reflect.Value {
 	if value.IsNil() {
 		return reflect.Zero(value.Type())
 	}
@@ -297,38 +369,46 @@ func canonicalInterfaceValue(value reflect.Value, seen map[canonicalPointer]refl
 	out.Set(canonicalValue(value.Elem(), seen, rawErrors))
 	return out
 }
-func canonicalStructValue(value reflect.Value, seen map[canonicalPointer]reflect.Value, rawErrors bool) reflect.Value {
+func canonicalStructValue(value reflect.Value, seen *canonicalState, rawErrors bool) reflect.Value {
 	out := reflect.New(value.Type()).Elem()
 	out.Set(value)
-	for i := range value.NumField() {
-		if out.Field(i).CanSet() && value.Field(i).CanInterface() {
-			out.Field(i).Set(canonicalValue(value.Field(i), seen, rawErrors))
-		}
+	for _, i := range fieldPlan(value.Type()) {
+		out.Field(i).Set(canonicalValue(value.Field(i), seen, rawErrors))
 	}
 	return out
 }
-func canonicalSliceValue(value reflect.Value, seen map[canonicalPointer]reflect.Value, rawErrors bool) reflect.Value {
+func canonicalSliceValue(value reflect.Value, seen *canonicalState, rawErrors bool) reflect.Value {
 	if value.IsNil() {
 		return reflect.Zero(value.Type())
 	}
+	key := canonicalPointer{typ: value.Type(), ptr: value.Pointer(), length: value.Len()}
+	if prior, ok := seen.visited[key]; ok {
+		return prior
+	}
 	out := reflect.MakeSlice(value.Type(), value.Len(), value.Len())
+	seen.visited[key] = out
 	for i := range value.Len() {
 		out.Index(i).Set(canonicalValue(value.Index(i), seen, rawErrors))
 	}
 	return out
 }
-func canonicalArrayValue(value reflect.Value, seen map[canonicalPointer]reflect.Value, rawErrors bool) reflect.Value {
+func canonicalArrayValue(value reflect.Value, seen *canonicalState, rawErrors bool) reflect.Value {
 	out := reflect.New(value.Type()).Elem()
 	for i := range value.Len() {
 		out.Index(i).Set(canonicalValue(value.Index(i), seen, rawErrors))
 	}
 	return out
 }
-func canonicalMapValue(value reflect.Value, seen map[canonicalPointer]reflect.Value, rawErrors bool) reflect.Value {
+func canonicalMapValue(value reflect.Value, seen *canonicalState, rawErrors bool) reflect.Value {
 	if value.IsNil() {
 		return reflect.Zero(value.Type())
 	}
+	key := canonicalPointer{typ: value.Type(), ptr: value.Pointer(), length: value.Len()}
+	if prior, ok := seen.visited[key]; ok {
+		return prior
+	}
 	out := reflect.MakeMapWithSize(value.Type(), value.Len())
+	seen.visited[key] = out
 	iter := value.MapRange()
 	for iter.Next() {
 		out.SetMapIndex(iter.Key(), canonicalValue(iter.Value(), seen, rawErrors))

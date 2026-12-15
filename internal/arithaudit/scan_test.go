@@ -22,8 +22,8 @@ func Decode(data []byte) uint8 {
 	}
 	got := strings.Join(joined, "\n")
 	for _, want := range []string{
-		"runtime/sample.go:arithmetic:len(data) * 8",
-		"runtime/sample.go:conversion:uint8(n)",
+		"runtime/sample.go:Decode:arithmetic:len(data) * 8",
+		"runtime/sample.go:Decode:conversion:uint8(n)",
 	} {
 		if !strings.Contains(got, want) {
 			t.Fatalf("missing %q in %s", want, got)
@@ -54,14 +54,14 @@ func TestClassificationRejectsMissingAndStaleEntries(t *testing.T) {
 	if err := CheckAllowlist([]Finding{finding}, nil); err == nil {
 		t.Fatal("unclassified hit accepted")
 	}
-	allowed := map[string]Classification{finding.Signature(): {Count: 1, Reason: "BOUNDED: input length checked at runtime/sample.go:2"}}
+	allowed := map[string]Classification{finding.Signature(): {Count: 1, Reason: "BOUNDED: input length checked at runtime/sample.go#read@1 `len(data)`"}}
 	if err := CheckAllowlist([]Finding{finding}, allowed); err != nil {
 		t.Fatal(err)
 	}
 	if err := CheckAllowlist([]Finding{finding, finding}, allowed); err == nil {
 		t.Fatal("new occurrence of a known expression accepted")
 	}
-	allowed["runtime/other.go:arithmetic:i++"] = Classification{Count: 1, Reason: "BOUNDED: loop at runtime/other.go:1"}
+	allowed["runtime/other.go:arithmetic:i++"] = Classification{Count: 1, Reason: "BOUNDED: loop at runtime/other.go#other@1 `i++`"}
 	if err := CheckAllowlist([]Finding{finding}, allowed); err == nil {
 		t.Fatal("stale classification accepted")
 	}
@@ -159,6 +159,8 @@ func encode(entries []int) { for i := range entries { if i+1<len(entries) {} } }
 
 func TestScanIncludesConcreteDescriptorReaders(t *testing.T) {
 	findings, err := ScanSource("registry/registry.go", []byte(`package registry
+type Reader struct{}
+func (*Reader) Position()int{return 0}
 func manualDecodeValueFrom(r *Reader, start int) int { return r.Position() - start }
 `))
 	if err != nil {

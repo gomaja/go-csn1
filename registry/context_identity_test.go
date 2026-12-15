@@ -8,7 +8,7 @@ import (
 )
 
 func TestContextIdentity(t *testing.T) {
-	a := runtime.Descriptor{Standard: "synthetic", Version: "1", Clause: "9", Name: "Printed", Context: `{"table":"a"}`}
+	a := withCodecs(runtime.Descriptor{Standard: "synthetic", Version: "1", Clause: "9", Name: "Printed", Context: `{"table":"a"}`})
 	b := a
 	b.Context = `{"table":"b"}`
 	installLookupCatalogue(t, []runtime.Descriptor{b, a})
@@ -28,7 +28,7 @@ func TestContextIdentity(t *testing.T) {
 }
 
 func TestDuplicateContextIdentityRejected(t *testing.T) {
-	a := runtime.Descriptor{Standard: "synthetic", Version: "1", Clause: "9", Name: "Printed", Context: `{"table":"a"}`}
+	a := withCodecs(runtime.Descriptor{Standard: "synthetic", Version: "1", Clause: "9", Name: "Printed", Context: `{"table":"a"}`})
 	installLookupCatalogue(t, []runtime.Descriptor{a, a})
 	if _, err := LookupContext(a.Standard, a.Clause, a.Name, a.Context); err == nil {
 		t.Fatal("duplicate identity accepted")
@@ -49,7 +49,7 @@ func TestDuplicateContextIdentityRejected(t *testing.T) {
 }
 
 func TestDescriptorContextSort(t *testing.T) {
-	a := runtime.Descriptor{Standard: "synthetic", Version: "1", Clause: "9", Name: "Printed", Context: "a"}
+	a := withCodecs(runtime.Descriptor{Standard: "synthetic", Version: "1", Clause: "9", Name: "Printed", Context: "a"})
 	b := a
 	b.Context = "b"
 	entries := []runtime.Descriptor{b, a}
@@ -60,7 +60,7 @@ func TestDescriptorContextSort(t *testing.T) {
 }
 
 func TestLookupContextEmptyAndVersionFailure(t *testing.T) {
-	a := runtime.Descriptor{Standard: "synthetic", Version: "1", Clause: "9", Name: "Printed"}
+	a := withCodecs(runtime.Descriptor{Standard: "synthetic", Version: "1", Clause: "9", Name: "Printed"})
 	b := a
 	b.Context = `{"table":"a"}`
 	installLookupCatalogue(t, []runtime.Descriptor{a, b})

@@ -51,7 +51,7 @@ func TestClause1128DownlinkContent(t *testing.T) {
 				fresh := runtime.Canonical(v)
 				w := runtime.NewWriter()
 				w.WithWire(runtime.CanonicalTo(struct{ Wire runtime.WireInfo }{}, 184).Wire)
-				if _, err = w.PushLimit(184); err != nil {
+				if err := w.PushLimit(184); err != nil {
 					t.Fatal(err)
 				}
 				if err = w.WriteUint(0x40, 8); err != nil {
@@ -63,6 +63,9 @@ func TestClause1128DownlinkContent(t *testing.T) {
 				if err = controlmessages.EncodePacketDownlinkDummyControlBlockMessageContentTo(w, fresh); err != nil {
 					t.Fatal(err)
 				}
+				if err := w.PopLimit(); err != nil {
+					t.Fatal(err)
+				}
 				out, err := w.FinishBits(runtime.BitString{})
 				if err != nil || out.BitLength != 184 || !bytes.Equal(out.Bytes, data) {
 					t.Fatalf("canonical %x/%d: %v", out.Bytes, out.BitLength, err)
@@ -71,7 +74,7 @@ func TestClause1128DownlinkContent(t *testing.T) {
 				edited.PAGEMODEGroupFallback.Known.PAGEMODE = uint8((page + 1) % 4)
 				ew := runtime.NewWriter()
 				ew.WithWire(runtime.CanonicalTo(struct{ Wire runtime.WireInfo }{}, 184).Wire)
-				if _, err = ew.PushLimit(184); err != nil {
+				if err := ew.PushLimit(184); err != nil {
 					t.Fatal(err)
 				}
 				if err = ew.WriteUint(0x40, 8); err != nil {
@@ -81,6 +84,9 @@ func TestClause1128DownlinkContent(t *testing.T) {
 					t.Fatal(err)
 				}
 				if err = controlmessages.EncodePacketDownlinkDummyControlBlockMessageContentTo(ew, runtime.Canonical(edited)); err != nil {
+					t.Fatal(err)
+				}
+				if err := ew.PopLimit(); err != nil {
 					t.Fatal(err)
 				}
 				editBytes, err := ew.FinishBits(runtime.BitString{})
@@ -162,8 +168,7 @@ func TestClause1128BoundSentinel(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	old, err := r.PushLimit(184)
-	if err != nil {
+	if err := r.PushLimit(184); err != nil {
 		t.Fatal(err)
 	}
 	ctx := runtime.RLCMACContext{Direction: runtime.RLCMACDownlink, Mode: runtime.RLCMACOrdinary, Channel: runtime.RLCMACPACCH}
@@ -177,7 +182,7 @@ func TestClause1128BoundSentinel(t *testing.T) {
 	if err != nil || r.Position() != 184 {
 		t.Fatalf("content bound at %d: %v", r.Position(), err)
 	}
-	if err = r.PopLimit(old); err != nil {
+	if err := r.PopLimit(); err != nil {
 		t.Fatal(err)
 	}
 	sentinel, err := r.ReadUint(8)

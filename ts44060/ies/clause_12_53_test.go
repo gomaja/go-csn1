@@ -5116,7 +5116,7 @@ func checkEUTRANParametersVectors(t *testing.T, clause, definition string, typ r
 			// in the enclosing string. A following valid suffix cannot rescue it.
 			for limit := 0; limit < vector.Bits; limit++ {
 				reader := runtime.NewReader(append(bytes.Clone(wire), 0xff))
-				if _, err := reader.PushLimit(limit); err != nil {
+				if err := reader.PushLimit(limit); err != nil {
 					t.Fatal(err)
 				}
 				if _, err := descriptor.DecodeFrom(reader); err == nil {
@@ -5127,8 +5127,7 @@ func checkEUTRANParametersVectors(t *testing.T, clause, definition string, typ r
 				}
 			}
 			reader := runtime.NewReader(append(bytes.Clone(wire), 0xa5))
-			old, err := reader.PushLimit(vector.Bits)
-			if err != nil {
+			if err := reader.PushLimit(vector.Bits); err != nil {
 				t.Fatal(err)
 			}
 			bounded, err := descriptor.DecodeFrom(reader)
@@ -5146,7 +5145,7 @@ func checkEUTRANParametersVectors(t *testing.T, clause, definition string, typ r
 			if !reflect.DeepEqual(boundedFields, expected) {
 				t.Fatalf("bounded fields %v, want %v", boundedFields, expected)
 			}
-			if err := reader.PopLimit(old); err != nil {
+			if err := reader.PopLimit(); err != nil {
 				t.Fatal(err)
 			}
 			tail, err := reader.ReadUint(len(wire)*8 - vector.Bits)

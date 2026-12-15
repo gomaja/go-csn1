@@ -38,13 +38,16 @@ func containerWriter(t testing.TB, extent, origin int, wire runtime.WireInfo, en
 	t.Helper()
 	w := runtime.NewWriter()
 	w.WithWire(wire)
-	if _, err := w.PushLimit(extent); err != nil {
+	if err := w.PushLimit(extent); err != nil {
 		t.Fatal(err)
 	}
 	if err := w.WriteUint(0, origin); err != nil {
 		t.Fatal(err)
 	}
 	if err := encode(w); err != nil {
+		t.Fatal(err)
+	}
+	if err := w.PopLimit(); err != nil {
 		t.Fatal(err)
 	}
 	out, err := w.FinishBits(runtime.BitString{})
@@ -87,8 +90,7 @@ func TestClause1243Container(t *testing.T) {
 					if _, err = rd.ReadUint(origin); err != nil {
 						t.Fatal(err)
 					}
-					old, err := rd.PushLimit(extent - origin)
-					if err != nil {
+					if err := rd.PushLimit(extent - origin); err != nil {
 						t.Fatal(err)
 					}
 					v, err := containers.DecodeNASContainerForPSHandoverIEFrom(rd)
@@ -98,7 +100,7 @@ func TestClause1243Container(t *testing.T) {
 					if report := c.TakeReceiverReport(); len(report.Regions) != 0 {
 						t.Fatalf("regions %+v", report)
 					}
-					wire, err := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: raw, BitLength: extent}, extent, runtime.BitString{}, rd.Wire())
+					wire, err := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: raw, BitLength: extent}, extent, runtime.BitString{}, runtime.WireInfo{})
 					if err != nil {
 						t.Fatal(err)
 					}
@@ -125,7 +127,7 @@ func TestClause1243Container(t *testing.T) {
 							t.Fatalf("edit %+v %v", ev, e)
 						}
 					}
-					if err = rd.PopLimit(old); err != nil {
+					if err := rd.PopLimit(); err != nil {
 						t.Fatal(err)
 					}
 					sentinel, err := rd.ReadUint(3)
@@ -166,7 +168,7 @@ func FuzzClause1243Container(f *testing.F) {
 		if err != nil {
 			return
 		}
-		wire, err := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: raw, BitLength: len(raw) * 8}, len(raw)*8, runtime.BitString{}, rd.Wire())
+		wire, err := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: raw, BitLength: len(raw) * 8}, len(raw)*8, runtime.BitString{}, runtime.WireInfo{})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -211,7 +213,7 @@ func TestClause1243IgnoredGrowingExtent(t *testing.T) {
 		if region.Label != runtime.Ignore || region.Location.BitOffset != len(prefix)+1 || region.Location.Width != extent-len(prefix)-1 || region.Bits.BitLength != extent-len(prefix)-1 || len(region.Bits.Bytes) != (extent-len(prefix)-1+7)/8 {
 			t.Fatalf("retained Ignore extent %+v", region)
 		}
-		wire, e := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: raw, BitLength: extent}, extent, runtime.BitString{}, rd.Wire())
+		wire, e := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: raw, BitLength: extent}, extent, runtime.BitString{}, runtime.WireInfo{})
 		if e != nil {
 			t.Fatal(e)
 		}
@@ -253,7 +255,7 @@ func TestClause1243WholeControlBlocks(t *testing.T) {
 		if e != nil || int(v.NASCONTAINERLENGTH) != len(payload) || !bytes.Equal(v.NASCONTAINERDATA.Bytes, payload) || rd.Position() != 184 {
 			t.Fatalf("whole-block component %+v %v", v, e)
 		}
-		wire, e := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: raw, BitLength: 184}, 184, runtime.BitString{}, rd.Wire())
+		wire, e := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: raw, BitLength: 184}, 184, runtime.BitString{}, runtime.WireInfo{})
 		if e != nil {
 			t.Fatal(e)
 		}

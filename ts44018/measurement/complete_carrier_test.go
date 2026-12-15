@@ -191,7 +191,7 @@ func TestEnhancedMeasurementReportFreshCarrierInsideReceivedWriter(t *testing.T)
 		w := runtime.NewWriter()
 		w.WithWire(decoded.Value.Wire)
 		priorBits, priorReceived := w.ReceivedBits()
-		if _, err := w.PushLimit(extent); err != nil {
+		if err := w.PushLimit(extent); err != nil {
 			t.Fatal(err)
 		}
 		err := EncodeEnhancedMeasurementReportTo(w, runtime.Canonical(decoded.Value))
@@ -207,6 +207,12 @@ func TestEnhancedMeasurementReportFreshCarrierInsideReceivedWriter(t *testing.T)
 		bits, received := w.ReceivedBits()
 		if bits != priorBits || received != priorReceived {
 			t.Fatal("fresh carrier replaced parent's received layout")
+		}
+		if err := w.WriteUint(0, extent-168); err != nil {
+			t.Fatal(err)
+		}
+		if err := w.PopLimit(); err != nil {
+			t.Fatal(err)
 		}
 	}
 }

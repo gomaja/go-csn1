@@ -29,7 +29,7 @@ func TestCollectorSeparateBoundAndDroppedRollback(t *testing.T) {
 	for i := 0; i < 8; i++ {
 		emit(r)
 	}
-	if len(c.observations) != 8 || c.dropped != 0 {
+	if c.count != 8 || c.dropped != 0 {
 		t.Fatalf("at bound: %+v", c.TakeReport())
 	}
 	failed := r.Fork()
@@ -147,7 +147,7 @@ func TestCollectorFailedAttemptsConsumeOnlyCollectionBudget(t *testing.T) {
 		}
 		arm.Discard()
 	}
-	if len(c.observations) != 0 || c.dropped != 0 || cap(c.observations) > 1 {
+	if c.count != 0 || c.dropped != 0 || c.head != nil {
 		t.Fatal("abandoned state retained")
 	}
 	if err := r.Observe(0, 1, 1, Source{}, "Code"); err != nil {
@@ -202,7 +202,7 @@ func TestCollectorPathBudgetAndDroppedRollback(t *testing.T) {
 	if err := failed.Observe(0, 1, 1, Source{}, strings.Repeat("x", 23)); err != nil {
 		t.Fatal(err)
 	}
-	if c.dropped != 1 {
+	if failed.collector.dropped != 1 {
 		t.Fatal("materialization budget was refunded")
 	}
 	failed.Discard()
@@ -213,7 +213,7 @@ func TestCollectorPathBudgetAndDroppedRollback(t *testing.T) {
 	if report.Dropped != 0 || len(report.Observations) != 1 {
 		t.Fatalf("at path bound: %+v", report)
 	}
-	if c.pathUsed != 0 {
+	if c.budget.pathUsed != 0 {
 		t.Fatal("TakeReport did not reset path accounting")
 	}
 }

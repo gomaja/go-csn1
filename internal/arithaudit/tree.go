@@ -3,45 +3,17 @@ package arithaudit
 import (
 	"bufio"
 	"fmt"
-	"io/fs"
 	"os"
-	"path/filepath"
-	"sort"
 	"strconv"
 	"strings"
 )
 
 func ScanTree(root string, dirs []string) ([]Finding, error) {
-	var findings []Finding
-	for _, dir := range dirs {
-		err := filepath.WalkDir(filepath.Join(root, dir), func(path string, entry fs.DirEntry, walkErr error) error {
-			if walkErr != nil {
-				return walkErr
-			}
-			if entry.IsDir() || !strings.HasSuffix(path, ".go") || strings.HasSuffix(path, "_test.go") {
-				return nil
-			}
-			rel, err := filepath.Rel(root, path)
-			if err != nil {
-				return err
-			}
-			contents, err := os.ReadFile(path)
-			if err != nil {
-				return err
-			}
-			fileFindings, err := ScanSource(filepath.ToSlash(rel), contents)
-			if err != nil {
-				return err
-			}
-			findings = append(findings, fileFindings...)
-			return nil
-		})
-		if err != nil {
-			return nil, err
-		}
+	s, err := loadTree(root, dirs)
+	if err != nil {
+		return nil, err
 	}
-	sort.Slice(findings, func(i, j int) bool { return findings[i].Key() < findings[j].Key() })
-	return findings, nil
+	return s.findings, nil
 }
 
 func ReadAllowlist(path string) (map[string]Classification, error) {

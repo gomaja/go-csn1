@@ -1,6 +1,7 @@
 package registry
 
 import (
+	"errors"
 	"github.com/gomaja/go-csn1/runtime"
 	"testing"
 )
@@ -24,7 +25,7 @@ func TestReceiverReportDescriptor(t *testing.T) {
 	if _, err = d.DecodeBits([]byte{0xff}, -1); err == nil {
 		t.Fatal("invalid extent accepted")
 	}
-	if _, _, _, err = (runtime.Descriptor{}).DecodeBitsWithReport(nil, 0); err != runtime.ErrUnsupported {
+	if _, _, _, err = (runtime.Descriptor{}).DecodeBitsWithReport(nil, 0); !errors.Is(err, runtime.ErrUnsupported) {
 		t.Fatalf("unsupported: %v", err)
 	}
 }

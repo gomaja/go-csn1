@@ -9,7 +9,7 @@ import (
 // receivers to received bits. A sender cannot fabricate or edit such a region.
 func TestErrorRegionProvenance(t *testing.T) {
 	fabricated := ErrorRegion{Label: Ignore, Location: Location{Width: 2}, Bits: BitString{Bytes: []byte{0x80}, BitLength: 2}}
-	if err := NewWriter().WriteErrorRegion(fabricated); err == nil {
+	if err := NewWriter().WriteErrorRegion((fabricated).Site(), fabricated); err == nil {
 		t.Error("fabricated region accepted")
 	}
 	edits := []struct {
@@ -30,12 +30,12 @@ func TestErrorRegionProvenance(t *testing.T) {
 	for _, tc := range edits {
 		t.Run(tc.name, func(t *testing.T) {
 			r := NewReader([]byte{0xa5})
-			v, err := r.ReadErrorRegion(Ignore, -1, fillSource)
+			v, err := r.ReadErrorRegion(testSite(Ignore, fillSource), -1)
 			if err != nil {
 				t.Fatal(err)
 			}
 			w := NewWriter()
-			if err = w.WriteErrorRegion(v); err != nil {
+			if err = w.WriteErrorRegion((v).Site(), v); err != nil {
 				t.Fatal(err)
 			}
 			out, err := w.Bytes()
@@ -43,7 +43,7 @@ func TestErrorRegionProvenance(t *testing.T) {
 				t.Fatalf("replay %v", err)
 			}
 			tc.edit(&v)
-			if err := NewWriter().WriteErrorRegion(v); err == nil {
+			if err := NewWriter().WriteErrorRegion((v).Site(), v); err == nil {
 				t.Fatal("edited receiver region accepted")
 			}
 		})
@@ -52,21 +52,21 @@ func TestErrorRegionProvenance(t *testing.T) {
 
 func TestErrorRegionEmptyReceiptAndCopies(t *testing.T) {
 	r := NewReader(nil)
-	v, err := r.ReadErrorRegion(Ignore, 0, fillSource)
+	v, err := r.ReadErrorRegion(testSite(Ignore, fillSource), 0)
 	if err != nil {
 		t.Fatal(err)
 	}
 	copy := v
-	if err := NewWriter().WriteErrorRegion(copy); err != nil {
+	if err := NewWriter().WriteErrorRegion((copy).Site(), copy); err != nil {
 		t.Fatal("received empty region", err)
 	}
 	fresh := ErrorRegion{Label: v.Label, Location: v.Location, Bits: v.Bits}
-	if err := NewWriter().WriteErrorRegion(fresh); err == nil {
+	if err := NewWriter().WriteErrorRegion((fresh).Site(), fresh); err == nil {
 		t.Fatal("copied public fields fabricated provenance")
 	}
 	w := NewWriter()
 	w.WithWire(WireInfo{canonical: true})
-	if err := w.WriteErrorRegion(v); err == nil {
+	if err := w.WriteErrorRegion((v).Site(), v); err == nil {
 		t.Fatal("canonical sender retained region")
 	}
 }
@@ -79,12 +79,12 @@ func FuzzErrorRegionProvenance(f *testing.F) {
 			return
 		}
 		r := NewReader(data)
-		v, err := r.ReadErrorRegion(Ignore, -1, Source{})
+		v, err := r.ReadErrorRegion(testSite(Ignore, Source{}), -1)
 		if err != nil {
 			t.Fatal(err)
 		}
 		w := NewWriter()
-		if err = w.WriteErrorRegion(v); err != nil {
+		if err = w.WriteErrorRegion((v).Site(), v); err != nil {
 			t.Fatal(err)
 		}
 		out, err := w.Bytes()
@@ -93,7 +93,7 @@ func FuzzErrorRegionProvenance(f *testing.F) {
 		}
 		if len(v.Bits.Bytes) > 0 {
 			v.Bits.Bytes[int(index)%len(v.Bits.Bytes)] ^= 1
-			if err := NewWriter().WriteErrorRegion(v); err == nil {
+			if err := NewWriter().WriteErrorRegion((v).Site(), v); err == nil {
 				t.Fatal("mutated receiver bits accepted")
 			}
 		}
@@ -110,7 +110,7 @@ func TestErrorRegionReceiptStorageGrowth(t *testing.T) {
 		result := testing.Benchmark(func(b *testing.B) {
 			b.ReportAllocs()
 			for b.Loop() {
-				region, err := NewReader(input).ReadErrorRegion(Ignore, -1, Source{})
+				region, err := NewReader(input).ReadErrorRegion(testSite(Ignore, Source{}), -1)
 				if err != nil {
 					b.Fatal(err)
 				}
@@ -125,4 +125,11 @@ func TestErrorRegionReceiptStorageGrowth(t *testing.T) {
 		}
 		t.Logf("%d input octets: %d B/op, %d allocs/op", size, result.AllocedBytesPerOp(), result.AllocsPerOp())
 	}
+}
+
+func testSite(label ErrorLabel, source Source) ErrorRegionSite {
+	if source == (Source{}) {
+		source = fillSource
+	}
+	return ErrorRegionSite{Standard: source.Standard, Version: source.Version, Clause: source.Clause, Definition: "Message", Source: source, Components: []string{"Body", "Field"}, Label: label}
 }

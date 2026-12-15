@@ -404,10 +404,14 @@ func dtmBitmapGuardProof(generated, primitive []byte) bool {
 		if !ok || fn.Name.Name != "WriteBitString" || fn.Recv == nil {
 			continue
 		}
-		if len(fn.Body.List) < 2 {
+		if len(fn.Body.List) < 3 {
 			return false
 		}
-		guard, ok := fn.Body.List[0].(*ast.IfStmt)
+		width, ok := fn.Body.List[0].(*ast.IfStmt)
+		if !ok || !strings.Contains(render(width), "widthKind(width, w.limits.bits())") || !strings.Contains(render(width.Body), "return w.operationFailure(") {
+			return false
+		}
+		guard, ok := fn.Body.List[1].(*ast.IfStmt)
 		if !ok || !strings.Contains(render(guard.Cond), "width != value.BitLength") || !strings.Contains(render(guard.Body), "return w.operationFailure(") || !strings.Contains(render(guard.Body), "InvalidValue") {
 			return false
 		}

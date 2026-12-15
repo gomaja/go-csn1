@@ -1,0 +1,2 @@
+# Compiler publication lock files
+.asn1c-output-*.lock

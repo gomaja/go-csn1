@@ -69,14 +69,13 @@ func TestCollectorDiscardClearsPaths(t *testing.T) {
 	f.Discard()
 	f.Discard()
 	r.Discard()
-	if len(c.observations) != 0 {
+	if c.count != 0 {
 		t.Fatal("abandoned observations retained")
 	}
-	for _, o := range c.observations[:cap(c.observations)] {
-		if o.Location.Path != "" {
-			t.Fatal("abandoned path retained")
-		}
+	if f.collector != nil {
+		t.Fatal("discard retained fork state")
 	}
+
 }
 
 func TestCollectorNoEventAllocations(t *testing.T) {
@@ -85,7 +84,7 @@ func TestCollectorNoEventAllocations(t *testing.T) {
 	if got := testing.AllocsPerRun(100, func() { _ = c.TakeReport(); r.Discard() }); !raceEnabled && got != 0 {
 		t.Fatalf("empty collector: %v allocations", got)
 	}
-	if c.observations != nil {
+	if c.head != nil {
 		t.Fatal("empty buffer allocated")
 	}
 	disabled := NewReader(nil)
@@ -109,8 +108,8 @@ func TestCollectorFailedArmsBounded(t *testing.T) {
 		}
 		err := arm.Observe(0, 1, 1, Source{})
 		arm.Discard()
-		if len(c.observations) != 0 || cap(c.observations) > 1 {
-			t.Fatalf("retained failed log: len=%d cap=%d", len(c.observations), cap(c.observations))
+		if c.count != 0 || c.head != nil {
+			t.Fatalf("retained failed log: len=%d head=%p", c.count, c.head)
 		}
 		if err != nil {
 			var de *DecodeError
@@ -151,11 +150,11 @@ func TestCollectorIndexedPathsAndGrowth(t *testing.T) {
 				t.Fatal(err)
 			}
 		}
-		if len(c.observations) != count || cap(c.observations) > 2*count+8 {
-			t.Fatalf("count=%d len=%d cap=%d", count, len(c.observations), cap(c.observations))
+		if c.count != count || c.head == nil {
+			t.Fatalf("count=%d len=%d head=%p", count, c.count, c.head)
 		}
-		if c.observations[count-1].Location.Path != fmt.Sprintf("Root/Entries[%d]/Code", count-1) {
-			t.Fatalf("path: %s", c.observations[count-1].Location.Path)
+		if c.head.value.Location.Path != fmt.Sprintf("Root/Entries[%d]/Code", count-1) {
+			t.Fatalf("path: %s", c.head.value.Location.Path)
 		}
 		if *r.steps > count*64+1 {
 			t.Fatalf("nonlinear work: count=%d steps=%d", count, *r.steps)
@@ -216,22 +215,23 @@ func TestCollectorMaterializesOnePathPerEvent(t *testing.T) {
 	if err := r.Enter("ReservedCode"); err != nil {
 		t.Fatal(err)
 	}
-	c.observations = make([]Observation, 0, 1)
+
 	allocations := testing.AllocsPerRun(100, func() {
-		c.observations = c.observations[:0]
-		c.visits, c.pathUsed = 0, 0
+		c.head, c.count = nil, 0
+		c.budget.visits, c.budget.pathUsed = 0, 0
 		if err := r.Observe(0, 4, 15, Source{}); err != nil {
 			t.Fatal(err)
 		}
 	})
-	if !raceEnabled && allocations != 1 {
-		t.Fatalf("materialized path allocations=%g, want 1", allocations)
+	if !raceEnabled && allocations != 2 {
+		t.Fatalf("materialized path allocations=%g, want one path and one event", allocations)
 	}
-	before := &c.observations[0]
+	before := c.head.value
 	report := c.TakeReport()
-	if &report.Observations[0] != before {
-		t.Fatal("TakeReport copied observation storage")
+	if report.Observations[0] != before || c.head != nil {
+		t.Fatal("report ownership")
 	}
+
 }
 
 func TestCollectorBorrowedLeaf(t *testing.T) {
@@ -243,19 +243,19 @@ func TestCollectorBorrowedLeaf(t *testing.T) {
 	if err := r.Enter("Root"); err != nil {
 		t.Fatal(err)
 	}
-	c.observations = make([]Observation, 0, 1)
+
 	allocations := testing.AllocsPerRun(100, func() {
-		c.observations = c.observations[:0]
-		c.visits, c.pathUsed = 0, 0
+		c.head, c.count = nil, 0
+		c.budget.visits, c.budget.pathUsed = 0, 0
 		if err := r.Observe(0, 4, 15, Source{}, "Leaf"); err != nil {
 			t.Fatal(err)
 		}
 	})
-	if !raceEnabled && allocations != 1 {
-		t.Fatalf("borrowed leaf allocated %g times, want one owned path", allocations)
+	if !raceEnabled && allocations != 2 {
+		t.Fatalf("borrowed leaf allocated %g times, want one path and one event", allocations)
 	}
-	if c.observations[0].Location.Path != "Root/Leaf" || len(r.path) != 1 || r.depth != 1 {
-		t.Fatalf("borrowed path changed reader: %+v", c.observations)
+	if c.head.value.Location.Path != "Root/Leaf" || len(r.path) != 1 || r.depth != 1 {
+		t.Fatalf("borrowed path changed reader: %+v", c.head)
 	}
 }
 

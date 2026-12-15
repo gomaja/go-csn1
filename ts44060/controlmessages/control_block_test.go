@@ -120,16 +120,14 @@ func simpleUint(t testing.TB, root any, name string, want uint64) {
 		t.Fatalf("field %s=%d want %d", name, v.Uint(), want)
 	}
 }
-func simpleEncoded[T any](t testing.TB, b []byte, v T, encode func(*runtime.Writer, T) error, wire runtime.WireInfo, canonical bool) []byte {
+func simpleEncoded[T any](t testing.TB, b []byte, v T, encode func(*runtime.Writer, T) error, canonical bool) []byte {
 	t.Helper()
 	w := runtime.NewWriter()
 	if canonical {
 		w.WithWire(runtime.CanonicalTo(struct{ Wire runtime.WireInfo }{}, 184).Wire)
 		v = runtime.Canonical(v)
-	} else {
-		w.WithWire(wire)
 	}
-	if _, err := w.PushLimit(184); err != nil {
+	if err := w.PushLimit(184); err != nil {
 		t.Fatal(err)
 	}
 	if err := w.WriteUint(uint64(b[0]), 8); err != nil {
@@ -139,6 +137,9 @@ func simpleEncoded[T any](t testing.TB, b []byte, v T, encode func(*runtime.Writ
 		t.Fatal(err)
 	}
 	if err := encode(w, v); err != nil {
+		t.Fatal(err)
+	}
+	if err := w.PopLimit(); err != nil {
 		t.Fatal(err)
 	}
 	result, err := w.FinishBits(runtime.BitString{})
@@ -162,14 +163,10 @@ func simpleExercise[T any](t testing.TB, selector uint64, uplink bool, body stri
 	if report := c.TakeReceiverReport(); len(report.Regions) != 0 {
 		t.Fatalf("unexpected region %+v", report)
 	}
-	wire, err := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: b, BitLength: 184}, 184, runtime.BitString{}, r.Wire())
-	if err != nil {
-		t.Fatal(err)
-	}
-	if got := simpleEncoded(t, b, v, encode, wire, false); !bytes.Equal(got, b) {
+	if got := simpleEncoded(t, b, v, encode, false); !bytes.Equal(got, b) {
 		t.Fatalf("replay %x want %x", got, b)
 	}
-	if got := simpleEncoded(t, b, v, encode, runtime.WireInfo{}, true); !bytes.Equal(got, b) {
+	if got := simpleEncoded(t, b, v, encode, true); !bytes.Equal(got, b) {
 		t.Fatalf("canonical %x want %x", got, b)
 	}
 	f := simpleField(t, &v, editField)
@@ -179,7 +176,7 @@ func simpleExercise[T any](t testing.TB, selector uint64, uplink bool, body stri
 		next = 1
 	}
 	f.SetUint(next)
-	edited := simpleEncoded(t, b, v, encode, runtime.WireInfo{}, true)
+	edited := simpleEncoded(t, b, v, encode, true)
 	er, _ := simpleReader(t, edited, selector, uplink)
 	ev, err := decode(er)
 	if err != nil {
@@ -195,15 +192,14 @@ func simpleExercise[T any](t testing.TB, selector uint64, uplink bool, body stri
 	if err != nil {
 		t.Fatal(err)
 	}
-	previous, err := sr.PushLimit(184)
-	if err != nil {
+	if err := sr.PushLimit(184); err != nil {
 		t.Fatal(err)
 	}
 	simpleHeader(t, sr, selector, uplink)
 	if _, err = decode(sr); err != nil {
 		t.Fatal(err)
 	}
-	if err = sr.PopLimit(previous); err != nil {
+	if err := sr.PopLimit(); err != nil {
 		t.Fatal(err)
 	}
 	sentinel, err := sr.ReadUint(3)
@@ -226,14 +222,10 @@ func simpleFuzz[T any](f *testing.F, selector uint64, uplink bool, body string, 
 		if err != nil {
 			return
 		}
-		if r.Position() > 184 {
-			t.Fatal("crossed containing bound")
+		if r.Position() != 184 {
+			t.Fatalf("content ended at %d, want 184", r.Position())
 		}
-		wire, err := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: data, BitLength: 184}, r.Position(), runtime.BitString{}, r.Wire())
-		if err != nil {
-			return
-		}
-		got := simpleEncoded(t, data, v, encode, wire, false)
+		got := simpleEncoded(t, data, v, encode, false)
 		if !bytes.Equal(got, data) {
 			t.Fatalf("replay differs: %x %x", got, data)
 		}
@@ -246,7 +238,7 @@ func simpleTruncation[T any](t testing.TB, selector uint64, uplink bool, body st
 	t.Helper()
 	raw := simpleBlock(t, selector, body)
 	r, c := simpleReader(t, raw, selector, uplink)
-	if _, err := r.PushLimit(bits); err != nil {
+	if err := r.PushLimit(bits); err != nil {
 		t.Fatal(err)
 	}
 	v, err := decode(r)
@@ -289,19 +281,14 @@ func simpleLegacy[T any](t testing.TB, selector uint64, uplink bool, body string
 	if r.Position() != 184 || len(c.TakeReceiverReport().Regions) != 0 {
 		t.Fatal("legacy remainder did not fill its exact bound")
 	}
-	wire, err := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: b, BitLength: 184}, 184, runtime.BitString{}, r.Wire())
-	if err != nil {
-		t.Fatal(err)
-	}
-	got := simpleEncoded(t, b, v, encode, wire, false)
+	got := simpleEncoded(t, b, v, encode, false)
 	if !bytes.Equal(got, b) {
 		t.Fatalf("legacy replay %x want %x", got, b)
 	}
 	// The printed null arm is reached at the exact component end, preserving
 	// the original coordinate inside the complete block used for this probe.
 	nr, nc := simpleReader(t, b, selector, uplink)
-	old, err := nr.PushLimit(len(body))
-	if err != nil {
+	if err := nr.PushLimit(len(body)); err != nil {
 		t.Fatal(err)
 	}
 	nv, err := decode(nr)
@@ -312,7 +299,7 @@ func simpleLegacy[T any](t testing.TB, selector uint64, uplink bool, body string
 	if nr.Position() != 14+len(body) || len(nc.TakeReceiverReport().Regions) != 0 {
 		t.Fatal("null suffix crossed its bound")
 	}
-	if err = nr.PopLimit(old); err != nil {
+	if err := nr.PopLimit(); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -329,16 +316,12 @@ func simpleRegionReplay[T any](t testing.TB, b []byte, selector uint64, uplink b
 	if r.Position() != 184 || len(report.Regions) != 1 || report.Regions[0].Label != label || report.Regions[0].Location.BitOffset != offset || report.Regions[0].Location.Width != 184-offset {
 		t.Fatalf("region %+v at %d", report, r.Position())
 	}
-	wire, err := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: b, BitLength: 184}, 184, runtime.BitString{}, r.Wire())
-	if err != nil {
-		t.Fatal(err)
-	}
-	if got := simpleEncoded(t, b, v, encode, wire, false); !bytes.Equal(got, b) {
+	if got := simpleEncoded(t, b, v, encode, false); !bytes.Equal(got, b) {
 		t.Fatalf("region replay %x want %x", got, b)
 	}
 	w := runtime.NewWriter()
 	w.WithWire(runtime.CanonicalTo(struct{ Wire runtime.WireInfo }{}, 184).Wire)
-	if _, err = w.PushLimit(184); err != nil {
+	if err := w.PushLimit(184); err != nil {
 		t.Fatal(err)
 	}
 	if err = w.WriteUint(uint64(b[0]), 8); err != nil {
@@ -380,14 +363,10 @@ func simpleSpareReplay[T any](t testing.TB, selector uint64, uplink bool, body s
 		if r.Position() != 184 || len(c.TakeReceiverReport().Regions) != 0 {
 			t.Fatal("nonsemantic spare padding changed the receiver arm")
 		}
-		wire, err := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: b, BitLength: 184}, 184, runtime.BitString{}, r.Wire())
-		if err != nil {
-			t.Fatal(err)
-		}
-		if got := simpleEncoded(t, b, v, encode, wire, false); !bytes.Equal(got, b) {
+		if got := simpleEncoded(t, b, v, encode, false); !bytes.Equal(got, b) {
 			t.Fatal("nonsemantic spare replay changed bytes")
 		}
-		if got := simpleEncoded(t, b, v, encode, runtime.WireInfo{}, true); !bytes.Equal(got, expected) {
+		if got := simpleEncoded(t, b, v, encode, true); !bytes.Equal(got, expected) {
 			t.Fatal("canonical spare padding did not restore its positional pattern")
 		}
 	}

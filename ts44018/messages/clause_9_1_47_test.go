@@ -167,15 +167,18 @@ func TestUPLINKFREESourceVectors(t *testing.T) {
 			for phase := 0; phase < 8; phase++ {
 				fresh := runtime.CanonicalTo(decoded.Value, row.Bits+phase)
 				positioned := runtime.NewWriter()
+				positioned.WithWire(fresh.Wire)
 				if err := positioned.WriteUint(0, phase); err != nil {
 					t.Fatal(err)
 				}
-				positioned.WithWire(fresh.Wire)
-				if _, err := positioned.PushLimit(row.Bits); err != nil {
+				if err := positioned.PushLimit(row.Bits); err != nil {
 					t.Fatal(err)
 				}
 				if err := EncodeUPLINKFREETo(positioned, fresh); err != nil {
 					t.Fatalf("phase %d: %v", phase, err)
+				}
+				if err := positioned.PopLimit(); err != nil {
+					t.Fatal(err)
 				}
 				at, err := positioned.FinishBits(runtime.BitString{})
 				if err != nil || at.BitLength != row.Bits+phase {
@@ -232,8 +235,7 @@ func TestUPLINKFREESourceVectors(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			old, err := r.PushLimit(row.Bits)
-			if err != nil {
+			if err := r.PushLimit(row.Bits); err != nil {
 				t.Fatal(err)
 			}
 			if _, err := d.DecodeFrom(r); err != nil {
@@ -242,7 +244,7 @@ func TestUPLINKFREESourceVectors(t *testing.T) {
 			if r.Position() != row.Bits {
 				t.Fatal("wrong bounded consumption")
 			}
-			if err := r.PopLimit(old); err != nil {
+			if err := r.PopLimit(); err != nil {
 				t.Fatal(err)
 			}
 			sentinel, err := r.ReadUint(8)

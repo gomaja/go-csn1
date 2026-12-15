@@ -189,15 +189,14 @@ func DecodeGERANCSFrom(r *runtime.Reader) (GERANCS, error) {
 	prior := r.ZeroExtension()
 	r.SetZeroExtension(true)
 	defer r.SetZeroExtension(prior)
-	oldLimit, err := r.PushLimit(min(256, r.Remaining()))
-	if err != nil {
+	if err := r.PushLimit(min(256, r.Remaining())); err != nil {
 		return GERANCS{}, operationLocation0.failure(err, "", r.Position(), 0)
 	}
 	cm3, err := classmark.DecodeClassmark3ValuePartFrom(r)
 	if err != nil {
 		return GERANCS{}, operationLocation0.failure(wrapperChildError(r, err, "GERANCS/Classmark3"), "", r.Position(), 0)
 	}
-	if err := r.PopLimit(oldLimit); err != nil {
+	if err := r.PopLimit(); err != nil {
 		return GERANCS{}, operationLocation0.failure(err, "", r.Position(), 0)
 	}
 	wire, err := r.ValueWire(start, before, true)
@@ -591,8 +590,8 @@ func errorPath(parent, child string) string {
 	return parent + "/" + child
 }
 
-func constraintFailure(r *runtime.Reader, start, width int, detail string) error {
-	return r.ErrorAt(runtime.InvalidValue, start, detail)
+func constraintFailure(r *runtime.Reader, start, width int, kind runtime.ErrorKind, detail string) error {
+	return r.ErrorAt(kind, start, detail)
 }
 
 func locateOperation(err error, operation, path string, offset, width int, source runtime.Source) error {
@@ -679,8 +678,8 @@ func finiteCollector(from func(*runtime.Reader) (any, error)) func([]byte, *runt
 		if err := runtime.CheckInput(data); err != nil {
 			return nil, err
 		}
-		r := runtime.NewReaderWithCollector(data, c)
-		if _, err := r.PushLimit(len(data) * 8); err != nil {
+		r, err := runtime.NewReaderBits(data, runtime.InputBits(data), c)
+		if err != nil {
 			return nil, err
 		}
 		value, err := from(r)

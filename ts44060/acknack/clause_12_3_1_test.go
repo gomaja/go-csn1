@@ -176,14 +176,13 @@ func TestClause12_3_1(t *testing.T) {
 				if _, err := framed.ReadUint(phase); err != nil {
 					t.Fatal(err)
 				}
-				old, err := framed.PushLimit(len(v.bits))
-				if err != nil {
+				if err := framed.PushLimit(len(v.bits)); err != nil {
 					t.Fatal(err)
 				}
 				if _, err := DecodeEGPRSAckNackDescriptionIEFrom(framed); err != nil {
 					t.Fatal(err)
 				}
-				if err := framed.PopLimit(old); err != nil {
+				if err := framed.PopLimit(); err != nil {
 					t.Fatal(err)
 				}
 				sentinel, err := framed.ReadUint(5)

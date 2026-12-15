@@ -164,8 +164,7 @@ func TestVGCSAdditionalInformationBoundedPhases(t *testing.T) {
 			if _, err := r.ReadUint(phase); err != nil {
 				t.Fatal(err)
 			}
-			old, err := r.PushLimit(len(body))
-			if err != nil {
+			if err := r.PushLimit(len(body)); err != nil {
 				t.Fatal(err)
 			}
 			v, err := DecodeVGCSADDITIONALINFOFrom(r)
@@ -175,11 +174,7 @@ func TestVGCSAdditionalInformationBoundedPhases(t *testing.T) {
 			if v.TalkerIdentityLength != 2 || v.FillerBits != 3 || !bytes.Equal(v.TalkerIdentity.Bytes, []byte{17, 46}) || r.Position() != len(all) {
 				t.Fatal("bounded typed decode differs")
 			}
-			layout, err := runtime.SealBits(v, runtime.BitString{Bytes: vgcsPack(all), BitLength: len(all)}, len(all), runtime.BitString{}, r.Wire())
-			if err != nil {
-				t.Fatal(err)
-			}
-			if err := r.PopLimit(old); err != nil {
+			if err := r.PopLimit(); err != nil {
 				t.Fatal(err)
 			}
 			sentinel, err := r.ReadUint(5)
@@ -189,7 +184,6 @@ func TestVGCSAdditionalInformationBoundedPhases(t *testing.T) {
 			for _, canonical := range []bool{false, true} {
 				value := v
 				w := runtime.NewWriter()
-				w.WithWire(layout)
 				if canonical {
 					value = runtime.Canonical(v)
 					w.WithWire(runtime.CanonicalTo(value, len(all)).Wire)
@@ -197,14 +191,13 @@ func TestVGCSAdditionalInformationBoundedPhases(t *testing.T) {
 				if err := w.WriteLiteral(prefix); err != nil {
 					t.Fatal(err)
 				}
-				bound, err := w.PushLimit(len(body))
-				if err != nil {
+				if err := w.PushLimit(len(body)); err != nil {
 					t.Fatal(err)
 				}
 				if err := EncodeVGCSADDITIONALINFOTo(w, value); err != nil {
 					t.Fatal(err)
 				}
-				if err := w.PopLimit(bound); err != nil {
+				if err := w.PopLimit(); err != nil {
 					t.Fatal(err)
 				}
 				encoded, err := w.FinishBits(runtime.BitString{})

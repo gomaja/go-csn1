@@ -39,6 +39,10 @@ func newLookupIndex(entries []runtime.Descriptor) lookupIndex {
 	index.contexts = make(map[contextKey]int, len(entries))
 	candidates := make(map[nameKey][]string)
 	for position, d := range entries {
+		if err := validateCapabilities(d); err != nil {
+			index.versionErr = err
+			return index
+		}
 		key := nameKey{d.Standard, d.Name}
 		if prior, exists := index.names[key]; exists {
 			if candidates[key] == nil {

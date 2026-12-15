@@ -960,7 +960,7 @@ func TestClause1129cMandatoryTruncation(t *testing.T) {
 	for _, bits := range []int{0, 1, 5, 6, 8, 9} {
 		b := simpleBlock(t, 6, "0100110000")
 		r, c := simpleReader(t, b, 6, true)
-		if _, err := r.PushLimit(bits); err != nil {
+		if err := r.PushLimit(bits); err != nil {
 			t.Fatal(err)
 		}
 		_, err := controlmessages.DecodePacketMobileTBFStatusMessageContentFrom(r)

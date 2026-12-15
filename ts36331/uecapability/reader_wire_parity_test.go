@@ -44,8 +44,7 @@ func checkNestedReaderParity[T any](t *testing.T, raw []byte, decode func([]byte
 			if _, err := r.ReadUint(offset); err != nil {
 				t.Fatal(err)
 			}
-			old, err := r.PushLimit(len(raw) * 8)
-			if err != nil {
+			if err := r.PushLimit(len(raw) * 8); err != nil {
 				t.Fatal(err)
 			}
 			got, err := from(r)
@@ -66,7 +65,7 @@ func checkNestedReaderParity[T any](t *testing.T, raw []byte, decode func([]byte
 			if _, err := r.ReadBitString(r.Remaining()); err != nil {
 				t.Fatal(err)
 			}
-			if err := r.PopLimit(old); err != nil {
+			if err := r.PopLimit(); err != nil {
 				t.Fatal(err)
 			}
 			if suffix, err := r.ReadUint(8); err != nil || suffix != 0xa5 {
@@ -116,7 +115,7 @@ func TestManualNestedContainerErrorPath(t *testing.T) {
 	if err := r.Enter("Envelope"); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := r.PushLimit(len(raw) * 8); err != nil {
+	if err := r.PushLimit(len(raw) * 8); err != nil {
 		t.Fatal(err)
 	}
 	_, err := DecodeGERANCSFrom(r)
@@ -139,7 +138,7 @@ func TestGERANCSReaderTailStorageGrowsLinearly(t *testing.T) {
 		copy(data, []byte{0x33, 3, 0x20, 0, 0, 0})
 		decode := func() {
 			r := runtime.NewReader(data)
-			if _, err := r.PushLimit(len(data) * 8); err != nil {
+			if err := r.PushLimit(len(data) * 8); err != nil {
 				t.Fatal(err)
 			}
 			v, err := DecodeGERANCSFrom(r)
@@ -158,7 +157,9 @@ func TestGERANCSReaderTailStorageGrowsLinearly(t *testing.T) {
 		}
 		goruntime.ReadMemStats(&after)
 		bytes := (after.TotalAlloc - before.TotalAlloc + 7) / 8
-		if !raceEnabled && bytes > uint64(16*n+65536) {
+		// The reader and detached wire snapshots have a fixed cost. The two
+		// retained tails grow with the input, allowing for allocator rounding.
+		if !raceEnabled && bytes > uint64(4*n+100*1024) {
 			t.Fatalf("%d input octets allocate %d bytes", n, bytes)
 		}
 	}

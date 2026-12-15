@@ -41,7 +41,7 @@ func (c *citationChecker) checkGeneratedResidual(f Finding) error {
 	if f.Expression == "r.Position() % 8" || f.Expression == "w.Position() % 8" || f.Expression == "e.Origin % 8" || f.Expression == "r.Position() + 170" {
 		return checkGeneratedCoordinateArithmetic(file, fn, f)
 	}
-	if fn.Name.Name == "emrContentReader" || fn.Name.Name == "emrContentBytes" || fn.Name.Name == "decodePACKETENHANCEDMEASUREMENTREPORTMessageContentBytes" {
+	if fn.Name.Name == "emrEncodeContent" || fn.Name.Name == "emrContentReader" || fn.Name.Name == "emrContentBytes" || fn.Name.Name == "decodePACKETENHANCEDMEASUREMENTREPORTMessageContentBytes" {
 		return c.checkGeneratedEMRArithmetic(file, fn, f)
 	}
 	start, end := file.set.Position(fn.Pos()).Offset, file.set.Position(fn.End()).Offset
@@ -54,9 +54,6 @@ func (c *citationChecker) checkGeneratedResidual(f Finding) error {
 	}
 	switch f.Expression {
 	case "r.Position() - senderStart", "r.VirtualBits() - senderVirtual":
-		if checkGeneratedCapabilitySpan(file, fn) {
-			return nil
-		}
 		return c.checkGeneratedSenderSpan(file, fn, f)
 	case "bits - w.Position()":
 		if err := checkGeneratedWholeOctetRemainder(file, fn, f); err == nil {
@@ -249,7 +246,7 @@ func (c *citationChecker) checkGeneratedResidual(f Finding) error {
 }
 
 // checkGeneratedRepeatCapacity pins the complete block emitted by
-// protocol-compilers 7cf6e2b7 csn1/gen/direct.go:32 `capacity=max(capacity,r.Remaining()/%d+1)`. Remaining is bounded
+// protocol-compilers 7cf6e2b7 csn1/gen/direct.go#directGenerator.repeatCapacity@1 `capacity=max(capacity,r.Remaining()/%d+1)`. Remaining is bounded
 // by the runtime input bit limit; a positive literal divisor and one successor
 // fit host int. The allocation stays clamped to a reviewed count, after the
 // first successful item, and never uses inferred zero bits to size capacity.
@@ -412,7 +409,6 @@ func directLiteralWidth(fn *ast.FuncDecl, want string) bool {
 }
 
 var reviewedHelperExpressions = map[string]map[string]bool{
-	"finiteCollector":                         {"len(data) * 8": true},
 	"descriptorDecodeClassmark2ValuePartFrom": {"r.Position() - start": true},
 	"descriptorDecodeGERANCSFrom":             {"r.Position() - start": true},
 	"descriptorDecodeGERANPSFrom":             {"r.Position() - start": true},
@@ -430,7 +426,6 @@ var reviewedHelperExpressions = map[string]map[string]bool{
 }
 
 var reviewedHelperGuards = map[string][]string{
-	"finiteCollector":                         {"iferr:=runtime.CheckInput(data);err!=nil{returnnil,err}", "r:=runtime.NewReaderWithCollector(data,c)", "r.PushLimit(len(data)*8)"},
 	"descriptorDecodeClassmark2ValuePartFrom": {"finiteReaderCheck(r,", "start:=r.Position()", "DecodeClassmark2ValuePartFrom(r)", "BitsConsumed:r.Position()-start"},
 	"descriptorDecodeGERANCSFrom":             {"finiteReaderCheck(r,", "start:=r.Position()", "DecodeGERANCSFrom(r)", "BitsConsumed:r.Position()-start"},
 	"descriptorDecodeGERANPSFrom":             {"finiteReaderCheck(r,", "start:=r.Position()", "DecodeGERANPSFrom(r)", "BitsConsumed:r.Position()-start"},
@@ -592,7 +587,7 @@ func (c *citationChecker) checkGeneratedSenderSpan(file citationFile, fn *ast.Fu
 func checkGeneratedOctetExtent(file citationFile, fn *ast.FuncDecl, finding Finding) error {
 	fail := func() error { return fmt.Errorf("generated octet extent proof differs: %s", finding.Key()) }
 	text := func(n ast.Node) string { return generatedNodeText(file, n) }
-	if fn.Recv != nil || fn.Type.Params == nil || len(fn.Type.Params.List) != 2 || text(fn.Type.Params.List[0]) != "w*runtime.Writer" || text(fn.Type.Params.List[1]) != "v[]uint8" || fn.Type.Results == nil || len(fn.Type.Results.List) != 1 || text(fn.Type.Results.List[0]) != "error" || len(fn.Body.List) != 8 {
+	if fn.Recv != nil || fn.Type.Params == nil || len(fn.Type.Params.List) != 2 || text(fn.Type.Params.List[0]) != "w*runtime.Writer" || text(fn.Type.Params.List[1]) != "v[]uint8" || fn.Type.Results == nil || len(fn.Type.Results.List) != 1 || text(fn.Type.Results.List[0]) != "error" || len(fn.Body.List) != 7 {
 		return fail()
 	}
 	var path, child string
@@ -617,10 +612,10 @@ func checkGeneratedOctetExtent(file citationFile, fn *ast.FuncDecl, finding Find
 	want := `{remaining:=w.RemainingLimit()
  if remaining<0{if bits,received:=w.ReceivedBits();received{if bits<0||bits>1048576||w.Position()<0||w.Position()>bits{return w.ComponentError(runtime.InvalidValue,` + path + `,0,fmt.Errorf("invalid received continuation extent"))};remaining=bits-w.Position()}else if target,ok:=w.RemainingCanonicalTarget();ok{remaining=target}}
  if remaining<0{return w.ComponentError(runtime.InvalidValue,` + path + `,0,fmt.Errorf("%w: continuation octets require a containing extent",runtime.ErrContextRequired))}
- oldBound,err:=w.PushLimit(remaining);if err!=nil{return err}
+ if err:=w.PushLimit(remaining);err!=nil{return err}
  if remaining%8!=0||len(v)!=remaining/8{return w.LengthBoundError("continuation octets must fill the containing extent")}
  for _,item:=range v{if err:=` + child + `(w,item);err!=nil{return err}}
- return w.PopLimit(oldBound)}`
+ return w.PopLimit()}`
 	compact := func(source string) string {
 		return strings.ReplaceAll(generatedWhitespace.ReplaceAllString(source, ""), ";", "")
 	}

@@ -12,7 +12,7 @@ func NewReaderBits(data []byte, bitLength int, c *Collector) (*Reader, error) {
 		return nil, err
 	}
 	r := NewReader(data)
-	r.end, r.boundDepth = bitLength, 1
+	r.end, r.rootEnd, r.rootBounded = bitLength, bitLength, true
 	r.attachCollector(c)
 	return r, nil
 }
@@ -24,7 +24,7 @@ func NewChoiceReaderBits(data []byte, bitLength int, c *Collector) (*Reader, err
 		return nil, err
 	}
 	r := NewChoiceReader(data, nil)
-	r.end, r.boundDepth = bitLength, 1
+	r.end, r.rootEnd, r.rootBounded = bitLength, bitLength, true
 	r.attachCollector(c)
 	return r, nil
 }
@@ -49,24 +49,25 @@ func SealBits[T any](value T, raw BitString, consumed int, tail BitString, wire 
 	if err := checkBitExtent(tail.Bytes, tail.BitLength); err != nil {
 		return WireInfo{}, err
 	}
-	if consumed < 0 || consumed > raw.BitLength || tail.BitLength != raw.BitLength-consumed {
+	if !raw.valid() || consumed < 0 || consumed > raw.BitLength || !sameBits(tail, bitsAt(raw.Bytes, consumed, raw.BitLength-consumed)) {
 		return WireInfo{}, &DecodeError{Kind: InvalidValue, Offset: 0, Detail: "inconsistent received bit boundary or tail"}
 	}
-	wire = Seal(value, raw.Bytes, consumed, tail, wire)
-	wire.TransmittedBits = raw.BitLength
-	return wire, nil
+	return sealExtent(raw.BitLength, consumed, tail.clone(), wire.snapshot())
 }
 
 // FinishBits appends a value's tail and returns exactly the significant bits,
 // without octet completion. Unused low bits in the final backing byte are zero.
 // Byte-entry encoders retain Finish's existing octet-completion policy.
 func (w *Writer) FinishBits(tail BitString) (BitString, error) {
+	if err := w.checkFinal(); err != nil {
+		return BitString{}, err
+	}
 	if w.wire.sealed {
 		if err := w.validateValueSemantic(false); err != nil {
 			return BitString{}, w.operationFailure(err, 0, InvalidValue)
 		}
-		if tail.BitLength != w.wire.Tail.BitLength {
-			return BitString{}, w.operationFailure(fmt.Errorf("wire tail length differs from received boundary"), 0, InvalidValue)
+		if !sameBits(tail, w.wire.Tail) {
+			return BitString{}, w.operationFailure(fmt.Errorf("wire tail differs from received suffix"), 0, InvalidValue)
 		}
 	}
 	if err := w.WriteBitString(tail, tail.BitLength); err != nil {
@@ -92,7 +93,7 @@ func (w *Writer) FinishBits(tail BitString) (BitString, error) {
 // change the policy of the byte entry point or a caller-owned DecodeFrom.
 func (d Descriptor) DecodeBits(data []byte, bitLength int) (any, error) {
 	if d.DecodeFrom == nil {
-		return nil, ErrUnsupported
+		return nil, d.unsupported()
 	}
 	r, err := d.contentReader(data, bitLength, nil)
 	if err != nil {
@@ -105,7 +106,7 @@ func (d Descriptor) DecodeBits(data []byte, bitLength int) (any, error) {
 // separately, including the committed prefix when decoding fails.
 func (d Descriptor) DecodeBitsWithReport(data []byte, bitLength int) (any, Report, ReceiverReport, error) {
 	if d.DecodeFrom == nil {
-		return nil, Report{}, ReceiverReport{}, ErrUnsupported
+		return nil, Report{}, ReceiverReport{}, d.unsupported()
 	}
 	c := NewReceiverCollector()
 	r, err := d.contentReader(data, bitLength, c)
@@ -116,34 +117,29 @@ func (d Descriptor) DecodeBitsWithReport(data []byte, bitLength int) (any, Repor
 	return value, c.TakeReport(), c.TakeReceiverReport(), err
 }
 
-// contentReader retains source coordinates without enlarging every Reader.
-// TS 24.007 V20.0.0 Annex B §B.1.2.2 defines L/H at the block position;
-// TS 44.060 V19.0.0 §11 p12940 aligns the padding pattern to block octets.
+func (d Descriptor) unsupported() error {
+	return &OperationError{Operation: "decode", Kind: InvalidSchema, Location: Location{Path: d.Name, BitOffset: -1, Source: Source{Standard: d.Standard, Version: d.Version, Clause: d.Clause}}, Cause: ErrUnsupported}
+}
+
 func (d Descriptor) contentReader(data []byte, bitLength int, c *Collector) (*Reader, error) {
-	if d.SourceOrigin == 0 {
-		return NewChoiceReaderBits(data, bitLength, c)
-	}
+	return NewReaderBitsAt(data, bitLength, d.SourceOrigin, c)
+}
+
+// NewReaderBitsAt positions the first backing bit at origin. Physical positions
+// and L/H phase are absolute (TS 24.007 Annex B §B.1.2.2). No prefix is read.
+func NewReaderBitsAt(data []byte, bitLength, origin int, c *Collector) (*Reader, error) {
 	if err := checkBitExtent(data, bitLength); err != nil {
 		return nil, err
 	}
-	if d.SourceOrigin < 0 || d.SourceOrigin > maxBits {
-		return nil, &DecodeError{Kind: InvalidSchema, Offset: 0, Detail: "source origin outside runtime bit limit"}
+	if origin < 0 || origin > maxBits {
+		return nil, &DecodeError{Kind: InvalidSchema, Detail: "source origin outside runtime bit limit"}
 	}
-	if bitLength > maxBits-d.SourceOrigin {
-		return nil, &DecodeError{Kind: Limit, Offset: d.SourceOrigin, Detail: "content extent exceeds runtime bit limit"}
+	if bitLength > maxBits-origin {
+		return nil, &DecodeError{Kind: Limit, Offset: origin, Detail: "content extent exceeds runtime bit limit"}
 	}
-	end := d.SourceOrigin + bitLength
-	positioned := make([]byte, (end+7)/8)
-	for bit := 0; bit < bitLength; bit++ {
-		if data[bit/8]&(1<<uint(7-bit%8)) != 0 {
-			at := d.SourceOrigin + bit
-			positioned[at/8] |= 1 << uint(7-at%8)
-		}
-	}
-	r := NewChoiceReader(positioned, nil)
-	// Collection budgets follow received content, independently of its origin.
-	r.end = bitLength
+	r := NewChoiceReader(data, nil)
+	r.pos, r.origin = origin, origin
+	r.end, r.rootEnd, r.rootBounded = origin+bitLength, origin+bitLength, true
 	r.attachCollector(c)
-	r.pos, r.end, r.boundDepth = d.SourceOrigin, end, 1
 	return r, nil
 }

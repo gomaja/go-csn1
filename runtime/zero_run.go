@@ -16,8 +16,8 @@ func (r *Reader) ExpectZeros(width int) error {
 	if err := r.Check(); err != nil {
 		return err
 	}
-	remaining := min(width, r.end-r.pos, maxBits-r.pos-r.virtual)
-	for remaining > 0 && r.pos%8 != 0 {
+	remaining := min(width, r.end-r.pos, r.limits.bits()-r.pos-r.virtual)
+	for remaining > 0 && (r.pos-r.origin)%8 != 0 {
 		if err := r.Expect("0"); err != nil {
 			return err
 		}
@@ -25,7 +25,7 @@ func (r *Reader) ExpectZeros(width int) error {
 		width--
 	}
 	for remaining >= 64 {
-		word := binary.BigEndian.Uint64(r.data[r.pos/8:])
+		word := binary.BigEndian.Uint64(r.data[(r.pos-r.origin)/8:])
 		if word != 0 {
 			r.pos += bits.LeadingZeros64(word)
 			return r.Expect("0")
@@ -35,7 +35,7 @@ func (r *Reader) ExpectZeros(width int) error {
 		width -= 64
 	}
 	for remaining >= 8 {
-		word := r.data[r.pos/8]
+		word := r.data[(r.pos-r.origin)/8]
 		if word != 0 {
 			r.pos += bits.LeadingZeros8(word)
 			return r.Expect("0")
@@ -60,7 +60,7 @@ func (r *Reader) ExpectZeros(width int) error {
 		return err
 	}
 	width--
-	inferred := min(width, maxBits-r.pos-r.virtual)
+	inferred := min(width, r.limits.bits()-r.pos-r.virtual)
 	r.virtual += inferred
 	r.lh.infer(r.pos, inferred)
 	r.wire.ImplicitSpans[len(r.wire.ImplicitSpans)-1].Count += inferred
@@ -86,7 +86,7 @@ func (w *Writer) WriteZeros(width int) error {
 			return nil
 		}
 		position := w.bits + w.virtual
-		run := min(width, maxBits-position)
+		run := min(width, w.limits.bits()-position)
 		if w.wire.canonical && w.allowZero && (w.bounded && w.bits >= w.limit || w.wire.targetSet && w.bits >= w.wire.targetBits) {
 			w.virtual += run
 			w.lh.infer(w.bits, run)

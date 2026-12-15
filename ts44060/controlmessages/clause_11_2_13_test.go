@@ -110,8 +110,7 @@ func TestClause11213ReleaseAndReceiverRegions(t *testing.T) {
 		raw := simpleControlBits(prefix, 184)
 		end := len(prefix)
 		r, _ := contentReader(t, raw, 184, runtime.RLCMACDownlink, 5)
-		old, e := r.PushLimit(end - 14)
-		if e != nil {
+		if e := r.PushLimit(end - 14); e != nil {
 			t.Fatal(e)
 		}
 		v, e := controlmessages.DecodePacketPowerControlTimingAdvanceMessageContentFrom(r)
@@ -122,7 +121,7 @@ func TestClause11213ReleaseAndReceiverRegions(t *testing.T) {
 		simpleControlReplay(t, raw, end, 14, r, func(w *runtime.Writer) error {
 			return controlmessages.EncodePacketPowerControlTimingAdvanceMessageContentTo(w, v)
 		})
-		if e = r.PopLimit(old); e != nil {
+		if e := r.PopLimit(); e != nil {
 			t.Fatal(e)
 		}
 		if sentinel, e := r.ReadUint(1); e != nil || sentinel != 0 {

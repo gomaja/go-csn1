@@ -19,13 +19,14 @@ func TestMBMSBearerIdentityLengthReservation(t *testing.T) {
 			wire, _ := hex.DecodeString(tc.wire)
 			_, err := DecodeMBMSSessionParametersListIE(wire)
 			var de *runtime.DecodeError
-			if !errors.As(err, &de) || de.Kind != runtime.InvalidValue {
-				t.Errorf("decode: want invalid-value, got %v", err)
+			if !errors.As(err, &de) || de.Kind != runtime.ReservedAlternative {
+				t.Errorf("decode: want reserved-alternative, got %v", err)
 			}
 			value := MBMSSessionParametersListIE{LengthOfMBMSBearerIdentityGroupList: []MBMSSessionParametersListIELengthOfMBMSBearerIdentityGroupListEntry{{LengthOfMBMSBearerIdentity: tc.length, MBMSBearerIdentity: runtime.BitString{Bytes: make([]byte, (int(tc.length)+7)/8), BitLength: int(tc.length)}}}}
 			for name, encode := range map[string]func() ([]byte, error){"plain": func() ([]byte, error) { return EncodeMBMSSessionParametersListIE(value) }, "canonical": func() ([]byte, error) { return EncodeMBMSSessionParametersListIECanonicalAtLength(value, len(wire)) }} {
 				_, err := encode()
-				if err == nil || !strings.Contains(err.Error(), "value reserved by source table") {
+				var op *runtime.OperationError
+				if !errors.As(err, &op) || op.Kind != runtime.InvalidValue || !strings.Contains(err.Error(), "value reserved by source table") {
 					t.Errorf("%s: want source-table value constraint, got %v", name, err)
 				}
 				var bound *runtime.BoundError
@@ -73,12 +74,13 @@ func TestReservedNetworkModeOfOperation(t *testing.T) {
 			}
 		} else {
 			var de *runtime.DecodeError
-			if !errors.As(err, &de) || de.Kind != runtime.InvalidValue {
+			if !errors.As(err, &de) || de.Kind != runtime.ReservedAlternative {
 				t.Fatalf("decode: %v", err)
 			}
 			value := GPRSCellOptionsIE{NMO: 3}
 			for _, encode := range []func() ([]byte, error){func() ([]byte, error) { return EncodeGPRSCellOptionsIE(value) }, func() ([]byte, error) { return EncodeGPRSCellOptionsIECanonicalAtLength(value, 3) }} {
-				if _, err := encode(); err == nil || !strings.Contains(err.Error(), "value reserved by source table") {
+				var op *runtime.OperationError
+				if _, err := encode(); !errors.As(err, &op) || op.Kind != runtime.InvalidValue || !strings.Contains(err.Error(), "value reserved by source table") {
 					t.Fatalf("encode: %v", err)
 				}
 			}

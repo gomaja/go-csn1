@@ -29,10 +29,12 @@ func simpleControlBits(prefix string, extent int) []byte {
 	return out
 }
 
-func simpleControlWrite(t testing.TB, data []byte, origin, extent int, wire runtime.WireInfo, encode func(*runtime.Writer) error) runtime.BitString {
+func simpleControlWrite(t testing.TB, data []byte, origin, extent int, encode func(*runtime.Writer) error) runtime.BitString {
 	t.Helper()
 	w := runtime.NewWriter()
-	w.WithWire(wire)
+	if err := w.PushLimit(extent); err != nil {
+		t.Fatal(err)
+	}
 	for i := 0; i < origin; i++ {
 		if e := w.WriteUint(uint64((data[i/8]>>uint(7-i%8))&1), 1); e != nil {
 			t.Fatal(e)
@@ -40,6 +42,9 @@ func simpleControlWrite(t testing.TB, data []byte, origin, extent int, wire runt
 	}
 	if e := encode(w); e != nil {
 		t.Fatal(e)
+	}
+	if err := w.PopLimit(); err != nil {
+		t.Fatal(err)
 	}
 	out, e := w.FinishBits(runtime.BitString{})
 	if e != nil {
@@ -54,11 +59,10 @@ func simpleControlReplay(t testing.TB, data []byte, extent, origin int, r *runti
 	if extent%8 != 0 {
 		raw.Bytes[len(raw.Bytes)-1] &= byte(0xff << uint(8-extent%8))
 	}
-	wire, e := runtime.SealBits(struct{}{}, raw, extent, runtime.BitString{}, r.Wire())
-	if e != nil {
-		t.Fatal(e)
+	if r.Position() != extent {
+		t.Fatalf("decoded %d bits, want %d", r.Position(), extent)
 	}
-	out := simpleControlWrite(t, data, origin, extent, wire, encode)
+	out := simpleControlWrite(t, data, origin, extent, encode)
 	if out.BitLength != extent || !bytes.Equal(out.Bytes, raw.Bytes) {
 		t.Fatalf("replay %x/%d want %x/%d", out.Bytes, out.BitLength, raw.Bytes, extent)
 	}
@@ -68,7 +72,7 @@ func simpleControlCanonical(t testing.TB, data []byte, origin, extent int, encod
 	t.Helper()
 	w := runtime.NewWriter()
 	w.WithWire(runtime.CanonicalTo(struct{ Wire runtime.WireInfo }{}, extent).Wire)
-	if _, e := w.PushLimit(extent); e != nil {
+	if e := w.PushLimit(extent); e != nil {
 		t.Fatal(e)
 	}
 	for i := 0; i < origin; i++ {
@@ -78,6 +82,9 @@ func simpleControlCanonical(t testing.TB, data []byte, origin, extent int, encod
 	}
 	if e := encode(w); e != nil {
 		t.Fatal(e)
+	}
+	if err := w.PopLimit(); err != nil {
+		t.Fatal(err)
 	}
 	out, e := w.FinishBits(runtime.BitString{})
 	if e != nil || out.BitLength != extent {
@@ -213,8 +220,7 @@ func TestClause11245ZeroFillScope(t *testing.T) {
 	for n := 0; n <= 8; n++ {
 		r, c := contentReader(t, raw, 184, runtime.RLCMACDownlink, 22)
 		end := 22 + n
-		old, e := r.PushLimit(end - 14)
-		if e != nil {
+		if e := r.PushLimit(end - 14); e != nil {
 			t.Fatal(e)
 		}
 		v, e := controlmessages.DecodePacketPhysicalInformationMessageContentFrom(r)
@@ -239,7 +245,7 @@ func TestClause11245ZeroFillScope(t *testing.T) {
 		simpleControlReplay(t, raw, end, 14, r, func(w *runtime.Writer) error {
 			return controlmessages.EncodePacketPhysicalInformationMessageContentTo(w, v)
 		})
-		if e = r.PopLimit(old); e != nil {
+		if e := r.PopLimit(); e != nil {
 			t.Fatal(e)
 		}
 		sentinel, e := r.ReadUint(1)

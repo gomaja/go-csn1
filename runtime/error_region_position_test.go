@@ -23,7 +23,7 @@ func TestErrorRegionRefusesMovedPosition(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			region, err := r.ReadErrorRegion(Ignore, -1, fillSource)
+			region, err := r.ReadErrorRegion(testSite(Ignore, fillSource), -1)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -35,7 +35,7 @@ func TestErrorRegionRefusesMovedPosition(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			err = w.WriteErrorRegion(*message.Second)
+			err = w.WriteErrorRegion((*message.Second).Site(), *message.Second)
 			var operation *OperationError
 			if !errors.As(err, &operation) || operation.Kind != InvalidValue {
 				t.Fatalf("moved receiver region accepted or wrong error: %v", err)
@@ -56,7 +56,7 @@ func TestErrorRegionSamePositionCopy(t *testing.T) {
 				t.Fatal(err)
 			}
 		}
-		region, err := r.ReadErrorRegion(Ignore, -1, fillSource)
+		region, err := r.ReadErrorRegion(testSite(Ignore, fillSource), -1)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -77,7 +77,7 @@ func TestErrorRegionSamePositionCopy(t *testing.T) {
 	if err := w.WriteUint(0, 8); err != nil {
 		t.Fatal(err)
 	}
-	if err := w.WriteErrorRegion(second); err != nil {
+	if err := w.WriteErrorRegion((second).Site(), second); err != nil {
 		t.Fatal(err)
 	}
 	out, err := w.Bytes()
@@ -94,7 +94,7 @@ func TestErrorRegionParentScope(t *testing.T) {
 				t.Fatal(err)
 			}
 		}
-		region, err := r.ReadErrorRegion(Ignore, -1, fillSource)
+		region, err := r.ReadErrorRegion(testSite(Ignore, fillSource), -1)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -106,7 +106,7 @@ func TestErrorRegionParentScope(t *testing.T) {
 				}
 			}
 		}
-		if err = w.WriteErrorRegion(region); err != nil {
+		if err = w.WriteErrorRegion((region).Site(), region); err != nil {
 			t.Fatalf("parent scope for %v: %v", path, err)
 		}
 		out, err := w.Bytes()

@@ -12,7 +12,10 @@ func (w *Writer) WithWireValue(wire WireInfo, encode func() error) error {
 	if w == nil || encode == nil {
 		return invalidValueWriter()
 	}
-	if !wire.sealed {
+	if w.stateErr != nil {
+		return w.stateErr
+	}
+	if !wire.sealed || w.Canonical() {
 		return encode()
 	}
 	return w.withReceivedWireValue(wire, encode)
@@ -20,83 +23,81 @@ func (w *Writer) WithWireValue(wire WireInfo, encode func() error) error {
 func invalidValueWriter() error {
 	return &OperationError{Operation: "encode", Kind: InvalidValue, Location: Location{BitOffset: -1}, Detail: "nil writer or value encoder"}
 }
+
+// Both counters remain absolute throughout every scope, including failures.
+// Only span coordinates and comparisons to a child's virtual count are local.
 func (w *Writer) withReceivedWireValue(wire WireInfo, encode func() error) error {
-	if w.stateErr != nil {
-		return w.stateErr
+	position, err := w.logicalPosition()
+	if err != nil {
+		return err
 	}
-	start := w.bits
-	if start < 0 || start > maxBits || wire.TransmittedBits < 0 || wire.TransmittedBits > maxBits-start || wire.BitsConsumed < 0 || wire.BitsConsumed > wire.TransmittedBits || wire.ImplicitZeros < 0 || wire.ImplicitZeros > maxBits-start-wire.TransmittedBits {
+	remaining := w.limits.bits() - position
+	if wire.TransmittedBits < 0 || wire.TransmittedBits > remaining || wire.BitsConsumed < 0 || wire.BitsConsumed > wire.TransmittedBits || wire.ImplicitZeros < 0 || wire.ImplicitZeros > remaining-wire.TransmittedBits {
 		return w.operationFailure(fmt.Errorf("received value outside writer bit limit"), 0, Limit)
 	}
+	size := wire.TransmittedBits
+	wire = wire.snapshot()
+	wire.TransmittedBits += w.bits
+	wire.BitsConsumed += w.bits
+	for i, span := range wire.ImplicitSpans {
+		if span.At < 0 || span.At > remaining || span.Count <= 0 || span.Count > remaining-span.At {
+			return w.operationFailure(fmt.Errorf("inferred value span outside writer bit limit"), 0, Limit)
+		}
+		wire.ImplicitSpans[i].At += position
+	}
+	return w.scopedValue(wire, size, func() error {
+		if err := encode(); err != nil {
+			return err
+		}
+		if err := w.validateValueSemantic(false); err != nil {
+			return w.operationFailure(err, 0, InvalidValue)
+		}
+		return w.WriteBitString(wire.Tail, wire.Tail.BitLength)
+	})
+}
+
+// The callback may nest limits, but cannot pop its enclosing value frame.
+func (w *Writer) scopedValue(wire WireInfo, bits int, encode func() error) (err error) {
 	old := *w
-	wire.TransmittedBits += start
-	wire.BitsConsumed += start
-	if wire.targetSet {
-		if wire.targetBits < 0 || wire.targetBits > maxBits-start {
-			return w.operationFailure(fmt.Errorf("canonical value outside writer bit limit"), 0, Limit)
-		}
-		wire.targetBits += start
+	if err = w.PushLimit(bits); err != nil {
+		return err
 	}
-	if len(wire.ImplicitSpans) > 0 {
-		spans := make([]ImplicitSpan, len(wire.ImplicitSpans))
-		copy(spans, wire.ImplicitSpans)
-		for i := range spans {
-			if spans[i].At < 0 || spans[i].At > maxBits-start || spans[i].Count < 0 || spans[i].Count > maxBits-start-spans[i].At {
-				return w.operationFailure(fmt.Errorf("inferred value span outside writer bit limit"), 0, Limit)
-			}
-			spans[i].At += start
-		}
-		wire.ImplicitSpans = spans
-	}
-	w.WithWire(wire)
-	w.virtual = 0
-	w.implicitSpan = 0
-	w.spare = 0
-	w.padding = 0
-	w.terminal = 0
+	w.scopeFloor = w.bounds
 	defer func() {
-		localVirtual := w.virtual
-		w.wire = old.wire
-		w.spare = old.spare
-		w.padding = old.padding
-		w.terminal = old.terminal
-		w.spareCountIndex = old.spareCountIndex
-		w.truncationIndex = old.truncationIndex
+		w.wire, w.installed, w.virtualBase = old.wire, old.installed, old.virtualBase
+		w.spare, w.padding, w.terminal = old.spare, old.padding, old.terminal
+		w.spareCountIndex, w.truncationIndex = old.spareCountIndex, old.truncationIndex
+		w.allowZero, w.canonicalEnd = old.allowZero, old.canonicalEnd
+		w.limit, w.bounded, w.bounds, w.boundDepth, w.scopeFloor = old.limit, old.bounded, old.bounds, old.boundDepth, old.scopeFloor
 		w.implicitSpan = old.implicitSpan
-		w.allowZero = old.allowZero
-		w.limit = old.limit
-		w.bounded = old.bounded
-		w.stateErr = old.stateErr
-		w.virtual = old.virtual + localVirtual
-		// An enclosing received image may contain the same inferred spans. Their
-		// logical prefix has now been consumed by the value's own state once.
+		position, check := w.logicalPosition()
+		if check != nil {
+			if err == nil {
+				err = check
+			}
+			return
+		}
 		for w.implicitSpan < len(w.wire.ImplicitSpans) {
-			span := w.wire.ImplicitSpans[w.implicitSpan]
-			if span.Count < 0 || span.At > maxBits-span.Count || span.At+span.Count > w.bits+w.virtual {
+			_, end, spanErr := w.currentImplicitSpan()
+			if spanErr != nil || end > position {
 				break
 			}
 			w.implicitSpan++
 		}
 	}()
-	oldLimit, err := w.PushLimit(wire.TransmittedBits - start)
-	if err != nil {
+	w.installWire(wire)
+	if !wire.sealed {
+		w.allowZero = false
+	}
+	if err = encode(); err != nil {
 		return err
 	}
-	if err := encode(); err != nil {
-		return err
+	if w.stateErr != nil {
+		return w.stateErr
 	}
-	w.bits -= start
-	w.wire.BitsConsumed -= start
-	w.wire.TransmittedBits -= start
-	validationErr := w.validateValueSemantic(false)
-	w.bits += start
-	w.wire.BitsConsumed += start
-	w.wire.TransmittedBits += start
-	if validationErr != nil {
-		return w.operationFailure(validationErr, 0, InvalidValue)
+	if w.bounds != w.scopeFloor {
+		return w.operationFailure(fmt.Errorf("unclosed child limit"), 0, InvalidValue)
 	}
-	if err := w.WriteBitString(wire.Tail, wire.Tail.BitLength); err != nil {
-		return err
-	}
-	return w.PopLimit(oldLimit)
+	w.scopeFloor = old.scopeFloor
+	return w.PopLimit()
 }

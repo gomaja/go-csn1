@@ -66,14 +66,14 @@ func NewExpressionFunction(name string, source Source, context string, rows [][]
 // values live exclusively in a reader's or writer's existing owned bindings.
 // A context can be shared by concurrent codecs after construction.
 type ExpressionContext struct {
-	functions  map[string]*ExpressionFunction
+	functions  map[string]ExpressionFunction
 	aggregates map[string]Aggregate
 }
 
 // NewExpressionContext copies identities, refusing duplicate names rather than
 // selecting an arbitrary table or aggregate. It does not retain the input slices.
 func NewExpressionContext(functions []*ExpressionFunction, aggregates []Aggregate) (*ExpressionContext, error) {
-	c := &ExpressionContext{functions: make(map[string]*ExpressionFunction), aggregates: make(map[string]Aggregate)}
+	c := &ExpressionContext{functions: make(map[string]ExpressionFunction), aggregates: make(map[string]Aggregate)}
 	for _, f := range functions {
 		if f == nil || f.name == "" {
 			return nil, fmt.Errorf("uninitialized expression function")
@@ -81,7 +81,7 @@ func NewExpressionContext(functions []*ExpressionFunction, aggregates []Aggregat
 		if _, ok := c.functions[f.name]; ok {
 			return nil, fmt.Errorf("duplicate expression function %q", f.name)
 		}
-		c.functions[f.name] = f
+		c.functions[f.name] = *f
 	}
 	for _, a := range aggregates {
 		if a.count == "" {
@@ -115,11 +115,12 @@ func (p *expression) applyFunction(name string, arg ExpressionValue) ExpressionV
 	if arg.err != nil {
 		return arg
 	}
-	var f *ExpressionFunction
+	var f ExpressionFunction
+	var found bool
 	if p.context != nil {
-		f = p.context.functions[name]
+		f, found = p.context.functions[name]
 	}
-	if f == nil {
+	if !found {
 		if name == "p" || name == "q" {
 			return arg.CellWidth(name)
 		}
@@ -128,7 +129,7 @@ func (p *expression) applyFunction(name string, arg ExpressionValue) ExpressionV
 		}
 		return functionError(epdanSource, "missing authenticated "+name+" table", ErrContextRequired)
 	}
-	if arg.n < 0 || arg.n >= int64(len(f.rows[0])) {
+	if len(f.rows) == 0 || arg.n < 0 || arg.n >= int64(len(f.rows[0])) {
 		return functionError(f.source, name+" argument outside table", nil)
 	}
 	row := uint64(0)
@@ -144,6 +145,9 @@ func (p *expression) applyFunction(name string, arg ExpressionValue) ExpressionV
 			return functionError(f.source, f.context+" outside table", nil)
 		}
 		row = n
+	}
+	if arg.n >= int64(len(f.rows[row])) {
+		return functionError(f.source, name+" invalid table shape", nil)
 	}
 	return ExpressionValue{n: int64(f.rows[row][arg.n])}
 }

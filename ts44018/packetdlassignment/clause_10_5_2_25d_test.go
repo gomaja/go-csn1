@@ -247,8 +247,7 @@ func TestRRPacketDownlinkAssignmentReleaseVectors(t *testing.T) {
 				if _, err := r.ReadUint(phase); err != nil {
 					t.Fatal(err)
 				}
-				old, err := r.PushLimit(len(x.bits))
-				if err != nil {
+				if err := r.PushLimit(len(x.bits)); err != nil {
 					t.Fatal(err)
 				}
 				v, err := DecodeRRPacketDownlinkAssignmentValuePartFrom(r)
@@ -259,11 +258,7 @@ func TestRRPacketDownlinkAssignmentReleaseVectors(t *testing.T) {
 				if r.Position() != len(raw) {
 					t.Fatalf("position %d want %d", r.Position(), len(raw))
 				}
-				layout, err := runtime.SealBits(v, runtime.BitString{Bytes: rrAssignmentPack(raw), BitLength: len(raw)}, len(raw), runtime.BitString{}, r.Wire())
-				if err != nil {
-					t.Fatal(err)
-				}
-				if err := r.PopLimit(old); err != nil {
+				if err := r.PopLimit(); err != nil {
 					t.Fatal(err)
 				}
 				sentinel, err := r.ReadUint(5)
@@ -271,18 +266,16 @@ func TestRRPacketDownlinkAssignmentReleaseVectors(t *testing.T) {
 					t.Fatal("following sentinel consumed")
 				}
 				w := runtime.NewWriter()
-				w.WithWire(layout)
 				if err := w.WriteLiteral(prefix); err != nil {
 					t.Fatal(err)
 				}
-				limit, err := w.PushLimit(len(x.bits))
-				if err != nil {
+				if err := w.PushLimit(len(x.bits)); err != nil {
 					t.Fatal(err)
 				}
 				if err := EncodeRRPacketDownlinkAssignmentValuePartTo(w, v); err != nil {
 					t.Fatal(err)
 				}
-				if err := w.PopLimit(limit); err != nil {
+				if err := w.PopLimit(); err != nil {
 					t.Fatal(err)
 				}
 				replay, err := w.FinishBits(runtime.BitString{})
@@ -300,14 +293,13 @@ func TestRRPacketDownlinkAssignmentReleaseVectors(t *testing.T) {
 				if err := w.WriteLiteral(prefix); err != nil {
 					t.Fatal(err)
 				}
-				limit, err = w.PushLimit(canonicalBits - phase)
-				if err != nil {
+				if err := w.PushLimit(canonicalBits - phase); err != nil {
 					t.Fatal(err)
 				}
 				if err := EncodeRRPacketDownlinkAssignmentValuePartTo(w, fresh); err != nil {
 					t.Fatal(err)
 				}
-				if err := w.PopLimit(limit); err != nil {
+				if err := w.PopLimit(); err != nil {
 					t.Fatal(err)
 				}
 				canonical, err := w.FinishBits(runtime.BitString{})
@@ -336,14 +328,16 @@ func TestRRPacketDownlinkAssignmentReleaseVectors(t *testing.T) {
 				changed := v
 				changed.TIMESLOTALLOCATION ^= 0xff
 				w = runtime.NewWriter()
-				w.WithWire(layout)
 				if err := w.WriteLiteral(prefix); err != nil {
 					t.Fatal(err)
 				}
-				if _, err := w.PushLimit(len(x.bits)); err != nil {
+				if err := w.PushLimit(len(x.bits)); err != nil {
 					t.Fatal(err)
 				}
 				if err := EncodeRRPacketDownlinkAssignmentValuePartTo(w, changed); err != nil {
+					t.Fatal(err)
+				}
+				if err := w.PopLimit(); err != nil {
 					t.Fatal(err)
 				}
 				edited, err := w.FinishBits(runtime.BitString{})
@@ -517,26 +511,20 @@ func rrAssignmentExactBits(t *testing.T, bits string) RRPacketDownlinkAssignment
 	if r.Position() != len(bits) {
 		t.Fatal("wrong exact-bit consumption")
 	}
-	layout, err := runtime.SealBits(v, runtime.BitString{Bytes: rrAssignmentPack(bits), BitLength: len(bits)}, len(bits), runtime.BitString{}, r.Wire())
-	if err != nil {
-		t.Fatal(err)
-	}
 	for _, canonical := range []bool{false, true} {
 		value := v
 		w := runtime.NewWriter()
-		w.WithWire(layout)
 		if canonical {
 			value = runtime.Canonical(v)
 			w.WithWire(runtime.CanonicalTo(value, len(bits)).Wire)
 		}
-		old, err := w.PushLimit(len(bits))
-		if err != nil {
+		if err := w.PushLimit(len(bits)); err != nil {
 			t.Fatal(err)
 		}
 		if err := EncodeRRPacketDownlinkAssignmentValuePartTo(w, value); err != nil {
 			t.Fatal(err)
 		}
-		if err := w.PopLimit(old); err != nil {
+		if err := w.PopLimit(); err != nil {
 			t.Fatal(err)
 		}
 		encoded, err := w.FinishBits(runtime.BitString{})

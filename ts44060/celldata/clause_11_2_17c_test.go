@@ -30,7 +30,7 @@ func TestClause11217cWholeOctetsAtEveryPhase(t *testing.T) {
 				}
 				end := phase + 2 + remaining
 				bits := servingSIPad(prefix, end) + "101"
-				r, old := servingSIReader(t, bits, phase, 2+remaining)
+				r := servingSIReader(t, bits, phase, 2+remaining)
 				v, err := celldata.DecodePacketServingCellSIMessageContentFrom(r)
 				if phase%8 != 6 {
 					var phaseError *celldata.ContentPhaseError
@@ -57,19 +57,14 @@ func TestClause11217cWholeOctetsAtEveryPhase(t *testing.T) {
 				if r.Position() != end {
 					t.Fatalf("end %d want %d", r.Position(), end)
 				}
-				if err = r.PopLimit(old); err != nil {
+				if err := r.PopLimit(); err != nil {
 					t.Fatal(err)
 				}
 				if x, e := r.ReadUint(3); e != nil || x != 5 {
 					t.Fatalf("sentinel %d: %v", x, e)
 				}
 				raw := bits[:end]
-				wire, err := runtime.SealBits(v, runtime.BitString{Bytes: servingSIBits(raw), BitLength: end}, end, runtime.BitString{}, r.Wire())
-				if err != nil {
-					t.Fatal(err)
-				}
 				w := runtime.NewWriter()
-				w.WithWire(wire)
 				if err = w.WriteUint(0, phase); err != nil {
 					t.Fatal(err)
 				}
@@ -80,13 +75,16 @@ func TestClause11217cWholeOctetsAtEveryPhase(t *testing.T) {
 				fresh := runtime.Canonical(v)
 				w = runtime.NewWriter()
 				w.WithWire(runtime.CanonicalTo(struct{ Wire runtime.WireInfo }{}, end).Wire)
-				if _, err = w.PushLimit(end); err != nil {
+				if err := w.PushLimit(end); err != nil {
 					t.Fatal(err)
 				}
 				if err = w.WriteUint(0, phase); err != nil {
 					t.Fatal(err)
 				}
 				if err = celldata.EncodePacketServingCellSIMessageContentTo(w, fresh); err != nil {
+					t.Fatal(err)
+				}
+				if err := w.PopLimit(); err != nil {
 					t.Fatal(err)
 				}
 				servingSIFinish(t, w, raw)
@@ -103,7 +101,7 @@ func TestClause11217cCompleteBlocksAndEdits(t *testing.T) {
 		for i := 0; i < 21; i++ {
 			bits += fmt.Sprintf("%08b", byte(i*11+3))
 		}
-		r, _ := servingSIReader(t, bits, 14, 170)
+		r := servingSIReader(t, bits, 14, 170)
 		v, err := celldata.DecodePacketServingCellSIMessageContentFrom(r)
 		if err != nil {
 			t.Fatal(err)
@@ -114,13 +112,16 @@ func TestClause11217cCompleteBlocksAndEdits(t *testing.T) {
 		fresh := runtime.Canonical(v)
 		fresh.PAGEMODEGroupFallback.Known.CONTAINERDATA[20] = 0xfe
 		w := runtime.NewWriter()
-		if _, err = w.PushLimit(184); err != nil {
+		if err := w.PushLimit(184); err != nil {
 			t.Fatal(err)
 		}
 		if err = w.WriteUint(0x1020, 14); err != nil {
 			t.Fatal(err)
 		}
 		if err = celldata.EncodePacketServingCellSIMessageContentTo(w, fresh); err != nil {
+			t.Fatal(err)
+		}
+		if err := w.PopLimit(); err != nil {
 			t.Fatal(err)
 		}
 		servingSIFinish(t, w, bits[:176]+"11111110")
@@ -232,12 +233,7 @@ func FuzzClause11217cContent(f *testing.F) {
 		if v.PAGEMODEGroupFallback.Known == nil {
 			return
 		}
-		wire, err := runtime.SealBits(v, runtime.BitString{Bytes: data, BitLength: n}, n, runtime.BitString{}, r.Wire())
-		if err != nil {
-			t.Fatal(err)
-		}
 		w := runtime.NewWriter()
-		w.WithWire(wire)
 		if err = w.WriteUint(0, 14); err != nil {
 			t.Fatal(err)
 		}
@@ -265,7 +261,7 @@ func TestClause11217cReceiverRegions(t *testing.T) {
 	for _, body := range []string{"1", "10" + "10100101" + "11111"} {
 		prefix := "01000000" + "100000"
 		bits := prefix + body
-		strict, _ := servingSIReader(t, bits, 14, len(body))
+		strict := servingSIReader(t, bits, 14, len(body))
 		plain, err := celldata.DecodePacketServingCellSIMessageContentFrom(strict)
 		if err != nil {
 			t.Fatal(err)
@@ -284,8 +280,7 @@ func TestClause11217cReceiverRegions(t *testing.T) {
 		if _, err = r.ReadUint(14); err != nil {
 			t.Fatal(err)
 		}
-		old, err := r.PushLimit(len(body))
-		if err != nil {
+		if err := r.PushLimit(len(body)); err != nil {
 			t.Fatal(err)
 		}
 		v, err := celldata.DecodePacketServingCellSIMessageContentFrom(r)
@@ -309,18 +304,13 @@ func TestClause11217cReceiverRegions(t *testing.T) {
 		if r.Position() != len(bits) {
 			t.Fatal("region extent")
 		}
-		if err = r.PopLimit(old); err != nil {
+		if err := r.PopLimit(); err != nil {
 			t.Fatal(err)
 		}
 		if x, e := r.ReadUint(3); e != nil || x != 5 {
 			t.Fatal("region consumed sentinel")
 		}
-		wire, err := runtime.SealBits(v, runtime.BitString{Bytes: servingSIBits(bits), BitLength: len(bits)}, len(bits), runtime.BitString{}, r.Wire())
-		if err != nil {
-			t.Fatal(err)
-		}
 		w := runtime.NewWriter()
-		w.WithWire(wire)
 		if err = w.WriteUint(0x1020, 14); err != nil {
 			t.Fatal(err)
 		}
@@ -330,7 +320,7 @@ func TestClause11217cReceiverRegions(t *testing.T) {
 		servingSIFinish(t, w, bits)
 		w = runtime.NewWriter()
 		w.WithWire(runtime.CanonicalTo(struct{ Wire runtime.WireInfo }{}, len(bits)).Wire)
-		if _, err = w.PushLimit(len(bits)); err != nil {
+		if err := w.PushLimit(len(bits)); err != nil {
 			t.Fatal(err)
 		}
 		if err = w.WriteUint(0x1020, 14); err != nil {
@@ -364,7 +354,7 @@ func servingSIPad(prefix string, end int) string {
 	}
 	return prefix
 }
-func servingSIReader(t *testing.T, bits string, origin, extent int) (*runtime.Reader, int) {
+func servingSIReader(t *testing.T, bits string, origin, extent int) *runtime.Reader {
 	t.Helper()
 	r, err := runtime.NewChoiceReaderBits(servingSIBits(bits), len(bits), nil)
 	if err != nil {
@@ -373,11 +363,10 @@ func servingSIReader(t *testing.T, bits string, origin, extent int) (*runtime.Re
 	if _, err = r.ReadUint(origin); err != nil {
 		t.Fatal(err)
 	}
-	old, err := r.PushLimit(extent)
-	if err != nil {
+	if err := r.PushLimit(extent); err != nil {
 		t.Fatal(err)
 	}
-	return r, old
+	return r
 }
 func servingSIFinish(t *testing.T, w *runtime.Writer, want string) {
 	t.Helper()

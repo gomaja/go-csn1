@@ -22,7 +22,7 @@ func canonicalAssignmentImportedErrors(t *testing.T, d runtime.Descriptor, recor
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := r.PushLimit(43); err != nil {
+	if err := r.PushLimit(43); err != nil {
 		t.Fatal(err)
 	}
 	original, err := egprsmode2.DecodeEGPRSMode2IEFrom(r)

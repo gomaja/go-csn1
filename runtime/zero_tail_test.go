@@ -10,7 +10,7 @@ func TestReaderAllRemainingZero(t *testing.T) {
 		data := make([]byte, 22)
 		data[21] = 0xff
 		r := NewReader(data)
-		if _, err := r.PushLimit(bits); err != nil {
+		if err := r.PushLimit(bits); err != nil {
 			t.Fatal(err)
 		}
 		before := *r

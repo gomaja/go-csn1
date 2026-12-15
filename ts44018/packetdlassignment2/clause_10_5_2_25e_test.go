@@ -376,8 +376,7 @@ func TestClause10_5_2_25e(t *testing.T) {
 				if _, err := r.ReadUint(phase); err != nil {
 					t.Fatal(err)
 				}
-				old, err := r.PushLimit(len(tc.bits))
-				if err != nil {
+				if err := r.PushLimit(len(tc.bits)); err != nil {
 					t.Fatal(err)
 				}
 				decoded, err := d.DecodeFrom(r)
@@ -392,7 +391,7 @@ func TestClause10_5_2_25e(t *testing.T) {
 				if _, err := componentReader.ReadUint(phase); err != nil {
 					t.Fatal(err)
 				}
-				if _, err := componentReader.PushLimit(len(tc.bits)); err != nil {
+				if err := componentReader.PushLimit(len(tc.bits)); err != nil {
 					t.Fatal(err)
 				}
 				component, err := DecodeRRPacketDownlinkAssignmentType2ValuePartFrom(componentReader)
@@ -424,7 +423,7 @@ func TestClause10_5_2_25e(t *testing.T) {
 				} else if len(report.Regions) != 0 {
 					t.Fatalf("unexpected region %+v", report)
 				}
-				if err := r.PopLimit(old); err != nil {
+				if err := r.PopLimit(); err != nil {
 					t.Fatal(err)
 				}
 				sentinel, err := r.ReadUint(3)
@@ -435,14 +434,13 @@ func TestClause10_5_2_25e(t *testing.T) {
 				if err := w.WriteLiteral(prefix); err != nil {
 					t.Fatal(err)
 				}
-				old, err = w.PushLimit(len(tc.bits))
-				if err != nil {
+				if err := w.PushLimit(len(tc.bits)); err != nil {
 					t.Fatal(err)
 				}
 				if err := EncodeRRPacketDownlinkAssignmentType2ValuePartTo(w, value); err != nil {
 					t.Fatalf("phase %d replay: %v", phase, err)
 				}
-				if err := w.PopLimit(old); err != nil {
+				if err := w.PopLimit(); err != nil {
 					t.Fatal(err)
 				}
 				if err := w.WriteUint(5, 3); err != nil {
@@ -452,14 +450,18 @@ func TestClause10_5_2_25e(t *testing.T) {
 				if err != nil || out.BitLength != phase+len(tc.bits)+3 || !bytes.Equal(out.Bytes, input) {
 					t.Fatalf("phase %d replay bit length %d: %v", phase, out.BitLength, err)
 				}
+				// Fresh encodings can omit the received no-string suffix.
+				senderBits := len(tc.bits)
+				for _, ignored := range value.Wire.Padding {
+					senderBits -= ignored.BitLength
+				}
 				canonical := runtime.Canonical(value)
 				w = runtime.NewWriter()
 				w.WithWire(canonical.Wire)
 				if err := w.WriteLiteral(prefix); err != nil {
 					t.Fatal(err)
 				}
-				_, err = w.PushLimit(len(tc.bits))
-				if err != nil {
+				if err := w.PushLimit(senderBits); err != nil {
 					t.Fatal(err)
 				}
 				err = EncodeRRPacketDownlinkAssignmentType2ValuePartTo(w, canonical)
@@ -473,6 +475,8 @@ func TestClause10_5_2_25e(t *testing.T) {
 					}
 				} else if err != nil {
 					t.Fatalf("canonical bit sender: %v", err)
+				} else if err := w.PopLimit(); err != nil {
+					t.Fatal(err)
 				}
 
 				fresh := runtime.Canonical(value)
@@ -481,7 +485,7 @@ func TestClause10_5_2_25e(t *testing.T) {
 				if err := fw.WriteLiteral(prefix); err != nil {
 					t.Fatal(err)
 				}
-				if _, err := fw.PushLimit(len(tc.bits)); err != nil {
+				if err := fw.PushLimit(senderBits); err != nil {
 					t.Fatal(err)
 				}
 				freshErr := EncodeRRPacketDownlinkAssignmentType2ValuePartTo(fw, fresh)
@@ -492,6 +496,8 @@ func TestClause10_5_2_25e(t *testing.T) {
 					}
 				} else if freshErr != nil {
 					t.Fatalf("fresh sender: %v", freshErr)
+				} else if err := fw.PopLimit(); err != nil {
+					t.Fatal(err)
 				}
 
 			}
@@ -618,7 +624,7 @@ func TestClause10_5_2_25eEdits(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if _, err := r.PushLimit(len(tc.bits)); err != nil {
+		if err := r.PushLimit(len(tc.bits)); err != nil {
 			t.Fatal(err)
 		}
 		v, err := DecodeRRPacketDownlinkAssignmentType2ValuePartFrom(r)
@@ -628,10 +634,13 @@ func TestClause10_5_2_25eEdits(t *testing.T) {
 		v = runtime.Canonical(v)
 		v.RLCMODE = 0
 		w := runtime.NewWriter()
-		if _, err := w.PushLimit(len(tc.bits)); err != nil {
+		if err := w.PushLimit(len(tc.bits)); err != nil {
 			t.Fatal(err)
 		}
 		if err := EncodeRRPacketDownlinkAssignmentType2ValuePartTo(w, v); err != nil {
+			t.Fatal(err)
+		}
+		if err := w.PopLimit(); err != nil {
 			t.Fatal(err)
 		}
 		out, err := w.FinishBits(runtime.BitString{})
@@ -645,7 +654,7 @@ func TestClause10_5_2_25eEdits(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if _, err := rd.PushLimit(out.BitLength); err != nil {
+		if err := rd.PushLimit(out.BitLength); err != nil {
 			t.Fatal(err)
 		}
 		changed, err := DecodeRRPacketDownlinkAssignmentType2ValuePartFrom(rd)

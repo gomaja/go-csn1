@@ -10,14 +10,14 @@ import (
 func inferPrefix(t *testing.T, r *Reader) {
 	t.Helper()
 	r.SetZeroExtension(true)
-	old, err := r.PushLimit(0)
+	err := r.PushLimit(0)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if _, err := r.ReadUint(1); err != nil {
 		t.Fatal(err)
 	}
-	if err := r.PopLimit(old); err != nil {
+	if err := r.PopLimit(); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -88,7 +88,7 @@ func TestLHLaterInferredRunRefused(t *testing.T) {
 	if _, err := r.ReadUint(2); err != nil {
 		t.Fatal(err)
 	}
-	old, err := r.PushLimit(0)
+	err := r.PushLimit(0)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -101,7 +101,7 @@ func TestLHLaterInferredRunRefused(t *testing.T) {
 		t.Fatalf("later inferred literal: %v", err)
 	}
 	r.Leave()
-	if err := r.PopLimit(old); err != nil {
+	if err := r.PopLimit(); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -135,7 +135,7 @@ func TestLHLookaheadAndWriterRefuseLaterInferredRun(t *testing.T) {
 	if _, err := r.ReadUint(2); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := r.PushLimit(0); err != nil {
+	if err := r.PushLimit(0); err != nil {
 		t.Fatal(err)
 	}
 	if err := r.Enter("second"); err != nil {
@@ -284,20 +284,20 @@ func TestLHCanonicalInferredCoordinates(t *testing.T) {
 	w = NewWriter()
 	w.WithWire(WireInfo{canonical: true, targetSet: true, targetBits: 8})
 	w.SetZeroExtension(true)
-	old, err := w.PushLimit(0)
+	err := w.PushLimit(0)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if err := w.WriteUint(0, 1); err != nil {
 		t.Fatal(err)
 	}
-	if err := w.PopLimit(old); err != nil {
+	if err := w.PopLimit(); err != nil {
 		t.Fatal(err)
 	}
 	if err := w.WriteUint(0, 2); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := w.PushLimit(0); err != nil {
+	if err := w.PushLimit(0); err != nil {
 		t.Fatal(err)
 	}
 	var oe *OperationError
@@ -311,20 +311,20 @@ func TestLHCanonicalRefusalSurvivesDeferredLocation(t *testing.T) {
 		w := NewWriter()
 		w.WithWire(WireInfo{canonical: true, targetSet: true, targetBits: 8, rawErrors: raw})
 		w.SetZeroExtension(true)
-		old, err := w.PushLimit(0)
+		err := w.PushLimit(0)
 		if err != nil {
 			t.Fatal(err)
 		}
 		if err := w.WriteUint(0, 1); err != nil {
 			t.Fatal(err)
 		}
-		if err := w.PopLimit(old); err != nil {
+		if err := w.PopLimit(); err != nil {
 			t.Fatal(err)
 		}
 		if err := w.WriteUint(0, 2); err != nil {
 			t.Fatal(err)
 		}
-		if _, err := w.PushLimit(0); err != nil {
+		if err := w.PushLimit(0); err != nil {
 			t.Fatal(err)
 		}
 		if err := w.Enter("later"); err != nil {
@@ -346,20 +346,20 @@ func TestLHPaddingRefusesLaterInferredRun(t *testing.T) {
 		w := NewWriter()
 		w.WithWire(WireInfo{canonical: true, targetSet: true, targetBits: 8})
 		w.SetZeroExtension(true)
-		old, err := w.PushLimit(0)
+		err := w.PushLimit(0)
 		if err != nil {
 			t.Fatal(err)
 		}
 		if err := w.WriteUint(0, 1); err != nil {
 			t.Fatal(err)
 		}
-		if err := w.PopLimit(old); err != nil {
+		if err := w.PopLimit(); err != nil {
 			t.Fatal(err)
 		}
 		if err := w.WriteUint(0, 1); err != nil {
 			t.Fatal(err)
 		}
-		if _, err := w.PushLimit(0); err != nil {
+		if err := w.PushLimit(0); err != nil {
 			t.Fatal(err)
 		}
 		switch mode {
@@ -425,7 +425,7 @@ func TestLHRefusalCauseAndChoicePriority(t *testing.T) {
 	if _, err := r.ReadUint(2); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := r.PushLimit(0); err != nil {
+	if err := r.PushLimit(0); err != nil {
 		t.Fatal(err)
 	}
 	refusal := r.Expect("L")

@@ -206,8 +206,7 @@ func TestClause1123aReleaseAndEscape(t *testing.T) {
 		end := len(prefix)
 		raw := simpleControlBits(prefix, 184)
 		r, _ := contentReader(t, raw, 184, runtime.RLCMACUplink, 12)
-		_, e := r.PushLimit(end - 14)
-		if e != nil {
+		if e := r.PushLimit(end - 14); e != nil {
 			t.Fatal(e)
 		}
 		v, e := controlmessages.DecodePacketCellChangeNotificationMessageContentFrom(r)

@@ -118,8 +118,7 @@ func TestUTRANFreqListPublication(t *testing.T) {
 				if _, e = reader.ReadUint(phase); e != nil {
 					t.Fatal(e)
 				}
-				old, e := reader.PushLimit(len(wire) * 8)
-				if e != nil {
+				if e := reader.PushLimit(len(wire) * 8); e != nil {
 					t.Fatal(e)
 				}
 				v, e := d.DecodeFrom(reader)
@@ -127,7 +126,7 @@ func TestUTRANFreqListPublication(t *testing.T) {
 					t.Fatal(e)
 				}
 				check(v)
-				if e = reader.PopLimit(old); e != nil {
+				if e := reader.PopLimit(); e != nil {
 					t.Fatal(e)
 				}
 				sentinel, e := reader.ReadUint(8)
@@ -137,7 +136,7 @@ func TestUTRANFreqListPublication(t *testing.T) {
 			}
 			for cut := 0; cut < row.semantic; cut++ {
 				reader := runtime.NewReader(wire)
-				if _, e = reader.PushLimit(cut); e != nil {
+				if e := reader.PushLimit(cut); e != nil {
 					t.Fatal(e)
 				}
 				if _, e = d.DecodeFrom(reader); e == nil {

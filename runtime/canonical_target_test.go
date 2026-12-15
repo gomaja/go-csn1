@@ -38,7 +38,7 @@ func TestWriterRemainingCanonicalTarget(t *testing.T) {
 			w := NewWriter()
 			w.WithWire(tc.wire)
 			if tc.bound >= 0 {
-				if _, err := w.PushLimit(tc.bound); err != nil {
+				if err := w.PushLimit(tc.bound); err != nil {
 					t.Fatal(err)
 				}
 			}

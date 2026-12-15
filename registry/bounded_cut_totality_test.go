@@ -50,7 +50,7 @@ func sweepBoundedCuts[T any](t *testing.T, decode func(*runtime.Reader) (T, erro
 		if err != nil {
 			t.Fatal(err)
 		}
-		if _, err := r.PushLimit(data.BitLength); err != nil {
+		if err := r.PushLimit(data.BitLength); err != nil {
 			t.Fatal(err)
 		}
 		v, err := decode(r)
@@ -61,10 +61,13 @@ func sweepBoundedCuts[T any](t *testing.T, decode func(*runtime.Reader) (T, erro
 		if canonical {
 			w.WithWire(*wire(&v))
 		}
-		if _, err := w.PushLimit(n); err != nil {
+		if err := w.PushLimit(n); err != nil {
 			t.Fatal(err)
 		}
 		if err := encode(w, v); err != nil {
+			return runtime.BitString{}, err
+		}
+		if err := w.PopLimit(); err != nil {
 			return runtime.BitString{}, err
 		}
 		return w.FinishBits(runtime.BitString{})

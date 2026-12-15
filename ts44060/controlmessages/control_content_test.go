@@ -63,23 +63,21 @@ func contentReader(t testing.TB, data []byte, extent int, direction runtime.RLCM
 
 func replayControl(t testing.TB, data []byte, r *runtime.Reader, encode func(*runtime.Writer) error) {
 	t.Helper()
-	wire, err := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: data, BitLength: 184}, 184, runtime.BitString{}, r.Wire())
-	if err != nil {
-		t.Fatal(err)
-	}
 	w := runtime.NewWriter()
-	w.WithWire(wire)
+	if r.Position() != 184 {
+		t.Fatalf("received end %d, want 184", r.Position())
+	}
 	// The test supplies the external framing. The generated content owns no selector.
 	for _, b := range data[:1] {
-		if err = w.WriteUint(uint64(b), 8); err != nil {
+		if err := w.WriteUint(uint64(b), 8); err != nil {
 			t.Fatal(err)
 		}
 	}
 	tag := uint64(data[1] >> 2)
-	if err = w.WriteUint(tag, 6); err != nil {
+	if err := w.WriteUint(tag, 6); err != nil {
 		t.Fatal(err)
 	}
-	if err = encode(w); err != nil {
+	if err := encode(w); err != nil {
 		t.Fatal(err)
 	}
 	out, err := w.FinishBits(runtime.BitString{})

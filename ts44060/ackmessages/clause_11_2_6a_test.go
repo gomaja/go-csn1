@@ -88,9 +88,6 @@ func readAckMessage(t *testing.T, bits string, context int) (EGPRSPacketDownlink
 		t.Fatalf("selector %d", selector)
 	}
 	v, err := DecodeEGPRSPacketDownlinkAckNackMessageContentFrom(r)
-	if err == nil {
-		v.Wire, err = runtime.SealBits(v, runtime.BitString{Bytes: ackMessagePack(bits), BitLength: len(bits)}, r.Position(), runtime.BitString{}, r.Wire())
-	}
 	return v, r, err
 }
 
@@ -101,11 +98,8 @@ func writeAckMessage(v EGPRSPacketDownlinkAckNackMessageContent, context int, ca
 	w := runtime.NewWriter()
 	if canonical {
 		w.WithWire(runtime.CanonicalTo(v, 184).Wire)
-	} else {
-		w.WithWire(v.Wire)
-		v.Wire = runtime.WireInfo{}
 	}
-	if _, err := w.PushLimit(184); err != nil {
+	if err := w.PushLimit(184); err != nil {
 		return runtime.BitString{}, err
 	}
 	if context >= 0 {
@@ -118,6 +112,9 @@ func writeAckMessage(v EGPRSPacketDownlinkAckNackMessageContent, context int, ca
 		return runtime.BitString{}, err
 	}
 	if err := EncodeEGPRSPacketDownlinkAckNackMessageContentTo(w, v); err != nil {
+		return runtime.BitString{}, err
+	}
+	if err := w.PopLimit(); err != nil {
 		return runtime.BitString{}, err
 	}
 	return w.FinishBits(runtime.BitString{})
@@ -212,8 +209,7 @@ func TestEGPRSAckMessageBounds(t *testing.T) {
 		}
 	}
 	r := runtime.NewReader(append(ackMessagePack(bits), 0xa5))
-	old, err := r.PushLimit(184)
-	if err != nil {
+	if err := r.PushLimit(184); err != nil {
 		t.Fatal(err)
 	}
 	r.Set("DLDC_configuration", 1)
@@ -226,7 +222,7 @@ func TestEGPRSAckMessageBounds(t *testing.T) {
 	if _, err := DecodeEGPRSPacketDownlinkAckNackMessageContentFrom(r); err != nil {
 		t.Fatal(err)
 	}
-	if err := r.PopLimit(old); err != nil {
+	if err := r.PopLimit(); err != nil {
 		t.Fatal(err)
 	}
 	sentinel, err := r.ReadUint(8)
@@ -254,13 +250,8 @@ func FuzzEGPRSAckMessage(f *testing.F) {
 		if err != nil {
 			return
 		}
-		layout, err := runtime.SealBits(v, runtime.BitString{Bytes: data, BitLength: 184}, 184, runtime.BitString{}, r.Wire())
-		if err != nil {
-			t.Fatal(err)
-		}
 		w := runtime.NewWriter()
-		w.WithWire(layout)
-		if _, err := w.PushLimit(184); err != nil {
+		if err := w.PushLimit(184); err != nil {
 			t.Fatal(err)
 		}
 		w.Set("DLDC_configuration", uint64(dual&1))
@@ -269,6 +260,9 @@ func FuzzEGPRSAckMessage(f *testing.F) {
 			t.Fatal(err)
 		}
 		if err := EncodeEGPRSPacketDownlinkAckNackMessageContentTo(w, v); err != nil {
+			t.Fatal(err)
+		}
+		if err := w.PopLimit(); err != nil {
 			t.Fatal(err)
 		}
 		encoded, err := w.FinishBits(runtime.BitString{})
@@ -316,8 +310,7 @@ func TestEPDANExtensionInfoArms(t *testing.T) {
 			if _, err := r.ReadUint(phase); err != nil {
 				t.Fatal(err)
 			}
-			old, err := r.PushLimit(len(bits))
-			if err != nil {
+			if err := r.PushLimit(len(bits)); err != nil {
 				t.Fatal(err)
 			}
 			v, err := DecodeEPDANExtensionInfoFrom(r)
@@ -342,7 +335,7 @@ func TestEPDANExtensionInfoArms(t *testing.T) {
 			if v.Group2.SecondaryDualCarrierChannelReport != nil && v.Group2.SecondaryDualCarrierChannelReport.CVALUE != 42 {
 				t.Fatal("secondary channel quality")
 			}
-			if err := r.PopLimit(old); err != nil {
+			if err := r.PopLimit(); err != nil {
 				t.Fatal(err)
 			}
 			sentinel, err := r.ReadUint(5)
@@ -358,10 +351,13 @@ func TestEPDANExtensionInfoArms(t *testing.T) {
 				if err := w.WriteLiteral(prefix); err != nil {
 					t.Fatal(err)
 				}
-				if _, err := w.PushLimit(len(bits)); err != nil {
+				if err := w.PushLimit(len(bits)); err != nil {
 					t.Fatal(err)
 				}
 				if err := EncodeEPDANExtensionInfoTo(w, value); err != nil {
+					t.Fatal(err)
+				}
+				if err := w.PopLimit(); err != nil {
 					t.Fatal(err)
 				}
 				got, err := w.FinishBits(runtime.BitString{})

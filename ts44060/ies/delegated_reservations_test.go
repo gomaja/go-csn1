@@ -27,16 +27,16 @@ func TestDelegatedMPRACHReservation(t *testing.T) {
 			}
 			continue
 		}
-		requireDelegatedValueError(t, err, true)
+		requireDelegatedValueError(t, err, runtime.ReservedAlternative)
 		v, err := DecodeMPRACHControlParametersIE([]byte{0})
 		if err != nil {
 			t.Fatal(err)
 		}
 		v.Value.S = code
 		_, err = EncodeMPRACHControlParametersIE(v.Value)
-		requireDelegatedValueError(t, err, false)
+		requireDelegatedValueError(t, err, runtime.InvalidValue)
 		_, err = EncodeMPRACHControlParametersIECanonical(v.Value)
-		requireDelegatedValueError(t, err, false)
+		requireDelegatedValueError(t, err, runtime.InvalidValue)
 	}
 }
 
@@ -62,28 +62,31 @@ func TestDelegatedMBMSNPMReservation(t *testing.T) {
 			}
 			continue
 		}
-		requireDelegatedValueError(t, err, true)
+		requireDelegatedValueError(t, err, runtime.ReservedAlternative)
 		v, err := DecodeMBMSSessionParametersListIE([]byte{0x90, 1, 0xf0})
 		if err != nil {
 			t.Fatal(err)
 		}
 		*v.Value.LengthOfMBMSBearerIdentityGroupList[0].NPMTransferTime = code
 		_, err = EncodeMBMSSessionParametersListIE(v.Value)
-		requireDelegatedValueError(t, err, false)
+		requireDelegatedValueError(t, err, runtime.InvalidValue)
 		_, err = EncodeMBMSSessionParametersListIECanonicalAtLength(v.Value, 3)
-		requireDelegatedValueError(t, err, false)
+		requireDelegatedValueError(t, err, runtime.InvalidValue)
 	}
 }
 
-func requireDelegatedValueError(t *testing.T, err error, decode bool) {
+// A sender checking ignored bits decodes them first. In that case the
+// operation retains the reserved decode cause, even on the encode path.
+func requireDelegatedValueError(t *testing.T, err error, want runtime.ErrorKind) {
 	t.Helper()
-	if decode {
-		var de *runtime.DecodeError
-		if !errors.As(err, &de) || de.Kind != runtime.InvalidValue {
-			t.Fatalf("want invalid-value, got %v", err)
-		}
+	var op *runtime.OperationError
+	if !errors.As(err, &op) || op.Kind != want || !strings.Contains(err.Error(), "value reserved by source table") {
+		t.Fatalf("want source table error %s, got %v", want, err)
 	}
-	if err == nil || !strings.Contains(err.Error(), "value reserved by source table") {
-		t.Fatalf("want source table value error, got %v", err)
+	if want == runtime.ReservedAlternative {
+		var de *runtime.DecodeError
+		if !errors.As(err, &de) || de.Kind != want {
+			t.Fatalf("missing reserved decode cause: %v", err)
+		}
 	}
 }

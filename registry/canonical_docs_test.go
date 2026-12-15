@@ -386,7 +386,7 @@ func guidedDecode(rng *rand.Rand, maxOctets, origin int, decode func([]byte) (an
 func canonicalLongSeed[T any](decode func(*runtime.Reader) (T, error)) func([]byte) (any, error) {
 	return func(data []byte) (any, error) {
 		r := runtime.NewReader(data)
-		if _, err := r.PushLimit(len(data) * 8); err != nil {
+		if err := r.PushLimit(len(data) * 8); err != nil {
 			return nil, err
 		}
 		return decode(r)
@@ -620,7 +620,7 @@ func canonicalProbeDefinitions(t *testing.T) []runtime.Descriptor {
 		}
 		return base
 	}
-	current := descriptors()
+	current := publishedDescriptors()
 	byKey := make(map[string]runtime.Descriptor, len(current))
 	for _, d := range current {
 		if _, exists := byKey[key(d)]; exists {
@@ -700,7 +700,7 @@ func TestCanonicalDocsListExactlyReachableErrors(t *testing.T) {
 			case d.DecodeFrom != nil:
 				found = guidedDecode(rng, d.MaxOctets, SourceOrigin(d), func(b []byte) (any, error) {
 					r := sourceReader(t, d, b)
-					if _, err := r.PushLimit(r.Remaining()); err != nil {
+					if err := r.PushLimit(r.Remaining()); err != nil {
 						return nil, err
 					}
 					decoded, err := d.DecodeFrom(r)
@@ -847,7 +847,7 @@ func TestCanonicalDocsListExactlyReachableErrors(t *testing.T) {
 					return
 				}
 				r := sourceReader(t, d, wire)
-				if _, err := r.PushLimit(seed.bits); err != nil {
+				if err := r.PushLimit(seed.bits); err != nil {
 					t.Error(err)
 					return
 				}
@@ -1283,7 +1283,7 @@ func TestClassifyExtentErrors(t *testing.T) {
 
 func TestCanonicalFunctionsResolveDescriptorAdapters(t *testing.T) {
 	functions := canonicalFunctions(t)
-	for _, d := range descriptors() {
+	for _, d := range publishedDescriptors() {
 		if functions[d.Clause+"\x00"+d.Name+"\x00"+d.Context] == "" {
 			t.Errorf("%s §%s <%s>: no generated canonical function", d.Standard, d.Clause, d.Name)
 		}

@@ -91,8 +91,7 @@ func TestClause1123ReleaseBoundaries(t *testing.T) {
 		end := len(prefix)
 		raw := simpleControlBits(prefix, 184)
 		r, _ := contentReader(t, raw, 184, runtime.RLCMACUplink, 0)
-		old, e := r.PushLimit(end - 14)
-		if e != nil {
+		if e := r.PushLimit(end - 14); e != nil {
 			t.Fatal(e)
 		}
 		v, e := controlmessages.DecodePacketCellChangeFailureMessageContentFrom(r)
@@ -106,7 +105,7 @@ func TestClause1123ReleaseBoundaries(t *testing.T) {
 		simpleControlCanonical(t, raw, 14, end, func(w *runtime.Writer) error {
 			return controlmessages.EncodePacketCellChangeFailureMessageContentTo(w, cv)
 		})
-		if e = r.PopLimit(old); e != nil {
+		if e := r.PopLimit(); e != nil {
 			t.Fatal(e)
 		}
 		sentinel, e := r.ReadUint(1)

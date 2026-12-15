@@ -70,7 +70,7 @@ func TestPublishedSampleOrders(t *testing.T) {
 		{"sorted-probe-order.tsv", "04d37f17f4cb8994cabd08f091689a6f9a3eae8ac00c6037d927a9fa575846ab"},
 		{"canonical-probe-order.tsv", "58b8c456d9814ae90603c0e29975506f940f1b5e639061732c67cfe1d0a08060"},
 	} {
-		current := descriptors()
+		current := publishedDescriptors()
 		if tc.file == "sorted-probe-order.tsv" {
 			current = Descriptors()
 		}

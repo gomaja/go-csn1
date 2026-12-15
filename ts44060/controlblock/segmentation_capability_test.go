@@ -23,7 +23,7 @@ func TestExtendedSegmentationCapabilityStates(t *testing.T) {
 					allowed := d == 2 || multi && m == 2
 					unknown := !allowed && (d == 0 || multi && m == 0)
 					for _, count := range []int{2, 3, 9} {
-						_, err := Reassemble(ctx, clause, fragments(count))
+						_, err := assembleFixture(ctx, clause, fragments(count))
 						switch {
 						case allowed || count == 2:
 							if err != nil {

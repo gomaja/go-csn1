@@ -266,7 +266,7 @@ func (c *citationChecker) generatedReaderEffects(file citationFile, fn *ast.Func
 				// Runtime-owned data used by generated diagnostics. Imported
 				// opaque values could invoke an unproved formatter or error method.
 				switch selector.Sel.Name {
-				case "Reader", "ChoiceErrors", "Source", "ErrorKind", "ErrorRegion", "BitString", "OperationError", "Location", "DecodeError", "BoundError", "FallbackError", "ContextRequiredError", "ExtentError", "InvalidValue", "InvalidSchema", "Truncated", "Limit", "InvalidBranch", "ErrContextRequired":
+				case "Reader", "ChoiceErrors", "Source", "ErrorKind", "ErrorRegionSite", "WireInfo", "ErrorRegion", "BitString", "OperationError", "Location", "DecodeError", "BoundError", "FallbackError", "ContextRequiredError", "ExtentError", "InvalidValue", "InvalidSchema", "Truncated", "Limit", "InvalidBranch", "ErrContextRequired":
 				default:
 					valid = false
 					return false
@@ -352,7 +352,7 @@ func (c *citationChecker) generatedReaderEffects(file citationFile, fn *ast.Func
 			directory, local := c.generatedReaderImport(file, receiver.Name)
 			if local && directory == "runtime" {
 				switch selector.Sel.Name {
-				case "IsRegionSyntaxError", "PreferTruncation", "ErrorLabel":
+				case "IsRegionSyntaxError", "IsReservedAlternative", "PreferTruncation", "ErrorLabel":
 					return true
 				case "BitString":
 					// This runtime-owned struct conversion cannot execute callbacks.

@@ -105,8 +105,7 @@ func checkClauseVector[T any](t *testing.T, codec clauseCodec[T], vector clauseV
 	if _, err := r.ReadUint(3); err != nil {
 		t.Fatal(err)
 	}
-	old, err := r.PushLimit(vector.bits)
-	if err != nil {
+	if err := r.PushLimit(vector.bits); err != nil {
 		t.Fatal(err)
 	}
 	value, err := codec.from(r)
@@ -119,7 +118,7 @@ func checkClauseVector[T any](t *testing.T, codec clauseCodec[T], vector clauseV
 	if !runtime.SemanticallyEqual(value, vector.value) {
 		t.Fatalf("bounded typed fields differ: got %#v want %#v", runtime.Canonical(value), runtime.Canonical(vector.value))
 	}
-	if err := r.PopLimit(old); err != nil {
+	if err := r.PopLimit(); err != nil {
 		t.Fatal(err)
 	}
 	sentinel, err := r.ReadUint(5)
@@ -131,8 +130,7 @@ func checkClauseVector[T any](t *testing.T, codec clauseCodec[T], vector clauseV
 	if err := w.WriteUint(5, 3); err != nil {
 		t.Fatal(err)
 	}
-	bound, err := w.PushLimit(vector.bits)
-	if err != nil {
+	if err := w.PushLimit(vector.bits); err != nil {
 		t.Fatal(err)
 	}
 	if err := codec.to(w, runtime.Canonical(value)); err != nil {
@@ -141,7 +139,7 @@ func checkClauseVector[T any](t *testing.T, codec clauseCodec[T], vector clauseV
 	if w.Position() != 3+vector.bits {
 		t.Fatalf("bounded encoded position %d", w.Position())
 	}
-	if err := w.PopLimit(bound); err != nil {
+	if err := w.PopLimit(); err != nil {
 		t.Fatal(err)
 	}
 	if err := w.WriteUint(21, 5); err != nil {
@@ -153,7 +151,7 @@ func checkClauseVector[T any](t *testing.T, codec clauseCodec[T], vector clauseV
 	}
 	for n := 0; n < minimum; n++ {
 		reader := runtime.NewReader(wire)
-		if _, err := reader.PushLimit(n); err != nil {
+		if err := reader.PushLimit(n); err != nil {
 			t.Fatal(err)
 		}
 		_, err := codec.from(reader)
@@ -233,7 +231,7 @@ func FuzzAcknowledgementAndECReplay(f *testing.F) {
 		}
 		reader := runtime.NewReader(wire)
 		width := int(limit) % (len(wire)*8 + 1)
-		if _, err := reader.PushLimit(width); err != nil {
+		if err := reader.PushLimit(width); err != nil {
 			t.Fatal(err)
 		}
 		_, _ = descriptor.DecodeFrom(reader)

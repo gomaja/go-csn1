@@ -25,7 +25,7 @@ func FuzzHandoverAccessReplay(f *testing.F) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if _, err := r.PushLimit(bits); err != nil {
+			if err := r.PushLimit(bits); err != nil {
 				t.Fatal(err)
 			}
 			if width == 8 {
@@ -55,10 +55,6 @@ func FuzzHandoverAccessReplay(f *testing.F) {
 					t.Fatal(err)
 				}
 				expected := []byte{data[0], data[1] & 0xe0}
-				v.Wire, err = runtime.SealBits(v, runtime.BitString{Bytes: expected, BitLength: width}, width, runtime.BitString{}, r.Wire())
-				if err != nil {
-					t.Fatal(err)
-				}
 				image := accessEncode(t, v, access.EncodePSHandoverAccessMessageContent11BitMessageTo)
 				if image.BitLength != width || !bytes.Equal(image.Bytes, expected) {
 					t.Fatal("11-bit access replay changed")

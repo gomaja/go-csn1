@@ -130,7 +130,7 @@ func assignmentEncode(t testing.TB, raw []byte, wire runtime.WireInfo, encode fu
 	t.Helper()
 	w := runtime.NewWriter()
 	w.WithWire(wire)
-	if _, e := w.PushLimit(184); e != nil {
+	if e := w.PushLimit(184); e != nil {
 		t.Fatal(e)
 	}
 	if e := w.WriteUint(uint64(raw[0]), 8); e != nil {
@@ -141,6 +141,9 @@ func assignmentEncode(t testing.TB, raw []byte, wire runtime.WireInfo, encode fu
 	}
 	if e := encode(w); e != nil {
 		t.Fatal(e)
+	}
+	if err := w.PopLimit(); err != nil {
+		t.Fatal(err)
 	}
 	b, e := w.FinishBits(runtime.BitString{})
 	if e != nil || b.BitLength != 184 {
@@ -272,7 +275,7 @@ func TestClause11239Assignment(t *testing.T) {
 							if report := c.TakeReceiverReport(); len(report.Regions) != 0 {
 								t.Fatalf("unexpected receiver region %+v", report)
 							}
-							wire, e := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: raw, BitLength: 184}, 184, runtime.BitString{}, r.Wire())
+							wire, e := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: raw, BitLength: 184}, 184, runtime.BitString{}, runtime.WireInfo{})
 							if e != nil {
 								t.Fatal(e)
 							}
@@ -331,7 +334,7 @@ func FuzzClause11239Assignment(f *testing.F) {
 		if e != nil {
 			return
 		}
-		wire, e := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: raw, BitLength: 184}, 184, runtime.BitString{}, r.Wire())
+		wire, e := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: raw, BitLength: 184}, 184, runtime.BitString{}, runtime.WireInfo{})
 		if e != nil {
 			t.Fatal(e)
 		}
@@ -362,7 +365,7 @@ func TestClause11239EscapeAndAddressRecovery(t *testing.T) {
 	if report := c.TakeReceiverReport(); len(report.Regions) == 0 {
 		t.Fatal("message escape not reported")
 	}
-	wire, e := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: raw, BitLength: 184}, 184, runtime.BitString{}, r.Wire())
+	wire, e := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: raw, BitLength: 184}, 184, runtime.BitString{}, runtime.WireInfo{})
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -394,15 +397,14 @@ func TestClause11239ContainingSentinel(t *testing.T) {
 	if _, e := r.ReadUint(14); e != nil {
 		t.Fatal(e)
 	}
-	old, e := r.PushLimit(170)
-	if e != nil {
+	if e := r.PushLimit(170); e != nil {
 		t.Fatal(e)
 	}
 	v, e := mbmsassignment.DecodeMBMSAssignmentNonDistributionMessageContentFrom(r)
 	if e != nil || v.PAGEMODEGroupFallback.Known == nil {
 		t.Fatalf("content %+v %v", v, e)
 	}
-	if e = r.PopLimit(old); e != nil {
+	if e := r.PopLimit(); e != nil {
 		t.Fatal(e)
 	}
 	sentinel, e := r.ReadUint(3)

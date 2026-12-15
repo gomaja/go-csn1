@@ -87,7 +87,7 @@ type Middle struct {Bits uint8;Extra *uint8}`
 					t.Fatal(err)
 				}
 			}
-			findings, err := ScanSource(paths["root"], []byte(sources["root"]))
+			findings, err := scanProofFixture(paths["root"], []byte(sources["root"]))
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -122,7 +122,7 @@ func TestGeneratedPacketCSReleaseAllocationFieldWidening(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	findings, err := ScanSource(name, file.source)
+	findings, err := scanProofFixture(name, file.source)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -162,7 +162,7 @@ func encode(v Root){{uint64:=func(v uint8)int{return -1};_=uint64(v.Bits)};_=uin
 		t.Fatal(err)
 	}
 	checker := &citationChecker{root: directory, files: make(map[string]citationFile)}
-	findings, err := ScanSource(name, []byte(source))
+	findings, err := scanProofFixture(name, []byte(source))
 	if err != nil {
 		t.Fatal(err)
 	}

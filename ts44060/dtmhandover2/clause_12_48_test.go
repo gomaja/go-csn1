@@ -101,11 +101,19 @@ func TestClause12_48(t *testing.T) {
 				if _, err := r.ReadUint(phase); err != nil {
 					t.Fatal(err)
 				}
-				old, err := r.PushLimit(len(tc.Bits))
-				if err != nil {
+				if err := r.PushLimit(len(tc.Bits)); err != nil {
 					t.Fatal(err)
 				}
 				decoded, err := d.DecodeFrom(r)
+				// The all-ones extension selects the excluded five-bit EGPRS window size.
+				if tc.Name == "arm-39" {
+					const offset = 133
+					var de *runtime.DecodeError
+					if tc.Bits[offset:offset+5] != "11111" || !errors.As(err, &de) || de.Kind != runtime.ReservedAlternative || de.Offset != phase+offset || !strings.HasSuffix(de.Path, "/EGPRSWindowSizeIEEGPRSWindowSize") {
+						t.Fatalf("phase %d: want reserved window size at %d, got %v", phase, phase+offset, err)
+					}
+					continue
+				}
 				if err != nil {
 					t.Fatalf("phase %d: %v", phase, err)
 				}
@@ -135,7 +143,7 @@ func TestClause12_48(t *testing.T) {
 				} else if len(report.Regions) != 0 {
 					t.Fatalf("ordinary vector selected %q", report.Regions[0].Label)
 				}
-				if err := r.PopLimit(old); err != nil {
+				if err := r.PopLimit(); err != nil {
 					t.Fatal(err)
 				}
 				if n, err := r.ReadUint(3); err != nil || n != 5 {
@@ -145,14 +153,13 @@ func TestClause12_48(t *testing.T) {
 				if err := w.WriteLiteral(prefix); err != nil {
 					t.Fatal(err)
 				}
-				limit, err := w.PushLimit(len(tc.Bits))
-				if err != nil {
+				if err := w.PushLimit(len(tc.Bits)); err != nil {
 					t.Fatal(err)
 				}
 				if err := EncodeDTMHandoverPSRadioResources2IETo(w, value.Value); err != nil {
 					t.Fatalf("replay: %v", err)
 				}
-				if err := w.PopLimit(limit); err != nil {
+				if err := w.PopLimit(); err != nil {
 					t.Fatal(err)
 				}
 				replay, err := w.FinishBits(runtime.BitString{})
@@ -165,7 +172,7 @@ func TestClause12_48(t *testing.T) {
 				if err := fresh.WriteLiteral(prefix); err != nil {
 					t.Fatal(err)
 				}
-				if _, err := fresh.PushLimit(len(tc.Bits)); err != nil {
+				if err := fresh.PushLimit(len(tc.Bits)); err != nil {
 					t.Fatal(err)
 				}
 				err = EncodeDTMHandoverPSRadioResources2IETo(fresh, canonical)
@@ -176,6 +183,8 @@ func TestClause12_48(t *testing.T) {
 					}
 				} else if err != nil {
 					t.Fatalf("fresh sender: %v", err)
+				} else if err := fresh.PopLimit(); err != nil {
+					t.Fatal(err)
 				}
 				plain, err := runtime.NewReaderBits(input, phase+len(tc.Bits)+3, nil)
 				if err != nil {
@@ -184,7 +193,7 @@ func TestClause12_48(t *testing.T) {
 				if _, err := plain.ReadUint(phase); err != nil {
 					t.Fatal(err)
 				}
-				if _, err := plain.PushLimit(len(tc.Bits)); err != nil {
+				if err := plain.PushLimit(len(tc.Bits)); err != nil {
 					t.Fatal(err)
 				}
 				direct, err := DecodeDTMHandoverPSRadioResources2IEFrom(plain)
@@ -215,8 +224,7 @@ func TestClause12_48Truncations(t *testing.T) {
 				if _, err := r.ReadUint(phase); err != nil {
 					t.Fatal(err)
 				}
-				limit, err := r.PushLimit(n)
-				if err != nil {
+				if err := r.PushLimit(n); err != nil {
 					t.Fatal(err)
 				}
 				_, _ = DecodeDTMHandoverPSRadioResources2IEFrom(r)
@@ -228,7 +236,7 @@ func TestClause12_48Truncations(t *testing.T) {
 						t.Fatal(err)
 					}
 				}
-				if err := r.PopLimit(limit); err != nil {
+				if err := r.PopLimit(); err != nil {
 					t.Fatal(err)
 				}
 				if x, err := r.ReadUint(3); err != nil || x != 5 {
@@ -283,19 +291,17 @@ func FuzzClause12_48(f *testing.F) {
 		if used%8 != 0 {
 			raw[len(raw)-1] &= 0xff << uint(8-used%8)
 		}
-		wire, err := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: raw, BitLength: used}, used, runtime.BitString{}, r.Wire())
-		if err != nil {
-			t.Fatal(err)
-		}
 		w := runtime.NewWriter()
-		w.WithWire(wire)
 		if err := w.WriteUint(0, phase); err != nil {
 			t.Fatal(err)
 		}
-		if _, err := w.PushLimit(length); err != nil {
+		if err := w.PushLimit(used - phase); err != nil {
 			t.Fatal(err)
 		}
 		if err := EncodeDTMHandoverPSRadioResources2IETo(w, ordinary); err != nil {
+			t.Fatal(err)
+		}
+		if err := w.PopLimit(); err != nil {
 			t.Fatal(err)
 		}
 		out, err := w.FinishBits(runtime.BitString{})
@@ -322,10 +328,13 @@ func TestClause12_48Edit(t *testing.T) {
 	edited = runtime.CanonicalTo(edited, len(tc.Bits))
 	w := runtime.NewWriter()
 	w.WithWire(edited.Wire)
-	if _, err := w.PushLimit(len(tc.Bits)); err != nil {
+	if err := w.PushLimit(len(tc.Bits)); err != nil {
 		t.Fatal(err)
 	}
 	if err := EncodeDTMHandoverPSRadioResources2IETo(w, edited); err != nil {
+		t.Fatal(err)
+	}
+	if err := w.PopLimit(); err != nil {
 		t.Fatal(err)
 	}
 	out, err := w.FinishBits(runtime.BitString{})
@@ -411,10 +420,13 @@ func TestReleasedExtensionPrefix(t *testing.T) {
 	edited = runtime.CanonicalTo(edited, 188)
 	fresh := runtime.NewWriter()
 	fresh.WithWire(edited.Wire)
-	if _, err := fresh.PushLimit(188); err != nil {
+	if err := fresh.PushLimit(188); err != nil {
 		t.Fatal(err)
 	}
 	if err := EncodeDTMHandoverPSRadioResources2IETo(fresh, edited); err != nil {
+		t.Fatal(err)
+	}
+	if err := fresh.PopLimit(); err != nil {
 		t.Fatal(err)
 	}
 	complete, err := fresh.FinishBits(runtime.BitString{})

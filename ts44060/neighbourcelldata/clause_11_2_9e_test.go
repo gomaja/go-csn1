@@ -119,7 +119,7 @@ func acceptedContainer(t testing.TB, v PacketNeighbourCellDataMessageContent) *P
 func encodeContainerBlock(t testing.TB, original []byte, r *runtime.Reader, v PacketNeighbourCellDataMessageContent, canonical bool) []byte {
 	t.Helper()
 	w := runtime.NewWriter()
-	wire, err := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: original, BitLength: 184}, 184, runtime.BitString{}, r.Wire())
+	wire, err := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: original, BitLength: 184}, 184, runtime.BitString{}, runtime.WireInfo{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -128,7 +128,7 @@ func encodeContainerBlock(t testing.TB, original []byte, r *runtime.Reader, v Pa
 		v = runtime.Canonical(v)
 	}
 	w.WithWire(wire)
-	if _, err = w.PushLimit(184); err != nil {
+	if err := w.PushLimit(184); err != nil {
 		t.Fatal(err)
 	}
 	if err = w.WriteUint(0x40, 8); err != nil {
@@ -138,6 +138,9 @@ func encodeContainerBlock(t testing.TB, original []byte, r *runtime.Reader, v Pa
 		t.Fatal(err)
 	}
 	if err = EncodePacketNeighbourCellDataMessageContentTo(w, v); err != nil {
+		t.Fatal(err)
+	}
+	if err := w.PopLimit(); err != nil {
 		t.Fatal(err)
 	}
 	out, err := w.FinishBits(runtime.BitString{})
@@ -306,13 +309,16 @@ func TestPositionedContainerContentPadding(t *testing.T) {
 		}
 		w := runtime.NewWriter()
 		w.WithWire(runtime.CanonicalTo(struct{ Wire runtime.WireInfo }{}, extent).Wire)
-		if _, err = w.PushLimit(extent); err != nil {
+		if err := w.PushLimit(extent); err != nil {
 			t.Fatal(err)
 		}
 		if err = w.WriteUint(0, phase); err != nil {
 			t.Fatal(err)
 		}
 		if err = EncodePacketNeighbourCellDataMessageContentTo(w, runtime.Canonical(v)); err != nil {
+			t.Fatal(err)
+		}
+		if err := w.PopLimit(); err != nil {
 			t.Fatal(err)
 		}
 		out, err := w.FinishBits(runtime.BitString{})
@@ -347,8 +353,7 @@ func TestContainerContinuationCannotConsumeFollowingSentinel(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	old, err := r.PushLimit(184)
-	if err != nil {
+	if err := r.PushLimit(184); err != nil {
 		t.Fatal(err)
 	}
 	ctx := runtime.RLCMACContext{Direction: runtime.RLCMACDownlink, Mode: runtime.RLCMACOrdinary, Channel: runtime.RLCMACPACCH}
@@ -366,7 +371,7 @@ func TestContainerContinuationCannotConsumeFollowingSentinel(t *testing.T) {
 	if len(known.CONTAINER.PDChoiceList) != 1 || known.CONTAINER.PDChoiceList[0].CDLENGTH == nil || len(known.CONTAINER.PDChoiceList[0].CDLENGTH.CONTAINERDATA) != 18 {
 		t.Fatal("continuation extent changed")
 	}
-	if err = r.PopLimit(old); err != nil {
+	if err := r.PopLimit(); err != nil {
 		t.Fatal(err)
 	}
 	sentinel, err := r.ReadUint(8)
@@ -631,10 +636,13 @@ func TestReservedContainerFreshSendRefusal(t *testing.T) {
 // Fresh continuation data needs an explicit containing extent, as printed.
 func encodeFreshContainer(v ContainerRepetitionStruct, bits int) ([]byte, error) {
 	w := runtime.NewWriter()
-	if _, err := w.PushLimit(bits); err != nil {
+	if err := w.PushLimit(bits); err != nil {
 		return nil, err
 	}
 	if err := EncodeContainerRepetitionStructTo(w, v); err != nil {
+		return nil, err
+	}
+	if err := w.PopLimit(); err != nil {
 		return nil, err
 	}
 	return w.Finish(runtime.BitString{})

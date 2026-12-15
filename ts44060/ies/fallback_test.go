@@ -49,7 +49,7 @@ func TestIgnoredExtensionBitsThatDecodeAsKnownAreRejected(t *testing.T) {
 		decoded, err := DecodeGPRSCellOptionsIE(wire)
 		keepsIgnored := err == nil && decoded.Value.ExtensionLengthGroup != nil && decoded.Value.ExtensionLengthGroup.Content.Ignored != nil
 		var de *runtime.DecodeError
-		reserved := errors.As(err, &de) && de.Kind == runtime.InvalidValue && de.Detail == "value reserved by source table"
+		reserved := errors.As(err, &de) && de.Kind == runtime.ReservedAlternative && de.Detail == "value reserved by source table"
 		if reserved {
 			reservedInputs++
 		}
@@ -69,7 +69,7 @@ func TestIgnoredExtensionBitsThatDecodeAsKnownAreRejected(t *testing.T) {
 			err     error
 		}{"plain": {plain, plainErr}, "canonical": {canonical, canonicalErr}} {
 			if reserved {
-				requireDelegatedValueError(t, result.err, false)
+				requireDelegatedValueError(t, result.err, runtime.ReservedAlternative)
 				continue
 			}
 			if keepsIgnored {

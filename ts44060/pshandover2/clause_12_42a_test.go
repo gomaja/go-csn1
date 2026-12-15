@@ -101,8 +101,7 @@ func TestClause12_42a(t *testing.T) {
 				if _, err := r.ReadUint(phase); err != nil {
 					t.Fatal(err)
 				}
-				old, err := r.PushLimit(len(tc.Bits))
-				if err != nil {
+				if err := r.PushLimit(len(tc.Bits)); err != nil {
 					t.Fatal(err)
 				}
 				decoded, err := d.DecodeFrom(r)
@@ -135,7 +134,7 @@ func TestClause12_42a(t *testing.T) {
 				} else if len(report.Regions) != 0 {
 					t.Fatalf("ordinary vector selected %q", report.Regions[0].Label)
 				}
-				if err := r.PopLimit(old); err != nil {
+				if err := r.PopLimit(); err != nil {
 					t.Fatal(err)
 				}
 				if n, err := r.ReadUint(3); err != nil || n != 5 {
@@ -145,14 +144,13 @@ func TestClause12_42a(t *testing.T) {
 				if err := w.WriteLiteral(prefix); err != nil {
 					t.Fatal(err)
 				}
-				limit, err := w.PushLimit(len(tc.Bits))
-				if err != nil {
+				if err := w.PushLimit(len(tc.Bits)); err != nil {
 					t.Fatal(err)
 				}
 				if err := EncodePSHandoverRadioResources2IETo(w, value.Value); err != nil {
 					t.Fatalf("replay: %v", err)
 				}
-				if err := w.PopLimit(limit); err != nil {
+				if err := w.PopLimit(); err != nil {
 					t.Fatal(err)
 				}
 				replay, err := w.FinishBits(runtime.BitString{})
@@ -165,7 +163,7 @@ func TestClause12_42a(t *testing.T) {
 				if err := fresh.WriteLiteral(prefix); err != nil {
 					t.Fatal(err)
 				}
-				if _, err := fresh.PushLimit(len(tc.Bits)); err != nil {
+				if err := fresh.PushLimit(len(tc.Bits)); err != nil {
 					t.Fatal(err)
 				}
 				err = EncodePSHandoverRadioResources2IETo(fresh, canonical)
@@ -176,6 +174,8 @@ func TestClause12_42a(t *testing.T) {
 					}
 				} else if err != nil {
 					t.Fatalf("fresh sender: %v", err)
+				} else if err := fresh.PopLimit(); err != nil {
+					t.Fatal(err)
 				}
 				plain, err := runtime.NewReaderBits(input, phase+len(tc.Bits)+3, nil)
 				if err != nil {
@@ -184,7 +184,7 @@ func TestClause12_42a(t *testing.T) {
 				if _, err := plain.ReadUint(phase); err != nil {
 					t.Fatal(err)
 				}
-				if _, err := plain.PushLimit(len(tc.Bits)); err != nil {
+				if err := plain.PushLimit(len(tc.Bits)); err != nil {
 					t.Fatal(err)
 				}
 				direct, err := DecodePSHandoverRadioResources2IEFrom(plain)
@@ -215,8 +215,7 @@ func TestClause12_42aTruncations(t *testing.T) {
 				if _, err := r.ReadUint(phase); err != nil {
 					t.Fatal(err)
 				}
-				limit, err := r.PushLimit(n)
-				if err != nil {
+				if err := r.PushLimit(n); err != nil {
 					t.Fatal(err)
 				}
 				_, _ = DecodePSHandoverRadioResources2IEFrom(r)
@@ -228,7 +227,7 @@ func TestClause12_42aTruncations(t *testing.T) {
 						t.Fatal(err)
 					}
 				}
-				if err := r.PopLimit(limit); err != nil {
+				if err := r.PopLimit(); err != nil {
 					t.Fatal(err)
 				}
 				if x, err := r.ReadUint(3); err != nil || x != 5 {
@@ -283,19 +282,17 @@ func FuzzClause12_42a(f *testing.F) {
 		if used%8 != 0 {
 			raw[len(raw)-1] &= 0xff << uint(8-used%8)
 		}
-		wire, err := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: raw, BitLength: used}, used, runtime.BitString{}, r.Wire())
-		if err != nil {
-			t.Fatal(err)
-		}
 		w := runtime.NewWriter()
-		w.WithWire(wire)
 		if err := w.WriteUint(0, phase); err != nil {
 			t.Fatal(err)
 		}
-		if _, err := w.PushLimit(length); err != nil {
+		if err := w.PushLimit(used - phase); err != nil {
 			t.Fatal(err)
 		}
 		if err := EncodePSHandoverRadioResources2IETo(w, ordinary); err != nil {
+			t.Fatal(err)
+		}
+		if err := w.PopLimit(); err != nil {
 			t.Fatal(err)
 		}
 		out, err := w.FinishBits(runtime.BitString{})
@@ -322,10 +319,13 @@ func TestClause12_42aEdit(t *testing.T) {
 	edited = runtime.CanonicalTo(edited, len(tc.Bits))
 	w := runtime.NewWriter()
 	w.WithWire(edited.Wire)
-	if _, err := w.PushLimit(len(tc.Bits)); err != nil {
+	if err := w.PushLimit(len(tc.Bits)); err != nil {
 		t.Fatal(err)
 	}
 	if err := EncodePSHandoverRadioResources2IETo(w, edited); err != nil {
+		t.Fatal(err)
+	}
+	if err := w.PopLimit(); err != nil {
 		t.Fatal(err)
 	}
 	out, err := w.FinishBits(runtime.BitString{})

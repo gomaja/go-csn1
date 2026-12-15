@@ -24,48 +24,91 @@ type Report struct {
 // ready. NewReaderWithCollector sets its bounds from that reader's input, while
 // visits accumulate until TakeReport. Readers sharing it must run serially.
 type Collector struct {
-	receiver             *receiverState
-	observations         []Observation
-	dropped              uint64
-	eventLimit, visits   int32
-	pathBudget, pathUsed int
-	indices              []observationIndex
-	indexDepth           int
+	receiver   *receiverState
+	budget     *receiverBudget
+	head       *observationEvent
+	count      int
+	dropped    uint64
+	indices    []observationIndex
+	indexDepth int
+	branch     bool
 }
+
+type observationEvent struct {
+	previous *observationEvent
+	value    Observation
+}
+
+// Complete reports whether every committed observation was retained.
+func (r Report) Complete() bool         { return r.Dropped == 0 }
+func (r ReceiverReport) Complete() bool { return r.Dropped == 0 }
 
 type observationIndex struct {
 	path         string
 	index, depth int
 }
 
-// TakeReport transfers the committed slice without copying and detaches its
-// storage. Subsequent collection cannot change the returned report.
+// TakeReport materializes the committed prefix in decode order exactly once.
 func (c *Collector) TakeReport() Report {
 	if c == nil {
 		return Report{}
 	}
-	c = c.observationCollector()
-	report := Report{Observations: c.observations, Dropped: c.dropped}
-	c.observations = nil
-	c.dropped, c.visits, c.pathUsed = 0, 0, 0
+	report := Report{Dropped: c.dropped}
+	if c.count > 0 {
+		report.Observations = make([]Observation, c.count)
+		for event := c.head; event != nil; event = event.previous {
+			c.count--
+			report.Observations[c.count] = event.value
+		}
+	}
+	c.head, c.dropped = nil, 0
+	if c.budget != nil {
+		c.budget.visits, c.budget.pathUsed = 0, 0
+	}
 	return report
 }
 
 // NewReaderWithCollector creates a bounded reader with optional observations.
 // A nil collector has the same behavior as NewReader.
 func NewReaderWithCollector(data []byte, c *Collector) *Reader {
-	r := NewReader(data)
-	r.attachCollector(c)
-	return r
+	return NewChoiceReader(data, c)
 }
 
 func (r *Reader) attachCollector(c *Collector) {
 	r.collector = c
-	if c != nil {
-		// Both counters are bounded by the maxBits (2^20) input ceiling.
-		c.eventLimit = int32(r.end)
-		c.pathBudget = int(c.eventLimit) * 128
+	if c == nil {
+		return
 	}
+	bits := r.end - r.origin
+	c.budget = diagnosticBudget(c.budget, bits)
+	if c.receiver != nil {
+		c.receiver.budget = diagnosticBudget(c.receiver.budget, bits+128)
+	}
+}
+func diagnosticBudget(b *receiverBudget, n int) *receiverBudget {
+	if b == nil {
+		b = new(receiverBudget)
+	}
+	b.limit, b.events, b.pathBudget = n, n, n*128
+	return b
+}
+func (b *receiverBudget) tighten(l Limits, d DiagnosticOptions) {
+	b.limit = min(b.limit, ceiling(d.MaxWork, b.limit))
+	b.events = min(b.events, l.MaxEvents, ceiling(d.MaxEvents, b.events))
+	b.pathBudget = min(b.pathBudget, l.MaxPathBytes, ceiling(d.MaxPathBytes, b.pathBudget))
+}
+func (c *Collector) fork() *Collector {
+	if c == nil {
+		return nil
+	}
+	fork := *c
+	fork.branch = true
+	fork.indices = append([]observationIndex(nil), c.indices...)
+	if c.receiver != nil {
+		state := *c.receiver
+		fork.receiver = &state
+	}
+	return &fork
 }
 
 // Collecting reports whether observation collection is enabled. Generated
@@ -76,19 +119,9 @@ func (r *Reader) Collecting() bool { return r != nil && r.collector != nil }
 // Discard abandons a fork's observations, clearing references to their paths.
 // It does not refund collection work. It is a no-op on a root or a completed transaction.
 func (r *Reader) Discard() {
-	if r == nil || r.collector == nil || r.observationStart < 0 {
-		return
+	if r != nil && r.collector != nil && r.collector.branch {
+		r.collector = nil
 	}
-	if r.collector.receiver != nil {
-		r.collector.receiver.current = r.collector.receiver.checkpoint
-	}
-	c := r.collector.observationCollector()
-	if int(r.observationStart) <= len(c.observations) {
-		clear(c.observations[r.observationStart:])
-		c.observations = c.observations[:r.observationStart]
-		c.dropped = r.observationDropped
-	}
-	r.observationStart = -1
 }
 
 // Observe appends a received reserved scalar at an absolute bit position.
@@ -103,15 +136,19 @@ func (r *Reader) Observe(offset, width int, value uint64, source Source, field .
 	if err := r.Check(); err != nil {
 		return nil
 	}
-	if offset < 0 || width <= 0 || offset > r.end || width > r.end-offset || offset+width > r.pos {
+	if offset < r.origin || width <= 0 || offset > r.end || width > r.end-offset || offset+width > r.pos {
 		return nil
 	}
-	c := r.collector.observationCollector()
-	if c.visits >= c.eventLimit {
+	c := r.collector
+	if c.budget.visits >= c.budget.limit {
 		c.dropped++
 		return nil
 	}
-	c.visits++
+	c.budget.visits++
+	if c.count >= c.budget.events {
+		c.dropped++
+		return nil
+	}
 	if len(field) > 1 || c.indexDepth > 128 {
 		c.dropped++
 		return nil
@@ -145,11 +182,11 @@ func (r *Reader) Observe(offset, width int, value uint64, source Source, field .
 	// Each received bit can contribute at most one scalar occurrence. Bound
 	// speculative visits by input bits and total path materialization by 128
 	// bytes per input bit, independently of the decoder's work/depth budget.
-	if length > maxBits || length > c.pathBudget-c.pathUsed {
+	if length > maxBits || length > c.budget.pathBudget-c.budget.pathUsed {
 		c.dropped++
 		return nil
 	}
-	c.pathUsed += length
+	c.budget.pathUsed += length
 	var path strings.Builder
 	path.Grow(length)
 	for depth := 0; depth <= len(r.path); depth++ {
@@ -165,7 +202,8 @@ func (r *Reader) Observe(offset, width int, value uint64, source Source, field .
 	if len(field) == 1 {
 		appendObservationPart(&path, field[0], -1)
 	}
-	c.observations = append(c.observations, Observation{Location: Location{Path: path.String(), BitOffset: offset, Width: width, Source: source}, Value: value})
+	c.head = &observationEvent{previous: c.head, value: Observation{Location: Location{Path: path.String(), BitOffset: offset, Width: width, Source: source}, Value: value}}
+	c.count++
 	return nil
 }
 
@@ -194,7 +232,7 @@ func (r *Reader) EnterObservationPath(path string) {
 func (r *Reader) LeaveObservationPath() { r.LeaveIndex() }
 
 func (r *Reader) enterObservationScope(path string, index int) {
-	c := r.collector.observationCollector()
+	c := r.collector
 	if c.indexDepth < 128 {
 		if len(c.indices) == cap(c.indices) {
 			grown := make([]observationIndex, len(c.indices), min(128, max(1, 2*cap(c.indices))))
@@ -203,7 +241,11 @@ func (r *Reader) enterObservationScope(path string, index int) {
 		}
 		c.indices = append(c.indices, observationIndex{path: path, index: index, depth: len(r.path)})
 	}
-	c.indexDepth++
+	// Once the index stack exceeds the supported depth, suppress paths
+	// until the matching leaves. An unbalanced caller must not wrap int.
+	if c.indexDepth < int(^uint(0)>>1) {
+		c.indexDepth++
+	}
 }
 
 // LeaveIndex ends a repeated element's observation scope, including on failure.
@@ -211,7 +253,7 @@ func (r *Reader) LeaveIndex() {
 	if !r.Collecting() {
 		return
 	}
-	c := r.collector.observationCollector()
+	c := r.collector
 	if c.indexDepth > 0 {
 		c.indexDepth--
 		if c.indexDepth < len(c.indices) {
@@ -225,7 +267,7 @@ func (r *Reader) LeaveIndex() {
 // returns committed observations even when decoding fails.
 func (d Descriptor) DecodeWithReport(data []byte) (any, Report, error) {
 	if d.DecodeWithCollector == nil {
-		return nil, Report{}, ErrUnsupported
+		return nil, Report{}, d.unsupported()
 	}
 	var c Collector
 	value, err := d.DecodeWithCollector(data, &c)
@@ -236,7 +278,7 @@ func (d Descriptor) DecodeWithReport(data []byte) (any, Report, error) {
 // descriptor's ordinary context entry point (TS 44.018 V19.0.0 §10.5.2.35).
 func (d Descriptor) DecodeWithReportWithContext(data []byte, acs SI4ACS) (any, Report, error) {
 	if d.DecodeWithCollectorWithContext == nil {
-		return nil, Report{}, ErrUnsupported
+		return nil, Report{}, d.unsupported()
 	}
 	var c Collector
 	value, err := d.DecodeWithCollectorWithContext(data, &c, acs)
@@ -249,14 +291,19 @@ func clipWireBits(a, b, c []BitString) ([]BitString, []BitString, []BitString) {
 }
 
 func (r *Reader) commitCollected(other *Reader) {
-	if r.collector.receiver != nil && other.collector != nil && other.collector.receiver != nil {
-		r.commitReceiver(other)
+	c := r.collector
+	src := other.collector
+	if src == nil || c.budget != src.budget {
 		return
 	}
-	start, dropped := r.observationStart, r.observationDropped
-	other.observationStart = -1
+	c.head, c.count, c.dropped = src.head, src.count, src.dropped
+	c.indices = append(c.indices[:0], src.indices...)
+	c.indexDepth = src.indexDepth
+	if c.receiver != nil {
+		c.receiver.current = src.receiver.current
+	}
 	*r = *other
-	r.observationStart, r.observationDropped = start, dropped
+	r.collector = c
 }
 
 // appendObservationPart preserves the established path and index format while

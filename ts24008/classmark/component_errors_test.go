@@ -12,20 +12,20 @@ func TestGeneratedComponentErrorFamilies(t *testing.T) {
 	for _, tc := range []struct {
 		component, detail string
 		kind              runtime.ErrorKind
+		wire              runtime.WireInfo
 		call              func(*runtime.Writer) error
 	}{
-		{"Classmark3ValuePartMultibandSupportedChoiceA5Bits", "invalid truncation point", runtime.InvalidValue, func(w *runtime.Writer) error {
-			w.WithWire(runtime.WireInfo{TruncatedAt: map[string][]int{"Classmark3ValuePartMultibandSupportedChoiceA5Bits": {99}}})
+		{"Classmark3ValuePartMultibandSupportedChoiceA5Bits", "invalid truncation point", runtime.InvalidValue, runtime.WireInfo{TruncatedAt: map[string][]int{"Classmark3ValuePartMultibandSupportedChoiceA5Bits": {99}}}, func(w *runtime.Writer) error {
 			return encodeClassmark3ValuePartMultibandSupportedChoiceA5Bits(w, Classmark3ValuePartMultibandSupportedChoiceA5Bits{})
 		}},
-		{"HSCSDMultiSlotCapabilityHSCSDMultiSlotClass", "value reserved by source table", runtime.InvalidValue, func(w *runtime.Writer) error {
-			w.WithWire(runtime.Canonical(HSCSDMultiSlotCapability{}).Wire)
+		{"HSCSDMultiSlotCapabilityHSCSDMultiSlotClass", "value reserved by source table", runtime.InvalidValue, runtime.Canonical(HSCSDMultiSlotCapability{}).Wire, func(w *runtime.Writer) error {
 			return encodeHSCSDMultiSlotCapabilityHSCSDMultiSlotClass(w, 0)
 		}},
 	} {
 		t.Run(tc.detail, func(t *testing.T) {
 			for _, parent := range []string{"First", "Second/Nested"} {
 				w := runtime.NewWriter()
+				w.WithWire(tc.wire)
 				if err := w.Enter(parent); err != nil {
 					t.Fatal(err)
 				}

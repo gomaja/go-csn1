@@ -42,7 +42,7 @@ func TestDelegatedIANPMReservation(t *testing.T) {
 			continue
 		}
 		var de *runtime.DecodeError
-		if !errors.As(err, &de) || de.Kind != runtime.InvalidValue {
+		if !errors.As(err, &de) || de.Kind != runtime.ReservedAlternative {
 			t.Fatalf("decode %x: %v", wire, err)
 		}
 		valid, err := DecodeIARestOctets(control)
@@ -53,7 +53,8 @@ func TestDelegatedIANPMReservation(t *testing.T) {
 			t.Fatal("missing NPM field")
 		}
 		for _, encode := range []func(IARestOctets) ([]byte, error){EncodeIARestOctets, EncodeIARestOctetsCanonical} {
-			if _, err := encode(valid.Value); err == nil || !strings.Contains(err.Error(), "value reserved by source table") {
+			var op *runtime.OperationError
+			if _, err := encode(valid.Value); !errors.As(err, &op) || op.Kind != runtime.InvalidValue || !strings.Contains(err.Error(), "value reserved by source table") {
 				t.Fatalf("encode: %v", err)
 			}
 		}

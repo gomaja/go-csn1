@@ -116,7 +116,7 @@ func timeslotFields(v any) []string {
 	walk(reflect.ValueOf(v), "")
 	return out
 }
-func timeslotReader(t testing.TB, tc timeslotVector) (*runtime.Reader, *runtime.Collector, int) {
+func timeslotReader(t testing.TB, tc timeslotVector) (*runtime.Reader, *runtime.Collector) {
 	t.Helper()
 	c := runtime.NewReceiverCollector()
 	r, e := runtime.NewChoiceReaderBits(timeslotBytes(tc.Bits+"110"), tc.Extent+3, c)
@@ -125,8 +125,7 @@ func timeslotReader(t testing.TB, tc timeslotVector) (*runtime.Reader, *runtime.
 	}
 	if tc.FullBlock {
 		ctx := runtime.RLCMACContext{Direction: runtime.RLCMACDownlink, Mode: runtime.RLCMACOrdinary, Channel: runtime.RLCMACPACCH}
-		old, e := r.PushLimit(tc.Extent)
-		if e != nil {
+		if e := r.PushLimit(tc.Extent); e != nil {
 			t.Fatal(e)
 		}
 		if _, e = controlblock.DecodeBlockHeaderFrom(r, ctx, controlblock.CS1); e != nil {
@@ -136,16 +135,15 @@ func timeslotReader(t testing.TB, tc timeslotVector) (*runtime.Reader, *runtime.
 		if e != nil || tag != 7 {
 			t.Fatalf("downlink selector %d: %v", tag, e)
 		}
-		return r, c, old
+		return r, c
 	}
 	if _, e = r.ReadUint(tc.Origin); e != nil {
 		t.Fatal(e)
 	}
-	old, e := r.PushLimit(tc.Extent - tc.Origin)
-	if e != nil {
+	if e := r.PushLimit(tc.Extent - tc.Origin); e != nil {
 		t.Fatal(e)
 	}
-	return r, c, old
+	return r, c
 }
 func timeslotEncode(tc timeslotVector, wire runtime.WireInfo, v subject.PacketTimeslotReconfigureMessageContent) (runtime.BitString, error) {
 	w := runtime.NewWriter()
@@ -171,7 +169,7 @@ func timeslotEncode(tc timeslotVector, wire runtime.WireInfo, v subject.PacketTi
 func TestClause11_2_31SourceVariants(t *testing.T) {
 	for _, tc := range timeslotVectors(t) {
 		t.Run(tc.Name, func(t *testing.T) {
-			r, c, old := timeslotReader(t, tc)
+			r, c := timeslotReader(t, tc)
 			v, e := subject.DecodePacketTimeslotReconfigureMessageContentFrom(r)
 			if e != nil {
 				t.Fatalf("typed source decode: %v", e)
@@ -226,8 +224,7 @@ func TestClause11_2_31SourceVariants(t *testing.T) {
 			if len(report.Observations) != oi || len(regions.Regions) != ri || report.Dropped != 0 || regions.Dropped != 0 {
 				t.Fatalf("unexpected report %+v %+v", report, regions)
 			}
-			wire := r.Wire()
-			if e = r.PopLimit(old); e != nil {
+			if e := r.PopLimit(); e != nil {
 				t.Fatal(e)
 			}
 			sentinel, e := r.ReadUint(3)
@@ -235,7 +232,7 @@ func TestClause11_2_31SourceVariants(t *testing.T) {
 				t.Fatalf("containing extent ate sentinel %d: %v", sentinel, e)
 			}
 			raw := timeslotBytes(tc.Bits)
-			sealed, e := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: raw, BitLength: tc.Extent}, tc.Extent, runtime.BitString{}, wire)
+			sealed, e := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: raw, BitLength: tc.Extent}, tc.Extent, runtime.BitString{}, runtime.WireInfo{})
 			if e != nil {
 				t.Fatal(e)
 			}
@@ -265,7 +262,7 @@ func TestClause11_2_31SourceVariants(t *testing.T) {
 				}
 			}
 			changedCase.Bits = changedBits.String()
-			er, _, _ := timeslotReader(t, changedCase)
+			er, _ := timeslotReader(t, changedCase)
 			ev, err := subject.DecodePacketTimeslotReconfigureMessageContentFrom(er)
 			if err != nil || ev.PAGEMODEGroupFallback.Known == nil || ev.PAGEMODEGroupFallback.Known.PAGEMODE != known.PAGEMODE {
 				t.Fatalf("accepted PAGE_MODE edit: %v", err)
@@ -318,7 +315,7 @@ func FuzzClause11_2_31Replay(f *testing.F) {
 			}
 		}
 		tc.Bits = s.String()
-		r, _, _ := timeslotReader(t, tc)
+		r, _ := timeslotReader(t, tc)
 		v, e := subject.DecodePacketTimeslotReconfigureMessageContentFrom(r)
 		if e != nil {
 			return
@@ -331,7 +328,7 @@ func FuzzClause11_2_31Replay(f *testing.F) {
 		}
 		consumed := r.Position()
 		tail := runtime.BitString{Bytes: timeslotBytes(tc.Bits[consumed:]), BitLength: bits - consumed}
-		wire, e := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: timeslotBytes(tc.Bits), BitLength: bits}, consumed, tail, r.Wire())
+		wire, e := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: timeslotBytes(tc.Bits), BitLength: bits}, consumed, tail, runtime.WireInfo{})
 		if e != nil {
 			t.Fatal(e)
 		}

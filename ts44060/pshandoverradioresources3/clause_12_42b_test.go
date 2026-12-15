@@ -116,7 +116,7 @@ func handoverResourcesFields(v any) []string {
 	walk(reflect.ValueOf(v), "")
 	return out
 }
-func handoverResourcesReader(t testing.TB, tc handoverResourcesVector) (*runtime.Reader, *runtime.Collector, int) {
+func handoverResourcesReader(t testing.TB, tc handoverResourcesVector) (*runtime.Reader, *runtime.Collector) {
 	t.Helper()
 	c := runtime.NewReceiverCollector()
 	r, e := runtime.NewChoiceReaderBits(handoverResourcesBytes(tc.Bits+"110"), tc.Extent+3, c)
@@ -125,8 +125,7 @@ func handoverResourcesReader(t testing.TB, tc handoverResourcesVector) (*runtime
 	}
 	if tc.FullBlock {
 		ctx := runtime.RLCMACContext{Direction: runtime.RLCMACDownlink, Mode: runtime.RLCMACOrdinary, Channel: runtime.RLCMACPACCH}
-		old, e := r.PushLimit(tc.Extent)
-		if e != nil {
+		if e := r.PushLimit(tc.Extent); e != nil {
 			t.Fatal(e)
 		}
 		if _, e = controlblock.DecodeBlockHeaderFrom(r, ctx, controlblock.CS1); e != nil {
@@ -136,16 +135,15 @@ func handoverResourcesReader(t testing.TB, tc handoverResourcesVector) (*runtime
 		if e != nil || tag != 7 {
 			t.Fatalf("downlink selector %d: %v", tag, e)
 		}
-		return r, c, old
+		return r, c
 	}
 	if _, e = r.ReadUint(tc.Origin); e != nil {
 		t.Fatal(e)
 	}
-	old, e := r.PushLimit(tc.Extent - tc.Origin)
-	if e != nil {
+	if e := r.PushLimit(tc.Extent - tc.Origin); e != nil {
 		t.Fatal(e)
 	}
-	return r, c, old
+	return r, c
 }
 func handoverResourcesEncode(tc handoverResourcesVector, wire runtime.WireInfo, v subject.PSHandoverRadioResources3IE) (runtime.BitString, error) {
 	w := runtime.NewWriter()
@@ -171,7 +169,7 @@ func handoverResourcesEncode(tc handoverResourcesVector, wire runtime.WireInfo, 
 func TestClause12_42bSourceVariants(t *testing.T) {
 	for _, tc := range handoverResourcesVectors(t) {
 		t.Run(tc.Name, func(t *testing.T) {
-			r, c, old := handoverResourcesReader(t, tc)
+			r, c := handoverResourcesReader(t, tc)
 			v, e := subject.DecodePSHandoverRadioResources3IEFrom(r)
 			if e != nil {
 				t.Fatalf("typed source decode: %v", e)
@@ -226,8 +224,7 @@ func TestClause12_42bSourceVariants(t *testing.T) {
 			if len(report.Observations) != oi || len(regions.Regions) != ri || report.Dropped != 0 || regions.Dropped != 0 {
 				t.Fatalf("unexpected report %+v %+v", report, regions)
 			}
-			wire := r.Wire()
-			if e = r.PopLimit(old); e != nil {
+			if e := r.PopLimit(); e != nil {
 				t.Fatal(e)
 			}
 			sentinel, e := r.ReadUint(3)
@@ -235,7 +232,7 @@ func TestClause12_42bSourceVariants(t *testing.T) {
 				t.Fatalf("containing extent ate sentinel %d: %v", sentinel, e)
 			}
 			raw := handoverResourcesBytes(tc.Bits)
-			sealed, e := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: raw, BitLength: tc.Extent}, tc.Extent, runtime.BitString{}, wire)
+			sealed, e := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: raw, BitLength: tc.Extent}, tc.Extent, runtime.BitString{}, runtime.WireInfo{})
 			if e != nil {
 				t.Fatal(e)
 			}
@@ -260,7 +257,7 @@ func TestClause12_42bSourceVariants(t *testing.T) {
 				}
 			}
 			changedCase.Bits = changedBits.String()
-			er, _, _ := handoverResourcesReader(t, changedCase)
+			er, _ := handoverResourcesReader(t, changedCase)
 			ev, err := subject.DecodePSHandoverRadioResources3IEFrom(er)
 			if err != nil || ev.BSIC != edited.BSIC {
 				t.Fatalf("accepted BSIC edit: %v", err)
@@ -313,7 +310,7 @@ func FuzzClause12_42bReplay(f *testing.F) {
 			}
 		}
 		tc.Bits = s.String()
-		r, _, _ := handoverResourcesReader(t, tc)
+		r, _ := handoverResourcesReader(t, tc)
 		v, e := subject.DecodePSHandoverRadioResources3IEFrom(r)
 		if e != nil {
 			return
@@ -328,7 +325,7 @@ func FuzzClause12_42bReplay(f *testing.F) {
 		}
 		consumed := r.Position()
 		tail := runtime.BitString{Bytes: handoverResourcesBytes(tc.Bits[consumed:]), BitLength: bits - consumed}
-		wire, e := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: handoverResourcesBytes(tc.Bits), BitLength: bits}, consumed, tail, r.Wire())
+		wire, e := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: handoverResourcesBytes(tc.Bits), BitLength: bits}, consumed, tail, runtime.WireInfo{})
 		if e != nil {
 			t.Fatal(e)
 		}
@@ -357,7 +354,7 @@ func TestHandoverResourcesReservedSI(t *testing.T) {
 			t.Fatal("reserved SI decoded")
 		}
 	}
-	r, _, _ := handoverResourcesReader(t, tc)
+	r, _ := handoverResourcesReader(t, tc)
 	v, err := subject.DecodePSHandoverRadioResources3IEFrom(r)
 	if err != nil {
 		t.Fatal(err)

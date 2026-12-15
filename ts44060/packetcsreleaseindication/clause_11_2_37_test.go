@@ -109,8 +109,7 @@ func TestClause11_2_37(t *testing.T) {
 				if _, err := r.ReadUint(phase); err != nil {
 					t.Fatal(err)
 				}
-				old, err := r.PushLimit(len(tc.Bits))
-				if err != nil {
+				if err := r.PushLimit(len(tc.Bits)); err != nil {
 					t.Fatal(err)
 				}
 				decoded, err := d.DecodeFrom(r)
@@ -143,7 +142,7 @@ func TestClause11_2_37(t *testing.T) {
 				} else if len(report.Regions) != 0 {
 					t.Fatalf("ordinary vector selected %q", report.Regions[0].Label)
 				}
-				if err := r.PopLimit(old); err != nil {
+				if err := r.PopLimit(); err != nil {
 					t.Fatal(err)
 				}
 				if n, err := r.ReadUint(3); err != nil || n != 5 {
@@ -153,14 +152,13 @@ func TestClause11_2_37(t *testing.T) {
 				if err := w.WriteLiteral(prefix); err != nil {
 					t.Fatal(err)
 				}
-				limit, err := w.PushLimit(len(tc.Bits))
-				if err != nil {
+				if err := w.PushLimit(len(tc.Bits)); err != nil {
 					t.Fatal(err)
 				}
 				if err := EncodePacketCSReleaseMessageContentTo(w, value.Value); err != nil {
 					t.Fatalf("replay: %v", err)
 				}
-				if err := w.PopLimit(limit); err != nil {
+				if err := w.PopLimit(); err != nil {
 					t.Fatal(err)
 				}
 				if err := w.WriteLiteral("101"); err != nil {
@@ -176,7 +174,7 @@ func TestClause11_2_37(t *testing.T) {
 				if err := fresh.WriteLiteral(prefix); err != nil {
 					t.Fatal(err)
 				}
-				if _, err := fresh.PushLimit(len(tc.Bits)); err != nil {
+				if err := fresh.PushLimit(len(tc.Bits)); err != nil {
 					t.Fatal(err)
 				}
 				err = EncodePacketCSReleaseMessageContentTo(fresh, canonical)
@@ -187,6 +185,8 @@ func TestClause11_2_37(t *testing.T) {
 					}
 				} else if err != nil {
 					t.Fatalf("fresh sender: %v", err)
+				} else if err := fresh.PopLimit(); err != nil {
+					t.Fatal(err)
 				}
 				plain, err := runtime.NewReaderBits(input, phase+len(tc.Bits)+3, nil)
 				if err != nil {
@@ -195,7 +195,7 @@ func TestClause11_2_37(t *testing.T) {
 				if _, err := plain.ReadUint(phase); err != nil {
 					t.Fatal(err)
 				}
-				if _, err := plain.PushLimit(len(tc.Bits)); err != nil {
+				if err := plain.PushLimit(len(tc.Bits)); err != nil {
 					t.Fatal(err)
 				}
 				direct, err := DecodePacketCSReleaseMessageContentFrom(plain)
@@ -226,15 +226,14 @@ func TestClause11_2_37Truncations(t *testing.T) {
 				if _, err := r.ReadUint(phase); err != nil {
 					t.Fatal(err)
 				}
-				limit, err := r.PushLimit(n)
-				if err != nil {
+				if err := r.PushLimit(n); err != nil {
 					t.Fatal(err)
 				}
 				_, _ = DecodePacketCSReleaseMessageContentFrom(r)
 				if r.Position() > phase+n {
 					t.Fatal("truncation crossed containing limit")
 				}
-				if err := r.PopLimit(limit); err != nil {
+				if err := r.PopLimit(); err != nil {
 					t.Fatal(err)
 				}
 				if r.Position() < phase+n {
@@ -294,19 +293,17 @@ func FuzzClause11_2_37(f *testing.F) {
 		if used%8 != 0 {
 			raw[len(raw)-1] &= 0xff << uint(8-used%8)
 		}
-		wire, err := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: raw, BitLength: used}, used, runtime.BitString{}, r.Wire())
-		if err != nil {
-			t.Fatal(err)
-		}
 		w := runtime.NewWriter()
-		w.WithWire(wire)
 		if err := w.WriteUint(0, phase); err != nil {
 			t.Fatal(err)
 		}
-		if _, err := w.PushLimit(length); err != nil {
+		if err := w.PushLimit(used - phase); err != nil {
 			t.Fatal(err)
 		}
 		if err := EncodePacketCSReleaseMessageContentTo(w, ordinary); err != nil {
+			t.Fatal(err)
+		}
+		if err := w.PopLimit(); err != nil {
 			t.Fatal(err)
 		}
 		out, err := w.FinishBits(runtime.BitString{})
@@ -349,13 +346,8 @@ func TestClause11_2_37CompleteControlBlocks(t *testing.T) {
 			if len(report.Regions) != 0 {
 				t.Fatalf("ordinary carrier selected %q", report.Regions[0].Label)
 			}
-			wire, err := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: input, BitLength: 184}, 184, runtime.BitString{}, r.Wire())
-			if err != nil {
-				t.Fatal(err)
-			}
 			w := runtime.NewWriter()
-			w.WithWire(wire)
-			if _, err := w.PushLimit(184); err != nil {
+			if err := w.PushLimit(184); err != nil {
 				t.Fatal(err)
 			}
 			if err := controlblock.EncodeDownlinkHeader(w, h); err != nil {
@@ -365,6 +357,9 @@ func TestClause11_2_37CompleteControlBlocks(t *testing.T) {
 				t.Fatal(err)
 			}
 			if err := EncodePacketCSReleaseMessageContentTo(w, value); err != nil {
+				t.Fatal(err)
+			}
+			if err := w.PopLimit(); err != nil {
 				t.Fatal(err)
 			}
 			got, err := w.FinishBits(runtime.BitString{})

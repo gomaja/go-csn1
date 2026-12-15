@@ -47,15 +47,14 @@ func checkPEOBody[T any](t *testing.T, prefix string, fields []string, widths []
 		if _, err := r.ReadUint(3); err != nil {
 			t.Fatal(err)
 		}
-		old, err := r.PushLimit(8)
-		if err != nil {
+		if err := r.PushLimit(8); err != nil {
 			t.Fatal(err)
 		}
 		v, err := decode(r)
 		if err != nil || r.Position() != 11 {
 			t.Fatalf("%s: %v", full, err)
 		}
-		if err = r.PopLimit(old); err != nil {
+		if err := r.PopLimit(); err != nil {
 			t.Fatal(err)
 		}
 		sentinel, err := r.ReadUint(8)

@@ -32,23 +32,7 @@ func decodePACKETENHANCEDMEASUREMENTREPORTMessageContentBytes(data []byte, colle
 	return runtime.Decoded[PACKETENHANCEDMEASUREMENTREPORTMessageContent]{Value: v, BitsConsumed: consumed, Tail: tail}, nil
 }
 func emrContentReader(data []byte, bits int, c *runtime.Collector) (*runtime.Reader, error) {
-	if bits < 0 || bits > runtime.InputBits(data) {
-		return nil, fmt.Errorf("content extent outside input")
-	}
-	const origin = 14
-	joined := make([]byte, (origin+bits+7)/8)
-	for i := 0; i < bits; i++ {
-		bit := (data[i/8] >> uint(7-i%8)) & 1
-		joined[(origin+i)/8] |= bit << uint(7-(origin+i)%8)
-	}
-	r, err := runtime.NewReaderBits(joined, origin+bits, c)
-	if err != nil {
-		return nil, err
-	}
-	if _, err := r.ReadUint(origin); err != nil {
-		return nil, err
-	}
-	return r, nil
+	return runtime.NewReaderBitsAt(data, bits, 14, c)
 }
 func emrContentBytes(raw runtime.BitString, completion runtime.BitString) ([]byte, error) {
 	const origin = 14
@@ -74,13 +58,16 @@ func emrEncodeContent(v PACKETENHANCEDMEASUREMENTREPORTMessageContent) ([]byte, 
 		if target != 170 && target != 176 {
 			return nil, fmt.Errorf("canonical target differs from the significant content carrier")
 		}
-		v = runtime.CanonicalTo(v, 170)
+		v = runtime.CanonicalTo(v, 170+14)
 	}
 	completion := runtime.BitString{}
 	if v.Wire.BitsConsumed == 170 && v.Wire.TransmittedBits == 176 && v.Wire.Tail.BitLength == 6 {
 		completion = v.Wire.Tail
 	}
 	w := runtime.NewWriter()
+	if probe.Canonical() {
+		w.WithWire(v.Wire)
+	}
 	if err := w.WriteUint(0, 14); err != nil {
 		return nil, err
 	}
@@ -105,7 +92,7 @@ func emrOriginFixtureFindings(t *testing.T, source, sibling string) (*citationCh
 			t.Fatal(err)
 		}
 	}
-	findings, err := ScanSource("sample/generated.go", []byte(source))
+	findings, err := scanProofFixture("sample/generated.go", []byte(source))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -125,26 +112,26 @@ func TestGeneratedEMROriginArithmetic(t *testing.T) {
 			t.Fatalf("%s: %v", finding.Key(), err)
 		}
 	}
-	if len(findings) != 33 {
-		t.Fatalf("verified %d occurrences, want 33", len(findings))
+	if len(findings) != 22 {
+		t.Fatalf("verified %d occurrences, want 22", len(findings))
 	}
 	t.Logf("verified %d origin/copy arithmetic occurrences", len(findings))
 }
 
 func TestGeneratedEMROriginArithmeticRejectsChanges(t *testing.T) {
 	cases := []struct{ name, old, replacement, sibling string }{
-		{name: "reader lower guard", old: "bits < 0 || bits > runtime.InputBits(data)", replacement: "bits > runtime.InputBits(data)"},
-		{name: "reader upper guard", old: "bits < 0 || bits > runtime.InputBits(data)", replacement: "bits < 0"},
-		{name: "unbounded input source", old: "runtime.InputBits(data)", replacement: "len(data)*8"},
-		{name: "origin changed", old: "const origin = 14", replacement: "const origin = 15"},
-		{name: "allocation shrunk", old: "(origin+bits+7)/8", replacement: "(bits+7)/8"},
-		{name: "reader loop off by one", old: "i < bits", replacement: "i <= bits"},
-		{name: "reader advances loop bound", old: "bit := (data[i/8]", replacement: "bits++; bit := (data[i/8]"},
-		{name: "reader index changed", old: "joined[(origin+i)/8]", replacement: "joined[(origin+i+8)/8]"},
+		{name: "unchecked input", old: "runtime.InputBits(input)", replacement: "len(input)*8"},
+		{name: "reader bound enlarged", old: "min(runtime.InputBits(input), 170)", replacement: "min(runtime.InputBits(input), 176)"},
+		{name: "reader origin changed", old: "data, bits, 14, c", replacement: "data, bits, 15, c"},
+		{name: "origin omitted", old: "runtime.NewReaderBitsAt(data, bits, 14, c)", replacement: "runtime.NewReaderBits(data, bits, c)"},
+		{name: "extent changed", old: "data, bits, 14, c", replacement: "data, bits+1, 14, c"},
+		{name: "relative canonical target", old: "170+14", replacement: "170"},
+		{name: "missing canonical wire", old: "w.WithWire(v.Wire)", replacement: ""},
+		{name: "copy loop off by one", old: "i < bits", replacement: "i <= bits"},
+		{name: "copy advances bound", old: "bit := (raw.Bytes", replacement: "bits++; bit := (raw.Bytes"},
+		{name: "copy index changed", old: "raw.Bytes[(origin+i)/8]", replacement: "raw.Bytes[(origin+i+8)/8]"},
 		{name: "shift changed", old: "uint(7-i%8)", replacement: "uint(8-i%8)"},
 		{name: "negative shift", old: "uint(7-i%8)", replacement: "uint(i%8-7)"},
-		{name: "reader bound enlarged", old: "runtime.NewReaderBits(joined, origin+bits, c)", replacement: "runtime.NewReaderBits(joined, origin+bits+1, c)"},
-		{name: "unchecked origin read", old: "if _, err := r.ReadUint(origin); err != nil", replacement: "if _, err := r.ReadUint(origin); false"},
 		{name: "raw subtraction source", old: "bits := raw.BitLength - origin", replacement: "bits := completion.BitLength - origin"},
 		{name: "raw ceiling enlarged", old: "bits > 170", replacement: "bits > 176"},
 		{name: "raw short circuit order", old: "bits < 0 || bits > 170 || len(raw.Bytes) < (raw.BitLength+7)/8", replacement: "len(raw.Bytes) < (raw.BitLength+7)/8 || bits < 0 || bits > 170"},
@@ -221,7 +208,7 @@ func TestGeneratedEMROriginPublishedHelpers(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	findings, err := ScanSource(path, contents)
+	findings, err := scanProofFixture(path, contents)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -240,7 +227,7 @@ func TestGeneratedEMROriginPublishedHelpers(t *testing.T) {
 			continue
 		}
 		switch fn.Name.Name {
-		case "emrContentReader", "emrContentBytes", "decodePACKETENHANCEDMEASUREMENTREPORTMessageContentBytes", "emrBitmapFields":
+		case "emrEncodeContent", "emrContentReader", "emrContentBytes", "decodePACKETENHANCEDMEASUREMENTREPORTMessageContentBytes", "emrBitmapFields":
 			if err := checker.checkGeneratedResidual(finding); err != nil {
 				t.Fatalf("%s: %v", finding.Key(), err)
 			}
@@ -248,8 +235,8 @@ func TestGeneratedEMROriginPublishedHelpers(t *testing.T) {
 			t.Logf("%s", finding.Key())
 		}
 	}
-	if checked != 34 {
-		t.Fatalf("verified %d published origin/copy/bitmap occurrences, want 34", checked)
+	if checked != 23 {
+		t.Fatalf("verified %d published origin/copy/bitmap occurrences, want 23", checked)
 	}
 }
 
@@ -258,14 +245,14 @@ func TestGeneratedEMRCopyLoopIntegration(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if increments != 3 || next != 0 {
-		t.Fatalf("increments=%d next=%d, want3/0", increments, next)
+	if increments != 2 || next != 0 {
+		t.Fatalf("increments=%d next=%d, want2/0", increments, next)
 	}
 	for _, tc := range []struct{ old, replacement string }{
 		{"i < bits", "i <= bits"},
 		{"i < completion.BitLength", "i <= completion.BitLength"},
 		{"i++", "i += 2"},
-		{"bits < 0 || bits > runtime.InputBits(data)", "bits > runtime.InputBits(data)"},
+		{"data, bits, 14, c", "data, bits, 15, c"},
 	} {
 		modified := strings.Replace(emrOriginFixture, tc.old, tc.replacement, 1)
 		if _, _, err := CheckGeneratedLoopArithmetic("sample/generated.go", []byte(modified)); err == nil {

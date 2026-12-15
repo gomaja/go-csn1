@@ -157,7 +157,7 @@ func TestClause11_2_20SourceVariants(t *testing.T) {
 			if report := c.TakeReceiverReport(); len(report.Regions) != 0 {
 				t.Fatalf("normal source arm entered error region: %+v", report)
 			}
-			sealed, err := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: raw, BitLength: tc.Extent}, tc.Extent, runtime.BitString{}, r.Wire())
+			sealed, err := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: raw, BitLength: tc.Extent}, tc.Extent, runtime.BitString{}, runtime.WireInfo{})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -213,8 +213,7 @@ func TestClause11_2_20ReceiverAndBounds(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		old, err := r.PushLimit(184)
-		if err != nil {
+		if err := r.PushLimit(184); err != nil {
 			t.Fatal(err)
 		}
 		ctx := runtime.RLCMACContext{Direction: runtime.RLCMACDownlink, Mode: runtime.RLCMACOrdinary, Channel: runtime.RLCMACPACCH}
@@ -228,7 +227,7 @@ func TestClause11_2_20ReceiverAndBounds(t *testing.T) {
 		if err != nil || v.PAGEMODEGroupFallback.Known == nil || r.Position() != 184 {
 			t.Fatalf("sentinel consumed: %d %v", r.Position(), err)
 		}
-		if err = r.PopLimit(old); err != nil {
+		if err := r.PopLimit(); err != nil {
 			t.Fatal(err)
 		}
 		sentinel, err := r.ReadUint(8)
@@ -264,7 +263,7 @@ func FuzzClause11_2_20Replay(f *testing.F) {
 		if err != nil {
 			return
 		}
-		sealed, err := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: raw, BitLength: 184}, 184, runtime.BitString{}, r.Wire())
+		sealed, err := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: raw, BitLength: 184}, 184, runtime.BitString{}, runtime.WireInfo{})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -289,7 +288,7 @@ func TestClause11_2_20MalformedControlBlock(t *testing.T) {
 	if r.Position() != 184 || region.Label != runtime.DistributionPartError || region.Location.BitOffset != 14 || region.Bits.BitLength != 170 || len(report.Regions) != 1 {
 		t.Fatalf("distribution region %+v; report %+v; position %d", region, report, r.Position())
 	}
-	wire, err := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: raw, BitLength: 184}, 184, runtime.BitString{}, r.Wire())
+	wire, err := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: raw, BitLength: 184}, 184, runtime.BitString{}, runtime.WireInfo{})
 	if err != nil {
 		t.Fatal(err)
 	}

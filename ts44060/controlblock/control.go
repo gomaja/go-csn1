@@ -109,7 +109,7 @@ func DecodeMessageFrom(r *runtime.Reader, ctx runtime.RLCMACContext, resolver Re
 		return m, &runtime.ContextRequiredError{Standard: "TS 44.060 V19.0.0", Clause: "10.0b.2.1", Name: "message bit extent"}
 	}
 	peek := r.Fork()
-	selector, err := peek.ReadUint(width)
+	selector, err := peek.ReadReceivedUint(width)
 	if err != nil {
 		return m, err
 	}
@@ -119,10 +119,10 @@ func DecodeMessageFrom(r *runtime.Reader, ctx runtime.RLCMACContext, resolver Re
 	}
 	m.Selector = selector
 	if defaultBinding(ctx, b) {
-		if _, err = r.ReadUint(width); err != nil {
+		if _, err = r.ReadReceivedUint(width); err != nil {
 			return m, err
 		}
-		distribution, e := r.ReadUint(2)
+		distribution, e := r.ReadReceivedUint(2)
 		if e != nil {
 			return m, e
 		}
@@ -137,7 +137,7 @@ func DecodeMessageFrom(r *runtime.Reader, ctx runtime.RLCMACContext, resolver Re
 		return m, invalidHeader("resolver omitted selector ownership (§11.2.0)")
 	}
 	if b.Ownership == ExternalSelector {
-		if _, err = r.ReadUint(width); err != nil {
+		if _, err = r.ReadReceivedUint(width); err != nil {
 			return m, err
 		}
 	}
@@ -153,7 +153,7 @@ func EncodeMessageTo(w *runtime.Writer, ctx runtime.RLCMACContext, m Message, re
 		return err
 	}
 	if m.Selector >= uint64(1)<<width {
-		return invalidHeader("selector exceeds mode-specific width (§11.2.0)")
+		return encodeHeaderError(w, "MESSAGE_TYPE", width, "selector exceeds mode-specific width (§11.2.0)")
 	}
 	b, err := resolve(ctx, m.Selector, resolver)
 	if err != nil {
@@ -162,7 +162,7 @@ func EncodeMessageTo(w *runtime.Writer, ctx runtime.RLCMACContext, m Message, re
 	if defaultBinding(ctx, b) {
 		v, ok := m.Body.(DefaultDownlink)
 		if !ok {
-			return invalidHeader("default downlink body has incorrect type (§11.2.0.1)")
+			return encodeHeaderError(w, "MESSAGE_TYPE", width, "default downlink body has incorrect type (§11.2.0.1)")
 		}
 		if err := w.WriteUint(m.Selector, width); err != nil {
 			return err
@@ -176,7 +176,7 @@ func EncodeMessageTo(w *runtime.Writer, ctx runtime.RLCMACContext, m Message, re
 		return unsupportedMessage(ctx, m.Selector)
 	}
 	if b.Ownership != ExternalSelector && b.Ownership != InternalSelector {
-		return invalidHeader("resolver omitted selector ownership (§11.2.0)")
+		return encodeHeaderError(w, "MESSAGE_TYPE", width, "resolver omitted selector ownership (§11.2.0)")
 	}
 	if b.Ownership == ExternalSelector {
 		if err := w.WriteUint(m.Selector, width); err != nil {

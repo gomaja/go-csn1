@@ -46,12 +46,13 @@ func IsZero[T any](value T) bool { var zero T; return SemanticallyEqual(value, z
 // TS 24.008 V20.1.0 §§10.5.1.7, 10.5.5.12a permit receiver-side zero
 // extension; the received bytes themselves are never retained for replay.
 func Seal[T any](_ T, raw []byte, consumed int, tail BitString, wire WireInfo) WireInfo {
+	wire = wire.snapshot()
 	wire.BitsConsumed = consumed
 	wire.TransmittedBits = maxBits + 8
 	if len(raw) <= maxBits/8 {
 		wire.TransmittedBits = len(raw) * 8
 	}
-	wire.Tail = tail
+	wire.Tail = tail.clone()
 	wire.sealed = true
 	return wire
 }
@@ -73,8 +74,10 @@ type Reader struct {
 	wire                                           WireInfo
 	collector                                      *Collector
 	trial                                          *choiceTrial
-	observationDropped                             uint64
-	observationStart                               int32
+	origin, rootEnd                                int
+	rootBounded                                    bool
+	bounds                                         *limitFrame
+	limits                                         *Limits
 	fieldWidthLo                                   uint16
 	fieldWidthHi                                   uint8
 	allowZero, varsShared, pathShared              bool
@@ -97,7 +100,7 @@ func NewReader(data []byte) *Reader {
 		end = len(data) * 8
 	}
 	steps := 0
-	return &Reader{observationStart: -1, data: data, end: end, path: make([]string, 0, 16), steps: &steps}
+	return &Reader{data: data, rootEnd: end, end: end, path: make([]string, 0, 16), steps: &steps}
 }
 
 // NewChoiceReader co-locates state retained by generated speculative choices.
@@ -111,7 +114,7 @@ func NewChoiceReader(data []byte, collector *Collector) *Reader {
 	if len(data) <= maxBits/8 {
 		end = len(data) * 8
 	}
-	*r = Reader{observationStart: -1, data: data, end: end, path: storage.path[:0], steps: &storage.steps}
+	*r = Reader{data: data, rootEnd: end, end: end, path: storage.path[:0], steps: &storage.steps}
 	r.attachCollector(collector)
 	return r
 }
@@ -140,10 +143,10 @@ func (r *Reader) Check() error {
 	if err := CheckInput(r.data); err != nil {
 		return err
 	}
-	if r.pos < 0 || r.pos > maxBits {
+	if r.pos < r.origin || r.pos > r.limits.bits() {
 		return r.fail(InvalidValue, "invalid reader position")
 	}
-	if r.steps == nil || *r.steps < 0 || r.pos < 0 || r.end < r.pos || r.end > len(r.data)*8 || r.virtual < 0 || r.virtual > maxBits-r.pos || r.boundDepth < 0 || r.boundDepth > 128 || r.depth < 0 || r.depth > 128 {
+	if r.steps == nil || *r.steps < 0 || r.pos < 0 || r.end < r.pos || r.end > r.rootEnd || r.end-r.origin > len(r.data)*8 || r.virtual < 0 || r.virtual > r.limits.bits()-r.pos || r.boundDepth < 0 || r.boundDepth > 128 || r.depth < 0 || r.depth > 128 {
 		return r.fail(InvalidValue, "invalid reader state")
 	}
 	return nil
@@ -170,7 +173,7 @@ func (r *Reader) Remaining() int {
 // BoundedRemaining reports remaining bits in a containing limit, or -1 without one.
 // State after ChoiceErrors.Release is undefined for a borrowed trial.
 func (r *Reader) BoundedRemaining() int {
-	if r.boundDepth == 0 {
+	if r.boundDepth == 0 && !r.rootBounded {
 		return -1
 	}
 	return r.Remaining()
@@ -185,7 +188,7 @@ func (r *Reader) VirtualBits() int { return r.virtual }
 func (r *Reader) Wire() WireInfo {
 	r.ensureTruncations()
 	r.wire.ImplicitZeros = r.virtual
-	return r.wire
+	return r.wire.snapshot()
 }
 
 // Tail returns the remaining received bits.
@@ -194,7 +197,7 @@ func (r *Reader) Tail() BitString {
 	if r.Check() != nil {
 		return BitString{}
 	}
-	return bitsAt(r.data, r.pos, r.end-r.pos)
+	return bitsAt(r.data, r.pos-r.origin, r.end-r.pos)
 }
 func (r *Reader) SetZeroExtension(enabled bool) { r.allowZero = enabled }
 
@@ -242,7 +245,7 @@ func (r *Reader) Enter(name string) error {
 	if err := r.Check(); err != nil {
 		return err
 	}
-	if *r.steps >= maxBits || r.depth >= 128 {
+	if *r.steps >= r.limits.work() || r.depth >= r.limits.depth() {
 		return r.fail(Limit, "decoder work or nesting limit")
 	}
 	*r.steps++
@@ -286,17 +289,13 @@ func (r *Reader) forkInto(fork *Reader) {
 		fork.freezeChoiceSnapshot()
 		r.varsShared, r.pathShared = priorVars, priorPath
 	}
-	if r.collector != nil {
-		c := r.collector.observationCollector()
-		fork.observationStart = int32(len(c.observations))
-		fork.observationDropped = c.dropped
-		if r.collector.receiver != nil {
-			fork.collector = r.collector.forkReceiver()
-		}
-	}
+	fork.collector = r.collector.fork()
 	fork.wire.Spare, fork.wire.Padding, fork.wire.Terminal = clipWireBits(fork.wire.Spare, fork.wire.Padding, fork.wire.Terminal)
 }
 func (r *Reader) Commit(other *Reader) {
+	if r == nil || other == nil || r == other || (r.steps != other.steps && (r.rootBounded || r.rootEnd != other.rootEnd || r.limits != other.limits || r.collector != nil)) {
+		return
+	}
 	if r.trial != nil || other.trial != nil {
 		r.checkTrialIdentity()
 		other.checkTrialIdentity()
@@ -314,11 +313,12 @@ func (r *Reader) bit() (uint8, bool, error) {
 	if err := r.Check(); err != nil {
 		return 0, false, err
 	}
-	if r.pos < 0 || r.virtual < 0 || r.pos > maxBits || r.virtual >= maxBits-r.pos {
+	if r.pos < 0 || r.virtual < 0 || r.pos > maxBits || r.virtual >= r.limits.bits()-r.pos {
 		return 0, false, r.fail(Limit, "decoder bit limit exceeded")
 	}
 	if r.pos < r.end {
-		b := (r.data[r.pos/8] >> (7 - uint(r.pos%8))) & 1
+		index := r.pos - r.origin
+		b := (r.data[index/8] >> (7 - uint(index%8))) & 1
 		r.pos++
 		return b, true, nil
 	}
@@ -345,9 +345,35 @@ func (r *Reader) bit() (uint8, bool, error) {
 	}
 	return 0, false, r.fail(Truncated, "required bit absent")
 }
+
+// ReadReceivedUint never infers missing framing bits.
+func (r *Reader) ReadReceivedUint(width int) (uint64, error) {
+	previous := r.allowZero
+	r.allowZero = false
+	defer func() { r.allowZero = previous }()
+	return r.ReadUint(width)
+}
+
+func widthKind(width, maximum int) ErrorKind {
+	if width < 0 {
+		return InvalidSchema
+	}
+	if width > maximum {
+		return Limit
+	}
+	return ""
+}
+func validLiteral(pattern string) bool {
+	for _, s := range pattern {
+		if literalBit(s, 0) > 1 {
+			return false
+		}
+	}
+	return true
+}
 func (r *Reader) ReadUint(width int) (uint64, error) {
-	if width < 0 || width > 64 {
-		return 0, r.fail(Limit, "numeric width outside 0..64")
+	if kind := widthKind(width, 64); kind != "" {
+		return 0, r.fail(kind, "numeric width outside 0..64")
 	}
 	priorHi, priorLo := r.fieldWidthHi, r.fieldWidthLo
 	r.fieldWidthHi = 0
@@ -365,7 +391,10 @@ func (r *Reader) ReadUint(width int) (uint64, error) {
 	return value, nil
 }
 func (r *Reader) ReadBitString(width int) (BitString, error) {
-	if width < 0 || width > maxBits || width > r.Remaining() && !r.allowZero {
+	if kind := widthKind(width, r.limits.bits()); kind != "" {
+		return BitString{}, r.fail(kind, "invalid bit string width")
+	}
+	if width > r.Remaining() && !r.allowZero {
 		priorHi, priorLo := r.fieldWidthHi, r.fieldWidthLo
 		encoded := 1
 		if width >= 0 && width <= maxBits {
@@ -394,6 +423,9 @@ func (r *Reader) ReadBitString(width int) (BitString, error) {
 	return out, nil
 }
 func (r *Reader) Expect(pattern string) error {
+	if !validLiteral(pattern) {
+		return r.fail(InvalidSchema, "invalid literal symbol")
+	}
 	if err := r.Check(); err != nil {
 		return err
 	}
@@ -450,12 +482,16 @@ func (r *Reader) LookaheadLiteral(pattern string) (bool, error) {
 	if err := r.Check(); err != nil {
 		return false, err
 	}
+	if !validLiteral(pattern) {
+		return false, r.fail(InvalidSchema, "invalid literal symbol")
+	}
 	if len(pattern) > r.end-r.pos {
 		return false, nil
 	}
 	for i, symbol := range pattern {
 		pos := r.pos + i
-		b := (r.data[pos/8] >> (7 - uint(pos%8))) & 1
+		index := pos - r.origin
+		b := (r.data[index/8] >> (7 - uint(index%8))) & 1
 		if b != literalBit(symbol, pos) {
 			return false, nil
 		}
@@ -465,7 +501,7 @@ func (r *Reader) LookaheadLiteral(pattern string) (bool, error) {
 func (r *Reader) ReadSpare() (BitString, error) {
 	value, err := r.ReadLayoutBit()
 	if err == nil {
-		r.wire.Spare = append(r.wire.Spare, value)
+		r.wire.Spare = append(r.wire.Spare, value.clone())
 	}
 	return value, err
 }
@@ -481,18 +517,21 @@ func (r *Reader) ReadLayoutBit() (BitString, error) {
 	}
 	var value BitString
 	if present {
-		value = bitsAt(r.data, start, 1)
+		value = bitsAt(r.data, start-r.origin, 1)
 	}
 	return value, nil
 }
-func (r *Reader) ReadPadding() BitString {
-	if r.Check() != nil {
-		return BitString{}
+func (r *Reader) ReadPadding() (BitString, error) {
+	if err := r.Check(); err != nil {
+		return BitString{}, err
 	}
-	value := bitsAt(r.data, r.pos, r.end-r.pos)
+	if r.end > r.limits.bits()-r.virtual {
+		return BitString{}, r.fail(Limit, "padding exceeds decoder bit limit")
+	}
+	value := r.Tail()
 	r.pos = r.end
-	r.wire.Padding = append(r.wire.Padding, value)
-	return value
+	r.wire.Padding = append(r.wire.Padding, value.clone())
+	return value, nil
 }
 
 // ReadIgnored retains a nonsemantic "no string" extension arm, or the rest of
@@ -500,7 +539,7 @@ func (r *Reader) ReadPadding() BitString {
 // §11.1.4.4 ignores. TS 44.018 V19.0.0 §9.1.55 and TS 44.060 V19.0.0 §12.24
 // print the extension arm; pycrate_csn1/csnobj.py consumes the remaining bits
 // in its bounded scope.
-func (r *Reader) ReadIgnored() BitString { return r.ReadPadding() }
+func (r *Reader) ReadIgnored() (BitString, error) { return r.ReadPadding() }
 
 // ReadIgnoredFixed retains the exact nonsemantic bit in wire state while
 // leaving later fields available. TS 44.018 V19.0.0 §10.5.2.33b uses a
@@ -510,38 +549,41 @@ func (r *Reader) ReadIgnoredFixed(width int) (BitString, error) {
 	if err != nil {
 		return BitString{}, err
 	}
-	r.wire.Padding = append(r.wire.Padding, value)
+	r.wire.Padding = append(r.wire.Padding, value.clone())
 	return value, nil
 }
-func (r *Reader) PushLimit(width int) (int, error) {
-	if err := r.Check(); err != nil {
-		return 0, err
-	}
-	if r.boundDepth >= 128 {
-		return 0, r.fail(Limit, "fixed-value nesting limit")
-	}
-	if width < 0 || width > r.Remaining() {
-		return 0, r.failAt(Truncated, r.end, "length exceeds enclosing input")
-	}
-	old := r.end
-	r.end = r.pos + width
-	r.boundDepth++
-	return old, nil
-}
-func (r *Reader) PopLimit(old int) error {
+func (r *Reader) PushLimit(width int) error {
 	if err := r.Check(); err != nil {
 		return err
 	}
-	if r.boundDepth == 0 {
+	if kind := widthKind(width, r.limits.bits()); kind != "" {
+		return r.fail(kind, "invalid length")
+	}
+	if r.boundDepth >= r.limits.depth() {
+		return r.fail(Limit, "fixed-value nesting limit")
+	}
+	if width > r.end-r.pos {
+		return r.failAt(Truncated, r.end, "length exceeds enclosing input")
+	}
+	if width > r.limits.bits()-r.pos-r.virtual {
+		return r.fail(Limit, "length exceeds decoder bit limit")
+	}
+	r.bounds = &limitFrame{parent: r.bounds, end: r.end}
+	r.end = r.pos + width
+	r.boundDepth++
+	return nil
+}
+func (r *Reader) PopLimit() error {
+	if err := r.Check(); err != nil {
+		return err
+	}
+	if r.bounds == nil {
 		return r.fail(InvalidValue, "no enclosing length limit")
 	}
 	if r.pos != r.end {
 		return r.fail(InvalidValue, "length-delimited content leaves unparsed bits")
 	}
-	if old < r.end || old > len(r.data)*8 {
-		return r.fail(InvalidValue, "restored length limit outside input")
-	}
-	r.end = old
+	r.end, r.bounds = r.bounds.end, r.bounds.parent
 	r.boundDepth--
 	return nil
 }
@@ -591,10 +633,10 @@ func (r *Reader) RecordTerminal(start int) error {
 	if err := r.Check(); err != nil {
 		return err
 	}
-	if start < 0 || start > r.pos || r.pos > r.end {
+	if start < r.origin || start > r.pos || r.pos > r.end {
 		return r.fail(InvalidValue, "terminal start outside input")
 	}
-	r.wire.Terminal = append(r.wire.Terminal, bitsAt(r.data, start, r.pos-start))
+	r.wire.Terminal = append(r.wire.Terminal, bitsAt(r.data, start-r.origin, r.pos-start))
 	return nil
 }
 func (r *Reader) RecordSpareCount(path string, count int) {
@@ -614,31 +656,52 @@ func (r *Reader) RecordSpareCount(path string, count int) {
 
 // Writer uses the same MSB-first bit order and expression rules as Reader.
 type Writer struct {
-	bytes                    []byte
-	bits, virtual            int
-	lh                       lhPositionState
-	limit                    int
-	bounded                  bool
-	vars                     map[string]uint64
-	path                     string
-	depth                    int
-	spare, padding, terminal int
-	spareCountIndex          map[string]int
-	truncationIndex          map[string]int
-	wire                     WireInfo
-	implicitSpan             int
-	stateErr                 error
-	stateErrPath             string
-	allowZero, canonicalEnd  bool
+	limits                         *Limits
+	bounds, scopeFloor             *limitFrame
+	boundDepth, steps, virtualBase int
+	installed                      bool
+	components                     []string
+	bytes                          []byte
+	bits, virtual                  int
+	lh                             lhPositionState
+	limit                          int
+	bounded                        bool
+	vars                           map[string]uint64
+	path                           string
+	depth                          int
+	spare, padding, terminal       int
+	spareCountIndex                map[string]int
+	truncationIndex                map[string]int
+	wire                           WireInfo
+	implicitSpan                   int
+	stateErr                       error
+	stateErrPath                   string
+	allowZero, canonicalEnd        bool
 }
 
 func NewWriter() *Writer { return &Writer{vars: make(map[string]uint64)} }
+
+// WithWire installs a snapshot once on a fresh writer. A failed installation
+// remains visible through finalization, even if a later call succeeds.
 func (w *Writer) WithWire(wire WireInfo) {
+	if w.stateErr != nil {
+		return
+	}
+	if w.installed || w.bits != 0 || w.virtual != 0 || w.bounded || w.depth != 0 || w.spare != 0 || w.padding != 0 || w.terminal != 0 || w.steps != 0 {
+		w.stateErr = errors.New("wire installation requires a fresh writer")
+		w.stateErrPath = w.path
+		return
+	}
+	w.installWire(wire.snapshot())
+}
+
+func (w *Writer) installWire(wire WireInfo) {
+	w.installed = true
 	w.wire = wire
 	w.spareCountIndex = make(map[string]int)
 	w.truncationIndex = make(map[string]int)
-	w.stateErr = nil
-	w.stateErrPath = ""
+	w.implicitSpan, w.spare, w.padding, w.terminal = 0, 0, 0, 0
+	w.virtualBase = w.virtual
 }
 
 // SetZeroExtension mirrors a printed TS 24.008 V20.1.0 §10.5.5.12a
@@ -836,38 +899,42 @@ func (w *Writer) BoundEndOr(unbounded int) int {
 	}
 	return unbounded
 }
-func (w *Writer) PushLimit(width int) (int, error) {
-	if w.bits < 0 || w.bits > maxBits || width < 0 || width > maxBits-w.bits || w.bounded && (w.limit < w.bits || w.limit > maxBits) {
-		return 0, w.operationFailure(fmt.Errorf("fixed value outside encoded bit limit"), 0, InvalidValue)
+func (w *Writer) PushLimit(width int) error {
+	if kind := widthKind(width, w.limits.bits()); kind != "" {
+		return w.operationFailure(fmt.Errorf("fixed value outside encoded bit limit"), 0, kind)
+	}
+	position, err := w.logicalPosition()
+	if err != nil || width > w.limits.bits()-position || w.bounded && (w.limit < w.bits || w.limit > maxBits) || w.boundDepth >= w.limits.depth() {
+		return w.operationFailure(fmt.Errorf("fixed value outside encoded bit limit"), 0, Limit)
 	}
 	if w.bounded && width > w.limit-w.bits {
-		return 0, w.operationFailure(w.boundError(LengthBound, w.limit, "", "length exceeds the enclosing length-delimited value"), 0, InvalidValue)
+		return w.operationFailure(w.boundError(LengthBound, w.limit, "", "length exceeds the enclosing length-delimited value"), 0, InvalidValue)
 	}
-	old := -1
-	if w.bounded {
-		old = w.limit
-	}
-	w.limit = w.bits + width
-	w.bounded = true
-	return old, nil
+	w.bounds = &limitFrame{parent: w.bounds, end: w.limit, bounded: w.bounded}
+	w.boundDepth++
+	w.limit, w.bounded = w.bits+width, true
+	return nil
 }
-func (w *Writer) PopLimit(old int) error {
-	if !w.bounded || old < -1 || old > maxBits {
+func (w *Writer) PopLimit() error {
+	if w.bounds == nil || w.bounds == w.scopeFloor {
 		return w.operationFailure(fmt.Errorf("invalid enclosing fixed value"), 0, InvalidValue)
 	}
 	if w.bits != w.limit {
 		return w.operationFailure(w.boundError(LengthBound, w.limit, "", "content ends before the length-delimited value"), 0, InvalidValue)
 	}
-	w.limit = old
-	w.bounded = old >= 0
+	w.limit, w.bounded, w.bounds = w.bounds.end, w.bounds.bounded, w.bounds.parent
+	w.boundDepth--
 	return nil
 }
+
 func (w *Writer) Set(name string, v uint64)           { w.vars[key(name)] = v }
 func (w *Writer) Eval(expression string) (int, error) { return eval(expression, w.vars) }
 func (w *Writer) Enter(name string) error {
-	if w.depth >= 128 {
-		return w.operationFailure(fmt.Errorf("encode nesting limit"), 0, InvalidValue)
+	if w.depth >= w.limits.depth() || w.steps >= w.limits.work() {
+		return w.operationFailure(fmt.Errorf("encode nesting limit"), 0, Limit)
 	}
+	w.steps++
+	w.components = append(w.components, name)
 	w.depth++
 	if w.path == "" {
 		w.path = name
@@ -879,31 +946,39 @@ func (w *Writer) Enter(name string) error {
 func (w *Writer) Leave() {
 	if w.depth > 0 {
 		w.depth--
+		w.components = w.components[:w.depth]
+		w.path = strings.Join(w.components, "/")
 	}
-	for i := len(w.path) - 1; i >= 0; i-- {
-		if w.path[i] == '/' {
-			w.path = w.path[:i]
-			return
-		}
-	}
-	w.path = ""
 }
 
 // logicalPosition indexes replay spans only; L/H uses the physical or first-run
 // inferred coordinate in LHBit instead. Inferred bits never shift transmission.
 func (w *Writer) logicalPosition() (int, error) {
-	if w.bits < 0 || w.virtual < 0 || w.bits > maxBits || w.virtual > maxBits-w.bits {
-		return 0, w.operationFailure(fmt.Errorf("encoded bit limit exceeded"), 0, InvalidValue)
+	position, ok := combinedBits(w.bits, w.virtual, w.limits.bits())
+	if !ok {
+		return 0, w.operationFailure(fmt.Errorf("encoded bit limit exceeded"), 0, Limit)
 	}
-	return w.bits + w.virtual, nil
+	return position, nil
 }
+
+// Check each host integer before evaluating either sum or difference.
+func combinedBits(physical, virtual, limit int) (int, bool) {
+	if physical < 0 || physical > maxBits || virtual < 0 || virtual > maxBits || limit < 0 || limit > maxBits {
+		return 0, false
+	}
+	if virtual > limit-physical {
+		return 0, false
+	}
+	return physical + virtual, true
+}
+
 func (w *Writer) put(bit uint8) error {
 	position, err := w.logicalPosition()
 	if err != nil {
 		return w.operationFailure(err, 0, InvalidValue)
 	}
-	if position >= maxBits {
-		return w.operationFailure(fmt.Errorf("encoded bit limit exceeded"), 0, InvalidValue)
+	if position >= w.limits.bits() {
+		return w.operationFailure(fmt.Errorf("encoded bit limit exceeded"), 0, Limit)
 	}
 	if w.wire.canonical && w.allowZero && !w.canonicalEnd && (w.bounded && w.bits >= w.limit || w.wire.targetSet && w.bits >= w.wire.targetBits) {
 		if bit != 0 {
@@ -965,7 +1040,10 @@ func (w *Writer) currentImplicitSpan() (ImplicitSpan, int, error) {
 	return span, span.At + span.Count, nil
 }
 func (w *Writer) WriteUint(value uint64, width int) error {
-	if width < 0 || width > 64 || width < 64 && value >= uint64(1)<<uint(width) {
+	if kind := widthKind(width, 64); kind != "" {
+		return w.operationFailure(fmt.Errorf("value outside %d-bit field", width), 0, kind)
+	}
+	if width < 64 && value >= uint64(1)<<uint(width) {
 		return w.operationFailure(fmt.Errorf("value outside %d-bit field", width), width, InvalidValue)
 	}
 	for i := width - 1; i >= 0; i-- {
@@ -976,7 +1054,10 @@ func (w *Writer) WriteUint(value uint64, width int) error {
 	return nil
 }
 func (w *Writer) WriteBitString(value BitString, width int) error {
-	if width < 0 || width != value.BitLength || width > maxBits || len(value.Bytes) < (width+7)/8 {
+	if kind := widthKind(width, w.limits.bits()); kind != "" {
+		return w.operationFailure(fmt.Errorf("invalid bit string width"), 0, kind)
+	}
+	if width != value.BitLength || !value.valid() {
 		return w.operationFailure(fmt.Errorf("invalid bit string width"), width, InvalidValue)
 	}
 	for i := 0; i < width; i++ {
@@ -987,6 +1068,9 @@ func (w *Writer) WriteBitString(value BitString, width int) error {
 	return nil
 }
 func (w *Writer) WriteLiteral(pattern string) error {
+	if !validLiteral(pattern) {
+		return w.operationFailure(fmt.Errorf("invalid literal symbol"), 0, InvalidSchema)
+	}
 	for _, symbol := range pattern {
 		bit := literalBit(symbol, w.bits)
 		if (symbol == 'L' || symbol == 'H') && w.inferredLHPositionPossible() {
@@ -1192,8 +1276,10 @@ func (w *Writer) CheckIgnoredFallback(mark FallbackMark, toBound bool, known fun
 	// bindings are copied before the trial binds anything.
 	r.pos, r.end, r.virtual, r.allowZero, r.vars, r.varsShared = mark.bits, w.bits, mark.virtual, mark.allowZero, mark.vars, true
 	r.lh = mark.lh
+	r.rootEnd = w.bits
+	r.limits = w.limits
 	if toBound {
-		r.boundDepth = 1
+		r.rootBounded = true
 	}
 	if err := r.Check(); err != nil {
 		return w.operationFailure(err, 0, InvalidValue)
@@ -1205,8 +1291,8 @@ func (w *Writer) CheckIgnoredFallback(mark FallbackMark, toBound bool, known fun
 	if err == nil {
 		return w.operationFailure(&FallbackError{Path: w.path, Position: mark.bits}, 0, InvalidValue)
 	}
-	if de := decodeCause(err); de != nil && de.Kind == InvalidValue && (de.Detail == "reserved CSN.1 alternative" || de.Detail == "value reserved by source table") {
-		return w.operationFailure(fmt.Errorf("%s", de.Detail), 0, InvalidValue)
+	if IsReservedAlternative(err) {
+		return w.operationFailure(err, 0, InvalidValue)
 	}
 	return nil
 }
@@ -1214,8 +1300,8 @@ func (w *Writer) CheckIgnoredFallback(mark FallbackMark, toBound bool, known fun
 // WriteIgnoredFixed re-emits a received ignored field or a zero-valued
 // field for a newly constructed value (TS 44.018 V19.0.0 §10.5.2.33b).
 func (w *Writer) WriteIgnoredFixed(width int) error {
-	if width < 0 || width > 64 {
-		return w.operationFailure(fmt.Errorf("ignored field width outside 0..64"), 0, InvalidValue)
+	if kind := widthKind(width, 64); kind != "" {
+		return w.operationFailure(fmt.Errorf("ignored field width outside 0..64"), 0, kind)
 	}
 	if w.padding < len(w.wire.Padding) {
 		value := w.wire.Padding[w.padding]
@@ -1224,12 +1310,29 @@ func (w *Writer) WriteIgnoredFixed(width int) error {
 	}
 	return w.operationFailure(w.WriteUint(0, width), 0, InvalidValue)
 }
+func (w *Writer) checkFinal() error {
+	if w.stateErr != nil {
+		return w.OperationError(InvalidValue, w.stateErrPath, 0, w.stateErr)
+	}
+	if w.bounds != nil {
+		return w.operationFailure(fmt.Errorf("unclosed length limit"), 0, InvalidValue)
+	}
+	_, err := w.logicalPosition()
+	return err
+}
+
 func (w *Writer) Finish(tail BitString) ([]byte, error) {
+	if err := w.checkFinal(); err != nil {
+		return nil, err
+	}
+	if !tail.valid() {
+		return nil, w.operationFailure(errors.New("invalid tail"), 0, InvalidValue)
+	}
 	if w.wire.sealed {
 		if err := w.validateSemantic(); err != nil {
 			return nil, w.operationFailure(err, 0, InvalidValue)
 		}
-		if tail.BitLength != w.wire.Tail.BitLength {
+		if !sameBits(tail, w.wire.Tail) {
 			return nil, w.operationFailure(fmt.Errorf("wire tail length differs from received boundary"), 0, InvalidValue)
 		}
 	}
@@ -1251,8 +1354,8 @@ func (w *Writer) Finish(tail BitString) ([]byte, error) {
 	return w.Bytes()
 }
 func (w *Writer) Bytes() ([]byte, error) {
-	if w.stateErr != nil {
-		return nil, w.OperationError(InvalidValue, w.stateErrPath, 0, w.stateErr)
+	if err := w.checkFinal(); err != nil {
+		return nil, err
 	}
 	if w.wire.sealed {
 		if err := w.validateState(); err != nil {
@@ -1273,7 +1376,7 @@ func (w *Writer) validateValueSemantic(octets bool) error {
 	if err := w.validateValueState(octets); err != nil {
 		return err
 	}
-	if w.bits != w.wire.BitsConsumed || w.virtual != w.wire.ImplicitZeros || w.implicitSpan != len(w.wire.ImplicitSpans) {
+	if w.bits != w.wire.BitsConsumed || w.virtual-w.virtualBase != w.wire.ImplicitZeros || w.implicitSpan != len(w.wire.ImplicitSpans) {
 		return fmt.Errorf("encoded semantic boundary %d+%d differs from received %d+%d", w.bits, w.virtual, w.wire.BitsConsumed, w.wire.ImplicitZeros)
 	}
 	return nil
@@ -1281,10 +1384,10 @@ func (w *Writer) validateValueSemantic(octets bool) error {
 
 func (w *Writer) validateState() error { return w.validateValueState(true) }
 func (w *Writer) validateValueState(octets bool) error {
-	if w.wire.TransmittedBits < 0 || w.wire.TransmittedBits > maxBits || (octets && w.wire.TransmittedBits%8 != 0) || w.wire.BitsConsumed < 0 || w.wire.BitsConsumed > w.wire.TransmittedBits || w.wire.ImplicitZeros < 0 || w.wire.ImplicitZeros > maxBits || w.wire.Tail.BitLength < 0 || w.wire.Tail.BitLength > maxBits {
+	if w.wire.TransmittedBits < 0 || w.wire.TransmittedBits > maxBits || (octets && w.wire.TransmittedBits%8 != 0) || w.wire.BitsConsumed < 0 || w.wire.BitsConsumed > w.wire.TransmittedBits || w.wire.ImplicitZeros < 0 || w.wire.ImplicitZeros > w.limits.bits()-w.wire.TransmittedBits-w.virtualBase || w.wire.Tail.BitLength < 0 || w.wire.Tail.BitLength > maxBits {
 		return fmt.Errorf("inconsistent received wire boundary or tail")
 	}
-	if w.wire.Tail.BitLength != w.wire.TransmittedBits-w.wire.BitsConsumed || len(w.wire.Tail.Bytes) < (w.wire.Tail.BitLength+7)/8 {
+	if w.wire.Tail.BitLength != w.wire.TransmittedBits-w.wire.BitsConsumed || !w.wire.Tail.valid() {
 		return fmt.Errorf("inconsistent received wire boundary or tail")
 	}
 	count, end := 0, 0
@@ -1344,7 +1447,12 @@ func (wire WireInfo) ValidateOutput(encoded []byte, consumed int) error {
 // LHBit returns the L/H value at the absolute bit position. TS 24.007
 // V20.0.0 Annex B §B.1.2.2 and TS 44.018 V19.0.0 §10.5.2.32 use the
 // octet-aligned 0x2b pattern for position-relative L/H constraints.
-func LHBit(symbol rune, position int) uint8 { return literalBit(symbol, position) }
+func LHBit(symbol rune, position int) (uint8, error) {
+	if position < 0 || (symbol != 'L' && symbol != 'H') {
+		return 0, &DecodeError{Kind: InvalidSchema, Offset: position, Detail: "invalid L/H coordinate or symbol"}
+	}
+	return literalBit(symbol, position), nil
+}
 
 func literalBit(symbol rune, position int) uint8 {
 	// TS 24.007 V20.0.0 Annex B §B.1.2.2 and TS 44.060 V19.0.0

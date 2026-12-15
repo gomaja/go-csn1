@@ -85,15 +85,6 @@ func acknowledgementBytes(s string) []byte {
 	return b
 }
 
-func acknowledgementWire(t testing.TB, r *runtime.Reader, bits string) runtime.WireInfo {
-	t.Helper()
-	wire, err := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: acknowledgementBytes(bits), BitLength: len(bits)}, len(bits), runtime.BitString{}, r.Wire())
-	if err != nil {
-		t.Fatal(err)
-	}
-	return wire
-}
-
 func acknowledgementFields(t testing.TB, value ack.PacketDBPSCHUplinkAckNackMessageContent, want acknowledgementVector, extent int) {
 	t.Helper()
 	k := value.MESSAGETYPEGroupFallback.Known
@@ -215,8 +206,7 @@ func TestAcknowledgementBoundAndPhase(t *testing.T) {
 				if _, err = r.ReadUint(phase); err != nil {
 					t.Fatal(err)
 				}
-				limit, err := r.PushLimit(n)
-				if err != nil {
+				if err := r.PushLimit(n); err != nil {
 					t.Fatal(err)
 				}
 				value, err := ack.DecodePacketDBPSCHUplinkAckNackMessageContentFrom(r)
@@ -227,25 +217,24 @@ func TestAcknowledgementBoundAndPhase(t *testing.T) {
 				if r.Position() != phase+n {
 					t.Fatalf("phase %d extent %d position %d", phase, n, r.Position())
 				}
-				if err = r.PopLimit(limit); err != nil {
+				if err := r.PopLimit(); err != nil {
 					t.Fatal(err)
 				}
 				if sentinel, err := r.ReadUint(5); err != nil || sentinel != 21 {
 					t.Fatal("containing extent consumed the sentinel")
 				}
 				w := runtime.NewWriter()
-				w.WithWire(acknowledgementWire(t, r, bits))
+
 				if err = w.WriteUint((uint64(1)<<phase)-1, phase); err != nil {
 					t.Fatal(err)
 				}
-				end, err := w.PushLimit(n)
-				if err != nil {
+				if err := w.PushLimit(n); err != nil {
 					t.Fatal(err)
 				}
 				if err = ack.EncodePacketDBPSCHUplinkAckNackMessageContentTo(w, value); err != nil {
 					t.Fatal(err)
 				}
-				if err = w.PopLimit(end); err != nil {
+				if err := w.PopLimit(); err != nil {
 					t.Fatal(err)
 				}
 				if err = w.WriteUint(21, 5); err != nil {
@@ -297,11 +286,14 @@ func TestAcknowledgementDBPSCHContext(t *testing.T) {
 		}
 		acknowledgementFields(t, value, vector, 184)
 		w := runtime.NewWriter()
-		w.WithWire(acknowledgementWire(t, r, acknowledgementBits(vector, 0, 184)))
-		if _, err = w.PushLimit(184); err != nil {
+
+		if err := w.PushLimit(184); err != nil {
 			t.Fatal(err)
 		}
 		if err = controlblock.EncodeMessageTo(w, ctx, message, acknowledgementResolver{}); err != nil {
+			t.Fatal(err)
+		}
+		if err := w.PopLimit(); err != nil {
 			t.Fatal(err)
 		}
 		out, err := w.Bytes()
@@ -372,11 +364,14 @@ func TestAcknowledgementReceiverRegion(t *testing.T) {
 				t.Fatalf("%s cut %d receiver extent differs", vector.kind, cut)
 			}
 			w := runtime.NewWriter()
-			w.WithWire(acknowledgementWire(t, r, bits[:cut]))
-			if _, err = w.PushLimit(cut); err != nil {
+
+			if err := w.PushLimit(cut); err != nil {
 				t.Fatal(err)
 			}
 			if err = ack.EncodePacketDBPSCHUplinkAckNackMessageContentTo(w, value); err != nil {
+				t.Fatal(err)
+			}
+			if err := w.PopLimit(); err != nil {
 				t.Fatal(err)
 			}
 			out, err := w.FinishBits(runtime.BitString{})
@@ -392,15 +387,14 @@ func TestAcknowledgementReceiverRegion(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	limit, err := r.PushLimit(184)
-	if err != nil {
+	if err := r.PushLimit(184); err != nil {
 		t.Fatal(err)
 	}
 	value, err := ack.DecodePacketDBPSCHUplinkAckNackMessageContentFrom(r)
 	if err != nil || value.MESSAGETYPEGroupFallback.Known != nil || value.MESSAGETYPEGroupFallback.Ignored == nil || value.MESSAGETYPEGroupFallback.Ignored.Label != runtime.DBPSCHMessagePartError {
 		t.Fatalf("bad selector lost receiver label: %v", err)
 	}
-	if err = r.PopLimit(limit); err != nil {
+	if err := r.PopLimit(); err != nil {
 		t.Fatal(err)
 	}
 	if sentinel, err := r.ReadUint(5); err != nil || sentinel != 21 {

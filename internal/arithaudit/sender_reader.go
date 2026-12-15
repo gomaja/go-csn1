@@ -71,6 +71,54 @@ func (c *citationChecker) generatedReaderCallee(file citationFile, call *ast.Cal
 	return target, selector.Sel.Name, err == nil
 }
 
+// The imported padding decoder takes one snapshot before the checked
+// component call. Reader.ValueWire observes the resulting span without
+// moving either reader. Pin both bodies so the snapshot cannot be committed,
+// substituted or passed to an unchecked helper. Prove the component itself
+// through the usual recursive reader and side-effect checks.
+func (c *citationChecker) capturedPaddingReader(file citationFile, fn *ast.FuncDecl, visiting map[string]bool) bool {
+	const decoder = `func DecodePaddingBitsFrom(r *runtime.Reader) (PaddingBits, error) {
+	if err := r.Check(); err != nil {
+		return PaddingBits{}, operationLocation1.failure(err, "", r.Position(), 0)
+	}
+	before := r.Wire()
+	start := r.Fork()
+	v, err := readPaddingBitsComponent(r)
+	if err != nil {
+		return PaddingBits{}, operationLocation1.failure(err, "", r.Position(), 0)
+	}
+	wire, err := valueWire(r, start, before, false)
+	if err != nil {
+		return PaddingBits{}, operationLocation1.failure(err, "", r.Position(), 0)
+	}
+	v.Wire = wire
+	return v, nil
+}`
+	const capture = `func valueWire(r, origin *runtime.Reader, before runtime.WireInfo, includeTail bool) (runtime.WireInfo, error) {
+	wire, err := r.ValueWire(origin, before, includeTail)
+	if err != nil {
+		return runtime.WireInfo{}, err
+	}
+	if len(wire.SpareCounts) == 0 {
+		wire.SpareCounts = nil
+	}
+	if len(wire.ImplicitSpans) == 0 {
+		wire.ImplicitSpans = nil
+	}
+	return wire, nil
+}`
+	if emrPrintedNode(file, fn) != decoder {
+		return false
+	}
+	for _, decl := range file.file.Decls {
+		helper, ok := decl.(*ast.FuncDecl)
+		if ok && helper.Recv == nil && helper.Name.Name == "valueWire" {
+			return emrPrintedNode(file, helper) == capture && c.generatedMonotoneReader(file, "readPaddingBitsComponent", visiting)
+		}
+	}
+	return false
+}
+
 // generatedMonotoneReader checks every use of the reader, following actual
 // helper bodies across module-local generated imports. Scoped forks start at
 // the unchanged input reader; only those forks and their local selected aliases
@@ -93,6 +141,9 @@ func (c *citationChecker) generatedMonotoneReader(file citationFile, name string
 	}
 	if !c.generatedReaderEffects(file, fn, map[string]bool{}) {
 		return false
+	}
+	if fn.Name.Name == "DecodePaddingBitsFrom" {
+		return c.capturedPaddingReader(file, fn, visiting)
 	}
 	parameter := fn.Type.Params.List[0]
 	if len(parameter.Names) != 1 || generatedNodeText(file, parameter.Type) != "*runtime.Reader" {

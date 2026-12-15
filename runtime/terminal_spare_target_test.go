@@ -38,7 +38,7 @@ func TestTerminalSpareFillsCanonicalTarget(t *testing.T) {
 func TestTerminalSparePrefersInnerBound(t *testing.T) {
 	w := NewWriter()
 	w.WithWire(WireInfo{canonical: true, targetSet: true, targetBits: 64})
-	if _, err := w.PushLimit(32); err != nil {
+	if err := w.PushLimit(32); err != nil {
 		t.Fatal(err)
 	}
 	if err := w.WriteUint(0, 28); err != nil {

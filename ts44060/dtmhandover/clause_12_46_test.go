@@ -43,11 +43,13 @@ func packed(bits string) []byte {
 	}
 	return data
 }
-func written(t testing.TB, v DTMHandoverPSRadioResourcesIE, phase, extent int, wire runtime.WireInfo) []byte {
+func written(t testing.TB, v DTMHandoverPSRadioResourcesIE, phase, extent int, canonical bool) []byte {
 	t.Helper()
 	w := runtime.NewWriter()
-	w.WithWire(wire)
-	if _, e := w.PushLimit(extent); e != nil {
+	if canonical {
+		w.WithWire(runtime.CanonicalTo(v, extent).Wire)
+	}
+	if e := w.PushLimit(extent); e != nil {
 		t.Fatal(e)
 	}
 	if e := w.WriteUint(0, phase); e != nil {
@@ -55,6 +57,9 @@ func written(t testing.TB, v DTMHandoverPSRadioResourcesIE, phase, extent int, w
 	}
 	if e := EncodeDTMHandoverPSRadioResourcesIETo(w, v); e != nil {
 		t.Fatal(e)
+	}
+	if err := w.PopLimit(); err != nil {
+		t.Fatal(err)
 	}
 	b, e := w.FinishBits(runtime.BitString{})
 	if e != nil || b.BitLength != extent {
@@ -110,8 +115,7 @@ func TestClause1246Standalone(t *testing.T) {
 				if _, e = rd.ReadUint(phase); e != nil {
 					t.Fatal(e)
 				}
-				old, e := rd.PushLimit(len(tc.Bits))
-				if e != nil {
+				if e := rd.PushLimit(len(tc.Bits)); e != nil {
 					t.Fatal(e)
 				}
 				v, e := DecodeDTMHandoverPSRadioResourcesIEFrom(rd)
@@ -152,29 +156,24 @@ func TestClause1246Standalone(t *testing.T) {
 						}
 					}
 				}
-				wire, e := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: raw, BitLength: extent}, extent, runtime.BitString{}, rd.Wire())
-				if e != nil {
-					t.Fatal(e)
-				}
-				got := written(t, v, phase, extent, wire)
+				got := written(t, v, phase, extent, false)
 				if !bytes.Equal(got, raw) {
 					t.Fatalf("replay %x want %x", got, raw)
 				}
 				cv := runtime.Canonical(v)
-				cw := runtime.CanonicalTo(struct{ Wire runtime.WireInfo }{}, extent).Wire
-				got = written(t, cv, phase, extent, cw)
+				got = written(t, cv, phase, extent, true)
 				if !bytes.Equal(got, raw) {
 					t.Fatalf("canonical %x want %x", got, raw)
 				}
 				cv.MAXLAPDm = 3
-				edited := written(t, cv, phase, extent, cw)
+				edited := written(t, cv, phase, extent, true)
 				er, _ := runtime.NewChoiceReaderBits(edited, extent, nil)
 				_, _ = er.ReadUint(phase)
 				ev, e := DecodeDTMHandoverPSRadioResourcesIEFrom(er)
 				if e != nil || ev.MAXLAPDm != 3 {
 					t.Fatalf("edit %+v %v", ev, e)
 				}
-				if e = rd.PopLimit(old); e != nil {
+				if e := rd.PopLimit(); e != nil {
 					t.Fatal(e)
 				}
 				sentinel, e := rd.ReadUint(3)
@@ -224,13 +223,8 @@ func FuzzClause1246(f *testing.F) {
 			return
 		}
 		used := rd.Position()
-		wire, e := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: data, BitLength: used}, used, runtime.BitString{}, rd.Wire())
-		if e != nil {
-			t.Fatal(e)
-		}
 		w := runtime.NewWriter()
-		w.WithWire(wire)
-		if _, e = w.PushLimit(n); e != nil {
+		if e := w.PushLimit(used); e != nil {
 			t.Fatal(e)
 		}
 		if e = w.WriteUint(prefix, phase); e != nil {
@@ -238,6 +232,9 @@ func FuzzClause1246(f *testing.F) {
 		}
 		if e = EncodeDTMHandoverPSRadioResourcesIETo(w, v); e != nil {
 			t.Fatal(e)
+		}
+		if err := w.PopLimit(); err != nil {
+			t.Fatal(err)
 		}
 		got, e := w.FinishBits(runtime.BitString{})
 		if e != nil || got.BitLength != used {
@@ -302,18 +299,13 @@ func TestClause1246ZeroFill(t *testing.T) {
 				if fills != want || rd.Wire().ImplicitZeros != want {
 					t.Fatalf("filled %d wire %d want %d", fills, rd.Wire().ImplicitZeros, want)
 				}
-				wire, e := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: raw, BitLength: len(bits)}, len(bits), runtime.BitString{}, rd.Wire())
-				if e != nil {
-					t.Fatal(e)
-				}
-				replay := written(t, v, phase, len(bits), wire)
+				replay := written(t, v, phase, len(bits), false)
 				if !bytes.Equal(replay, raw) {
 					t.Fatal("truncated replay changed")
 				}
 				fresh := runtime.Canonical(v)
 				total := len(bits) + want
-				cw := runtime.CanonicalTo(struct{ Wire runtime.WireInfo }{}, total).Wire
-				sent := written(t, fresh, phase, total, cw)
+				sent := written(t, fresh, phase, total, true)
 				check, _ := runtime.NewChoiceReaderBits(sent, total, runtime.NewReceiverCollector())
 				_, _ = check.ReadUint(phase)
 				if _, e = DecodeDTMHandoverPSRadioResourcesIEFrom(check); e != nil || check.Wire().ImplicitZeros != 0 {
@@ -414,19 +406,17 @@ func TestClause1246ReceivedErrorReplay(t *testing.T) {
 	if len(report.Regions) != 1 || report.Regions[0].Label != runtime.Ignore || used != n {
 		t.Fatalf("received region/extent mismatch: regions=%d used=%d", len(report.Regions), used)
 	}
-	wire, err := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: data, BitLength: used}, used, runtime.BitString{}, rd.Wire())
-	if err != nil {
-		t.Fatal(err)
-	}
 	w := runtime.NewWriter()
-	w.WithWire(wire)
-	if _, err = w.PushLimit(n); err != nil {
+	if err := w.PushLimit(n); err != nil {
 		t.Fatal(err)
 	}
 	if err = w.WriteUint(prefix, phase); err != nil {
 		t.Fatal(err)
 	}
 	if err = EncodeDTMHandoverPSRadioResourcesIETo(w, value); err != nil {
+		t.Fatal(err)
+	}
+	if err := w.PopLimit(); err != nil {
 		t.Fatal(err)
 	}
 	got, err := w.FinishBits(runtime.BitString{})

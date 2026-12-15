@@ -89,7 +89,7 @@ func TestDescriptorSourceOriginExactExtent(t *testing.T) {
 func TestDescriptorSourceOriginReports(t *testing.T) {
 	for origin := 0; origin < 24; origin++ {
 		for _, fail := range []bool{false, true} {
-			source := Source{Standard: "synthetic", Clause: "1"}
+			source := Source{Standard: "synthetic", Version: "1", Clause: "1"}
 			decode := func(r *Reader) (any, error) {
 				if err := r.Enter("Body"); err != nil {
 					return nil, err
@@ -103,7 +103,7 @@ func TestDescriptorSourceOriginReports(t *testing.T) {
 				if err = r.Observe(start, 2, value, source); err != nil {
 					return nil, err
 				}
-				region, err := r.ReadErrorRegion(Ignore, 3, source)
+				region, err := r.ReadErrorRegion(testSite(Ignore, source), 3)
 				if err != nil {
 					return nil, err
 				}
@@ -237,7 +237,7 @@ func TestDescriptorSourceOriginStorageBound(t *testing.T) {
 				continue
 			}
 			d := Descriptor{DecodeFrom: func(r *Reader) (any, error) {
-				if r.Check() != nil || len(r.data) != (origin+bits+7)/8 || r.Position() != origin || r.BoundedRemaining() != bits {
+				if r.Check() != nil || len(r.data) != (bits+7)/8 || r.Position() != origin || r.BoundedRemaining() != bits {
 					return nil, errors.New("source storage exceeds exact positioned extent")
 				}
 				return nil, nil

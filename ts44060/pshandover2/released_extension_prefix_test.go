@@ -26,8 +26,7 @@ func TestReleasedExtensionPrefix(t *testing.T) {
 		if _, err := r.ReadUint(phase); err != nil {
 			t.Fatal(err)
 		}
-		limit, err := r.PushLimit(len(bits))
-		if err != nil {
+		if err := r.PushLimit(len(bits)); err != nil {
 			t.Fatal(err)
 		}
 		value, err := DecodePSHandoverRadioResources2IEFrom(r)
@@ -42,7 +41,7 @@ func TestReleasedExtensionPrefix(t *testing.T) {
 		if got := fields["EGPRSPacketDownlinkAckNackType3Support"]; len(got) != 1 || got[0] != 0 {
 			t.Fatalf("phase %d omitted release field: %v", phase, got)
 		}
-		if err := r.PopLimit(limit); err != nil {
+		if err := r.PopLimit(); err != nil {
 			t.Fatal(err)
 		}
 		if sentinel, err := r.ReadUint(3); err != nil || sentinel != 5 {
@@ -53,8 +52,7 @@ func TestReleasedExtensionPrefix(t *testing.T) {
 			if err := w.WriteLiteral(prefix); err != nil {
 				t.Fatal(err)
 			}
-			bound, err := w.PushLimit(len(bits))
-			if err != nil {
+			if err := w.PushLimit(len(bits)); err != nil {
 				t.Fatal(err)
 			}
 			v := value
@@ -64,7 +62,7 @@ func TestReleasedExtensionPrefix(t *testing.T) {
 			if err := EncodePSHandoverRadioResources2IETo(w, v); err != nil {
 				t.Fatalf("phase %d canonical %v: %v", phase, canonical, err)
 			}
-			if err := w.PopLimit(bound); err != nil {
+			if err := w.PopLimit(); err != nil {
 				t.Fatal(err)
 			}
 			replay, err := w.FinishBits(runtime.BitString{})

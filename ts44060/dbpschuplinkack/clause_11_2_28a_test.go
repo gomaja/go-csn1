@@ -177,8 +177,7 @@ func TestClause11228aBoundAndPhase(t *testing.T) {
 			if _, err = r.ReadUint(phase); err != nil {
 				t.Fatal(err)
 			}
-			limit, err := r.PushLimit(n)
-			if err != nil {
+			if err := r.PushLimit(n); err != nil {
 				t.Fatal(err)
 			}
 			v, err := ack.DecodePacketDBPSCHUplinkAckNackMessageContentFrom(r)
@@ -189,7 +188,7 @@ func TestClause11228aBoundAndPhase(t *testing.T) {
 			if r.Position() != phase+n {
 				t.Fatalf("position=%d want %d", r.Position(), phase+n)
 			}
-			if err = r.PopLimit(limit); err != nil {
+			if err := r.PopLimit(); err != nil {
 				t.Fatal(err)
 			}
 			sentinel, err := r.ReadUint(5)
@@ -197,23 +196,16 @@ func TestClause11228aBoundAndPhase(t *testing.T) {
 				t.Fatal("containing limit consumed sentinel")
 			}
 			w := runtime.NewWriter()
-			image := dbpschBytes(bits)
-			received, e := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: image, BitLength: len(bits)}, len(bits), runtime.BitString{}, r.Wire())
-			if e != nil {
-				t.Fatal(e)
-			}
-			w.WithWire(received)
 			if err = w.WriteUint((uint64(1)<<phase)-1, phase); err != nil {
 				t.Fatal(err)
 			}
-			end, err := w.PushLimit(n)
-			if err != nil {
+			if err := w.PushLimit(n); err != nil {
 				t.Fatal(err)
 			}
 			if err = ack.EncodePacketDBPSCHUplinkAckNackMessageContentTo(w, v); err != nil {
 				t.Fatal(err)
 			}
-			if err = w.PopLimit(end); err != nil {
+			if err := w.PopLimit(); err != nil {
 				t.Fatal(err)
 			}
 			if err = w.WriteUint(21, 5); err != nil {
@@ -268,16 +260,13 @@ func TestClause11228aDBPSCHContext(t *testing.T) {
 		}
 		dbpschFields(t, v, 17, 2, 1, 1)
 		w := runtime.NewWriter()
-		received, e := runtime.SealBits(struct{}{}, runtime.BitString{Bytes: wire, BitLength: 184}, 184, runtime.BitString{}, r.Wire())
-		if e != nil {
-			t.Fatal(e)
-		}
-		w.WithWire(received)
-		_, err = w.PushLimit(184)
-		if err != nil {
+		if err := w.PushLimit(184); err != nil {
 			t.Fatal(err)
 		}
 		if err = controlblock.EncodeMessageTo(w, ctx, m, dbpschResolver{}); err != nil {
+			t.Fatal(err)
+		}
+		if err := w.PopLimit(); err != nil {
 			t.Fatal(err)
 		}
 		b, err := w.Bytes()

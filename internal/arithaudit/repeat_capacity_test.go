@@ -78,7 +78,7 @@ func checkRepeatCapacityFixture(t *testing.T, source string, accepted bool) {
 		t.Fatal(err)
 	}
 	checker := &citationChecker{root: root, files: make(map[string]citationFile)}
-	findings, err := ScanSource("generated.go", []byte(source))
+	findings, err := scanProofFixture("generated.go", []byte(source))
 	if err != nil {
 		t.Fatal(err)
 	}

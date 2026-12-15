@@ -34,7 +34,7 @@ func cellPad(prefix string, end int) string {
 	}
 	return prefix
 }
-func cellReader(t *testing.T, bits string, origin, extent int) (*runtime.Reader, int) {
+func cellReader(t *testing.T, bits string, origin, extent int) *runtime.Reader {
 	t.Helper()
 	r, err := runtime.NewChoiceReaderBits(cellBits(bits), len(bits), nil)
 	if err != nil {
@@ -43,11 +43,10 @@ func cellReader(t *testing.T, bits string, origin, extent int) (*runtime.Reader,
 	if _, err = r.ReadUint(origin); err != nil {
 		t.Fatal(err)
 	}
-	old, err := r.PushLimit(extent)
-	if err != nil {
+	if err := r.PushLimit(extent); err != nil {
 		t.Fatal(err)
 	}
-	return r, old
+	return r
 }
 func cellFinish(t *testing.T, w *runtime.Writer, want string) {
 	t.Helper()
@@ -59,7 +58,6 @@ func cellFinish(t *testing.T, w *runtime.Writer, want string) {
 func cellReadStatus(t *testing.T, bits string, extent int) (celldata.PacketSIStatusMessageContent, *runtime.Reader) {
 	t.Helper()
 	var r *runtime.Reader
-	var old int
 	if extent == 170 && len(bits) >= 184 {
 		// TS 44.060 V19.0.0 §§10.0b.2.1, 10.3.2 and 11.2.0.2:
 		// the production CS-1 header leaves the content at absolute bit 14.
@@ -68,8 +66,7 @@ func cellReadStatus(t *testing.T, bits string, extent int) (celldata.PacketSISta
 		if err != nil {
 			t.Fatal(err)
 		}
-		old, err = r.PushLimit(184)
-		if err != nil {
+		if err := r.PushLimit(184); err != nil {
 			t.Fatal(err)
 		}
 		ctx := runtime.RLCMACContext{Direction: runtime.RLCMACUplink, Mode: runtime.RLCMACOrdinary, Channel: runtime.RLCMACPACCH}
@@ -82,7 +79,7 @@ func cellReadStatus(t *testing.T, bits string, extent int) (celldata.PacketSISta
 		}
 		t.Logf("input=%x", cellBits(bits[:184]))
 	} else {
-		r, old = cellReader(t, bits, 14, extent)
+		r = cellReader(t, bits, 14, extent)
 	}
 	v, err := celldata.DecodePacketSIStatusMessageContentFrom(r)
 	if err != nil {
@@ -91,7 +88,7 @@ func cellReadStatus(t *testing.T, bits string, extent int) (celldata.PacketSISta
 	if r.Position() != 14+extent {
 		t.Fatalf("content ended at %d want %d", r.Position(), 14+extent)
 	}
-	if err = r.PopLimit(old); err != nil {
+	if err := r.PopLimit(); err != nil {
 		t.Fatal(err)
 	}
 	return v, r
@@ -162,29 +159,27 @@ func TestClause11217bReceptionStates(t *testing.T) {
 						if v.PSCSISUPPORTChoice.PSCSISUPPORT == nil || v.PSCSISUPPORTChoice.PSCSISUPPORT.PSCSISUPPORT != support || v.PSCSISUPPORTChoice.PSCSISUPPORT.PSRELREQ != request {
 							t.Fatal("release flags lost")
 						}
-						wire, err := runtime.SealBits(v, runtime.BitString{Bytes: cellBits(bits[:184]), BitLength: 184}, 184, runtime.BitString{}, r.Wire())
-						if err != nil {
-							t.Fatal(err)
-						}
 						w := runtime.NewWriter()
-						w.WithWire(wire)
-						if err = w.WriteUint(0x100d, 14); err != nil {
+						if err := w.WriteUint(0x100d, 14); err != nil {
 							t.Fatal(err)
 						}
-						if err = celldata.EncodePacketSIStatusMessageContentTo(w, v); err != nil {
+						if err := celldata.EncodePacketSIStatusMessageContentTo(w, v); err != nil {
 							t.Fatal(err)
 						}
 						cellFinish(t, w, bits[:184])
 						fresh := runtime.Canonical(v)
 						w = runtime.NewWriter()
 						w.WithWire(runtime.CanonicalTo(struct{ Wire runtime.WireInfo }{}, 184).Wire)
-						if _, err = w.PushLimit(184); err != nil {
+						if err := w.PushLimit(184); err != nil {
 							t.Fatal(err)
 						}
-						if err = w.WriteUint(0x100d, 14); err != nil {
+						if err := w.WriteUint(0x100d, 14); err != nil {
 							t.Fatal(err)
 						}
-						if err = celldata.EncodePacketSIStatusMessageContentTo(w, fresh); err != nil {
+						if err := celldata.EncodePacketSIStatusMessageContentTo(w, fresh); err != nil {
+							t.Fatal(err)
+						}
+						if err := w.PopLimit(); err != nil {
 							t.Fatal(err)
 						}
 						cellFinish(t, w, bits[:184])
@@ -211,13 +206,16 @@ func TestClause11217bReceptionStates(t *testing.T) {
 						fresh.BCCHCHANGEMARK = 3
 						w = runtime.NewWriter()
 						w.WithWire(runtime.CanonicalTo(struct{ Wire runtime.WireInfo }{}, 184).Wire)
-						if _, err = w.PushLimit(184); err != nil {
+						if err := w.PushLimit(184); err != nil {
 							t.Fatal(err)
 						}
-						if err = w.WriteUint(0x100d, 14); err != nil {
+						if err := w.WriteUint(0x100d, 14); err != nil {
 							t.Fatal(err)
 						}
-						if err = celldata.EncodePacketSIStatusMessageContentTo(w, fresh); err != nil {
+						if err := celldata.EncodePacketSIStatusMessageContentTo(w, fresh); err != nil {
+							t.Fatal(err)
+						}
+						if err := w.PopLimit(); err != nil {
 							t.Fatal(err)
 						}
 						out, err := w.FinishBits(runtime.BitString{})
@@ -240,7 +238,7 @@ func TestClause11217bReleaseAndEmptyLists(t *testing.T) {
 	base := "01000000" + "001101" + strings.Repeat("0", 13)
 	for _, tail := range []string{"", "0", "010101001110"} {
 		bits := base + tail
-		v, r := cellReadStatus(t, bits, len(bits)-14)
+		v, _ := cellReadStatus(t, bits, len(bits)-14)
 		if len(v.ReceivedSIMessageList.SIMESSAGETYPEGroupList) != 0 || len(v.ReceivedUnknownSIMessageList.SIMESSAGETYPEList) != 0 {
 			t.Fatal("empty lists grew")
 		}
@@ -250,34 +248,29 @@ func TestClause11217bReleaseAndEmptyLists(t *testing.T) {
 		if tail != "" && v.PSCSISUPPORTChoice.NoString == nil {
 			t.Fatal("ignored release tail lost")
 		}
-		wire, err := runtime.SealBits(v, runtime.BitString{Bytes: cellBits(bits), BitLength: len(bits)}, len(bits), runtime.BitString{}, r.Wire())
-		if err != nil {
-			t.Fatal(err)
-		}
 		w := runtime.NewWriter()
-		w.WithWire(wire)
-		if err = w.WriteUint(0x100d, 14); err != nil {
+		if err := w.WriteUint(0x100d, 14); err != nil {
 			t.Fatal(err)
 		}
-		if err = celldata.EncodePacketSIStatusMessageContentTo(w, v); err != nil {
+		if err := celldata.EncodePacketSIStatusMessageContentTo(w, v); err != nil {
 			t.Fatal(err)
 		}
 		cellFinish(t, w, bits)
 	}
 	for n := 0; n < 13; n++ {
 		bits := "01000000" + "001101" + strings.Repeat("0", n)
-		r, _ := cellReader(t, bits, 14, n)
+		r := cellReader(t, bits, 14, n)
 		if _, err := celldata.DecodePacketSIStatusMessageContentFrom(r); err == nil {
 			t.Fatalf("accepted truncated mandatory extent %d", n)
 		}
 	}
 	// A present list item without its type must fail before reading a following sentinel.
 	bits := "01000000" + "001101" + strings.Repeat("0", 9) + "1" + "101"
-	r, old := cellReader(t, bits, 14, 10)
+	r := cellReader(t, bits, 14, 10)
 	if _, err := celldata.DecodePacketSIStatusMessageContentFrom(r); err == nil {
 		t.Fatal("accepted truncated SI type")
 	}
-	if err := r.PopLimit(old); err != nil {
+	if err := r.PopLimit(); err != nil {
 		t.Fatal(err)
 	}
 	if r.Position() > 24 {
@@ -305,13 +298,8 @@ func FuzzClause11217bContent(f *testing.F) {
 		if r.Position() > n {
 			t.Fatal("read outside extent")
 		}
-		wire, err := runtime.SealBits(v, runtime.BitString{Bytes: data, BitLength: n}, r.Position(), runtime.BitString{}, r.Wire())
-		if err != nil {
-			return
-		}
 		w := runtime.NewWriter()
-		w.WithWire(wire)
-		if err = celldata.EncodePacketSIStatusMessageContentTo(w, v); err != nil {
+		if err := celldata.EncodePacketSIStatusMessageContentTo(w, v); err != nil {
 			t.Fatal(err)
 		}
 		out, err := w.FinishBits(runtime.BitString{})
@@ -339,7 +327,7 @@ func TestClause11217bListGrowth(t *testing.T) {
 			t.Fatal("list length")
 		}
 		allocations := testing.AllocsPerRun(1, func() {
-			r, _ := cellReader(t, bits, 14, len(bits)-14)
+			r := cellReader(t, bits, 14, len(bits)-14)
 			if _, err := celldata.DecodePacketSIStatusMessageContentFrom(r); err != nil {
 				panic(err)
 			}

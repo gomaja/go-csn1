@@ -30,11 +30,10 @@ func encodeOctets(w *runtime.Writer,v []uint8)error {
   if bits,received:=w.ReceivedBits();received {if bits<0||bits>1048576||w.Position()<0||w.Position()>bits{return w.ComponentError(runtime.InvalidValue,"Octets",0,fmt.Errorf("invalid received continuation extent"))};remaining=bits-w.Position()} else if target,ok:=w.RemainingCanonicalTarget();ok {remaining=target}
  }
  if remaining<0 {return w.ComponentError(runtime.InvalidValue,"Octets",0,fmt.Errorf("%w: continuation octets require a containing extent",runtime.ErrContextRequired))}
- oldBound,err:=w.PushLimit(remaining)
- if err!=nil{return err}
+ if err:=w.PushLimit(remaining);err!=nil{return err}
  if remaining%8!=0||len(v)!=remaining/8 {return w.LengthBoundError("continuation octets must fill the containing extent")}
  for _,item:=range v {if err:=encodeOctet(w,item);err!=nil{return err}}
- return w.PopLimit(oldBound)
+ return w.PopLimit()
 }`
 
 func TestSenderSequenceSpanProof(t *testing.T) {
@@ -320,9 +319,9 @@ func TestContinuationExtentDifferenceProof(t *testing.T) {
 		{"missing received guard", `if bits<0||bits>1048576||w.Position()<0||w.Position()>bits{return w.ComponentError(runtime.InvalidValue,"Octets",0,fmt.Errorf("invalid received continuation extent"))};`, ``},
 		{"reversed received guard", "w.Position()>bits", "w.Position()<bits"},
 		{"missing upper bound", "bits>1048576||", ""},
-		{"missing physical bound", "oldBound,err:=w.PushLimit(remaining)", "oldBound,err:=unbounded()"},
-		{"unchecked physical bound", "if err!=nil{return err}", ""},
-		{"missing restore", "return w.PopLimit(oldBound)", "return nil"},
+		{"missing physical bound", "err:=w.PushLimit(remaining)", "err:=unbounded()"},
+		{"unchecked physical bound", ";err!=nil{return err}", ";false{return err}"},
+		{"missing restore", "return w.PopLimit()", "return nil"},
 		{"unbounded extent", "w.ReceivedBits()", "unbounded()"},
 		{"unchecked received flag", ";received {", ";true {"},
 		{"missing negative guard", `if remaining<0 {return w.ComponentError(runtime.InvalidValue,"Octets",0,fmt.Errorf("%w: continuation octets require a containing extent",runtime.ErrContextRequired))}`, ``},
@@ -412,11 +411,10 @@ func encodeOctets(w *runtime.Writer,v []uint8)error{
  if target,present:=w.RemainingCanonicalTarget();present&&(remaining<0||target<remaining){remaining=target}
  if remaining<0{if bits,received:=w.ReceivedBits();received{if bits<0||bits>1048576||w.Position()<0||w.Position()>bits{return w.ComponentError(runtime.InvalidValue,"Octets",0,fmt.Errorf("invalid received whole-octet remainder extent"))};remaining=bits-w.Position()}}
  if remaining<0{return fmt.Errorf("%w: whole-octet remainder requires a containing extent",runtime.ErrContextRequired)}
- oldBound,err:=w.PushLimit(remaining/8*8)
- if err!=nil{return err}
+ if err:=w.PushLimit(remaining/8*8);err!=nil{return err}
  if len(v)!=remaining/8{return w.LengthBoundError("whole-octet remainder must fill every complete octet")}
  for _,element:=range v{if err:=encodeOctet(w,element);err!=nil{return err}}
- return w.PopLimit(oldBound)
+ return w.PopLimit()
 }`
 	for _, expression := range []string{"bits - w.Position()", "remaining / 8 * 8"} {
 		for _, tc := range []struct{ name, old, new string }{
@@ -431,9 +429,9 @@ func encodeOctets(w *runtime.Writer,v []uint8)error{
 			{"missing received guard", `if bits<0||bits>1048576||w.Position()<0||w.Position()>bits{return w.ComponentError(runtime.InvalidValue,"Octets",0,fmt.Errorf("invalid received whole-octet remainder extent"))};`, ``},
 			{"reversed received guard", "w.Position()>bits", "w.Position()<bits"},
 			{"missing upper bound", "bits>1048576||", ""},
-			{"missing physical bound", "oldBound,err:=w.PushLimit(remaining/8*8)", "oldBound,err:=unbounded()"},
-			{"unchecked physical bound", "if err!=nil{return err}", ""},
-			{"missing restore", "return w.PopLimit(oldBound)", "return nil"},
+			{"missing physical bound", "err:=w.PushLimit(remaining/8*8)", "err:=unbounded()"},
+			{"unchecked physical bound", ";err!=nil{return err}", ";false{return err}"},
+			{"missing restore", "return w.PopLimit()", "return nil"},
 			{"whole residual bound", "w.PushLimit(remaining/8*8)", "w.PushLimit(remaining)"},
 			{"unbounded extent", "w.ReceivedBits()", "unbounded()"},
 			{"unchecked received flag", ";received{", ";true{"},

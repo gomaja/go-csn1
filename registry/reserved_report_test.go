@@ -108,7 +108,7 @@ func TestNestedGERANCSObservationOrigin(t *testing.T) {
 	if err := r.Enter("Envelope"); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := r.PushLimit(len(raw) * 8); err != nil {
+	if err := r.PushLimit(len(raw) * 8); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := uecapability.DecodeGERANCSFrom(r); err != nil {

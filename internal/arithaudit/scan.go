@@ -2,10 +2,8 @@
 package arithaudit
 
 import (
-	"bytes"
 	"fmt"
 	"go/ast"
-	"go/format"
 	"go/importer"
 	"go/parser"
 	"go/token"
@@ -17,11 +15,12 @@ import (
 )
 
 type Finding struct {
-	File       string
-	Line       int
-	Column     int
-	Kind       string
-	Expression string
+	File                      string
+	Line                      int
+	Column                    int
+	Kind                      string
+	Expression                string
+	Declaration, Proof, Model string
 }
 
 func (f Finding) Key() string {
@@ -30,6 +29,9 @@ func (f Finding) Key() string {
 
 // Signature is stable when another generated function shifts a hit's line.
 func (f Finding) Signature() string {
+	if f.Declaration != "" {
+		return fmt.Sprintf("%s:%s:%s:%s", f.File, f.Declaration, f.Kind, f.Expression)
+	}
 	return fmt.Sprintf("%s:%s:%s", f.File, f.Kind, f.Expression)
 }
 
@@ -48,10 +50,23 @@ func CheckAllowlist(findings []Finding, allowed map[string]Classification) error
 			return fmt.Errorf("unclassified integer operation %s", finding.Key())
 		}
 		seen[signature]++
+		if finding.Proof != "" {
+			if strings.Contains(finding.Proof, "review:") {
+				proof, invariant, ok := strings.Cut(reason, " | ")
+				if !ok || strings.TrimSpace(invariant) == "" {
+					return fmt.Errorf("missing reviewed invariant for %s", finding.Key())
+				}
+				reason = proof
+			}
+			if reason != finding.Proof {
+				return fmt.Errorf("%s (%s): expected %s, resolved %s", finding.Key(), finding.Model, reason, finding.Proof)
+			}
+			continue
+		}
 		if !strings.HasPrefix(reason, "BOUNDED: ") && !strings.HasPrefix(reason, "FIXED: ") && !strings.HasPrefix(reason, "FINDING: ") {
 			return fmt.Errorf("invalid arithmetic classification %s: %s", finding.Key(), reason)
 		}
-		if !checkCitation.MatchString(reason) {
+		if !structuralCitation.MatchString(reason) {
 			return fmt.Errorf("arithmetic classification lacks guard or finding citation %s: %s", finding.Key(), reason)
 		}
 	}
@@ -70,7 +85,7 @@ var integerConversions = map[string]bool{
 }
 
 var wireTemplateName = regexp.MustCompile(`\b(offset|length|count|index|bitPos|bits|total|n)\b`)
-var checkCitation = regexp.MustCompile(`[a-zA-Z0-9_./-]+\.go:[0-9]+`)
+var structuralCitation = regexp.MustCompile("(\\w[.a-zA-Z0-9_/-]*\\.go)#([a-zA-Z0-9_.]+)@([0-9]+) +`([^`]+)`")
 
 func ScanSource(name string, source []byte) ([]Finding, error) {
 	fset := token.NewFileSet()
@@ -78,20 +93,29 @@ func ScanSource(name string, source []byte) ([]Finding, error) {
 	if err != nil {
 		return nil, err
 	}
-	info := &types.Info{Types: make(map[ast.Expr]types.TypeAndValue), Uses: make(map[*ast.Ident]types.Object)}
-	// The scanner can inspect a single file from a multi-file module. Missing
-	// sibling declarations are tolerated; fully resolved expressions still use
-	// go/types, and unresolved ones are treated conservatively below.
-	checker := types.Config{Importer: importer.Default(), Error: func(error) {}}
-	_, _ = checker.Check(file.Name.Name, fset, []*ast.File{file}, info)
+	var out []Finding
+	for _, arch := range []string{"386", "amd64"} {
+		info := typeInfo()
+		checker := types.Config{Importer: importer.Default(), Sizes: types.SizesFor("gc", arch)}
+		if _, err := checker.Check(file.Name.Name, fset, []*ast.File{file}, info); err != nil {
+			return nil, err
+		}
+		findings, err := scanTyped(name, fset, file, info, checker.Sizes)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, findings...)
+	}
+	return mergeModels(out)
+}
+
+// scanPublication preserves the existing generated inventory and its
+// dedicated grammar proofs until the next publication.
+func scanPublication(name string, fset *token.FileSet, file *ast.File, info *types.Info) []Finding {
 	var findings []Finding
 	add := func(node ast.Node, kind string) {
-		var buf bytes.Buffer
-		if err := format.Node(&buf, fset, node); err != nil {
-			return
-		}
 		position := fset.Position(node.Pos())
-		findings = append(findings, Finding{File: name, Line: position.Line, Column: position.Column, Kind: kind, Expression: buf.String()})
+		findings = append(findings, Finding{File: name, Line: position.Line, Column: position.Column, Kind: kind, Expression: printed(fset, node)})
 	}
 	for _, declaration := range file.Decls {
 		fn, ok := declaration.(*ast.FuncDecl)
@@ -173,7 +197,7 @@ func ScanSource(name string, source []byte) ([]Finding, error) {
 		}
 		return findings[i].Expression < findings[j].Expression
 	})
-	return findings, nil
+	return findings
 }
 
 func isDecoderName(name string) bool {
@@ -186,11 +210,14 @@ func isDecoderName(name string) bool {
 }
 
 func integerExpr(info *types.Info, expr ast.Expr) bool {
+	if info == nil {
+		return true
+	}
 	if tv, ok := info.Types[expr]; ok && tv.Type != nil {
 		basic, ok := tv.Type.Underlying().(*types.Basic)
 		return ok && basic.Info()&types.IsInteger != 0
 	}
-	return true // unresolved imports or sibling declarations must not hide a hit
+	return info == nil
 }
 
 func hasWireSource(expr ast.Expr) bool {

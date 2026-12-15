@@ -103,7 +103,7 @@ func TestPSI14CCCHCompleteDistributionBlock(t *testing.T) {
 		}
 		return padding.EncodePaddingBitsTo(w, tail)
 	}
-	psiEqualBits(t, psiEncode(t, framed, v, raw, 184, rd), raw, 184)
+	psiEqualBits(t, psiEncode(t, framed, v, 184, false), raw, 184)
 	tail = runtime.Canonical(tail)
-	psiEqualBits(t, psiEncode(t, framed, runtime.Canonical(v), raw, 184, nil), raw, 184)
+	psiEqualBits(t, psiEncode(t, framed, runtime.Canonical(v), 184, true), raw, 184)
 }

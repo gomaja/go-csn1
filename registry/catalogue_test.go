@@ -105,7 +105,7 @@ func TestContextDescriptorOperations(t *testing.T) {
 			prefixed := append([]byte{0xff}, raw...)
 			r := runtime.NewReader(prefixed)
 			_, _ = r.ReadUint(8)
-			if _, err := r.PushLimit(160); err != nil {
+			if err := r.PushLimit(160); err != nil {
 				t.Fatal(err)
 			}
 			nested, err := d.DecodeFromWithContext(r, acs)

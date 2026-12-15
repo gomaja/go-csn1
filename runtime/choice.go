@@ -43,34 +43,28 @@ var deferredFailures = sync.Pool{New: func() any {
 	return f
 }}
 
-// Opaque scoped handles never expose pooled memory, even after reuse. Use
-// ChoiceErrors.Keep to obtain an ordinary error before inspection or escape.
-func (*deferredFailure) Error() string {
-	panic("CSN.1 opaque choice diagnostic: call ChoiceErrors.Keep before inspection")
-}
-func (*deferredFailure) Unwrap() error {
-	panic("CSN.1 opaque choice diagnostic: call ChoiceErrors.Keep before inspection")
-}
-func (*deferredFailure) Is(error) bool {
-	panic("CSN.1 opaque choice diagnostic: call ChoiceErrors.Keep before inspection")
-}
-func (*deferredFailure) As(any) bool {
-	panic("CSN.1 opaque choice diagnostic: call ChoiceErrors.Keep before inspection")
-}
+// A scoped diagnostic must never expose recycled state. Formatting an alias
+// before Keep or after Release always yields the same safe placeholder.
+func (*deferredFailure) Error() string { return "CSN.1 scoped diagnostic (use ChoiceErrors.Keep)" }
 
 func releaseFailure(f *deferredFailure) {
+	f.reset()
+	deferredFailures.Put(f)
+}
+
+func (f *deferredFailure) reset() {
 	// Every acquired entry starts zeroed beyond pathLen, and capture only
 	// writes this prefix. Clear just the owned span so rejected arms do not
 	// scan the full nesting-limit array through the GC write barrier.
 	// TS 24.007 V20.0.0 Annex B §B.1.1.3 preserves the captured context.
 	clear(f.path[:f.pathLen])
-	clear(f.frames)
-	f.frames = f.frames[:0]
+	clear(f.frames[:cap(f.frames)])
+	clear(f.inlineFrames[:])
+	f.frames = f.inlineFrames[:0]
 	f.cause = DecodeError{}
 	f.width, f.pathLen = 0, -1
 	f.lh, f.tracked = false, false
 	f.next = nil
-	deferredFailures.Put(f)
 }
 
 // Track retains a trial error until the choice is resolved. Ordinary errors
@@ -110,6 +104,7 @@ func (c *ChoiceErrors) Release() {
 			// Fork collectors own immutable diagnostic prefixes. Releasing this
 			// reference drops uncommitted events; commits retain their own prefix.
 			r.collector = nil
+			r.bounds, r.limits = nil, nil
 			choiceReaders.Put(r)
 		}
 	}()
@@ -244,18 +239,10 @@ func (c *ChoiceErrors) Fork(r *Reader) *Reader { return r.Fork() }
 // must remain unchanged during the trial, and the trial must not be copied by
 // value. Use Reader.Fork to obtain an independent snapshot.
 //
-// Failures are opaque scoped handles: Error, Is, As and Unwrap always panic,
-// including after Release and pool reuse. Track each failure and use Keep
-// before inspection or return. Only DeferOperation, DeferIndex,
-// DeferReaderPath, PreferTruncation, IsReservedAlternative, IsRegionSyntaxError and
-// IsLHPositionUndefined may inspect them inside the active scope. Neither a
-// reader nor an opaque handle may be used by these operations after Release.
-// Read-only trial state after Release is undefined. Set, ForkScoped and Commit
-// refuse a released trial until its pooled reader is acquired again.
-// Keep consumes its input handle; that handle is dead after Keep or Release.
-// Track and Keep detect a handle still in the pool, but cannot detect reuse
-// after another trial acquires it. Never format or wrap a scoped failure before Keep: fmt
-// recovers its Error panic and prints a %!v(PANIC=Error method: ...) marker.
+// Scoped diagnostics are opaque until Keep. Track failures, and use Keep
+// before returning or inspecting the selected failure. Standard error
+// inspection of an opaque handle does not read pooled memory. Reader state
+// is undefined after Release. Never reuse consumed handles.
 // TS 24.007 V20.0.0 Annex B §§B.1.1.3-B.1.1.5.
 func (c *ChoiceErrors) ForkScoped(r *Reader) *Reader {
 	r.checkTrialIdentity()
@@ -269,14 +256,7 @@ func (c *ChoiceErrors) ForkScoped(r *Reader) *Reader {
 	*state = choiceTrial{base: r, next: c.readers, values: state.values, pathFloor: len(r.path), reader: fork}
 	fork.trial, c.readers = state, fork
 	fork.pathShared = false
-	if r.collector != nil {
-		c := r.collector.observationCollector()
-		fork.observationStart = int32(len(c.observations))
-		fork.observationDropped = c.dropped
-		if r.collector.receiver != nil {
-			fork.collector = r.collector.forkReceiver()
-		}
-	}
+	fork.collector = r.collector.fork()
 	fork.wire.Spare, fork.wire.Padding, fork.wire.Terminal = clipWireBits(fork.wire.Spare, fork.wire.Padding, fork.wire.Terminal)
 	return fork
 }
@@ -521,7 +501,7 @@ func IsReservedAlternative(err error) bool {
 	} else {
 		cause = decodeCause(err)
 	}
-	return cause != nil && cause.Kind == InvalidValue && (cause.Detail == "reserved CSN.1 alternative" || cause.Detail == "value reserved by source table")
+	return cause != nil && cause.Kind == ReservedAlternative
 }
 
 func choiceFailurePosition(err error) (ErrorKind, int, bool) {

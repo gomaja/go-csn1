@@ -99,15 +99,14 @@ func TestECChannelQualityReportExtent(t *testing.T) {
 	for mask := range 4 {
 		wire, n := ecReportVector(mask, 63, 1)
 		r := runtime.NewReader(append(append([]byte(nil), wire...), 0xa5))
-		old, err := r.PushLimit(n)
-		if err != nil {
+		if err := r.PushLimit(n); err != nil {
 			t.Fatal(err)
 		}
 		v, err := DecodeECChannelQualityReportIEFrom(r)
 		if err != nil || r.Position() != n || v.CVALUE != 63 {
 			t.Fatalf("extent %d %+v %v", r.Position(), v, err)
 		}
-		if err := r.PopLimit(old); err != nil {
+		if err := r.PopLimit(); err != nil {
 			t.Fatal(err)
 		}
 		sentinel, err := r.ReadUint(8)
@@ -116,7 +115,7 @@ func TestECChannelQualityReportExtent(t *testing.T) {
 		}
 		for cut := range n {
 			short := runtime.NewReader(wire)
-			if _, err := short.PushLimit(cut); err != nil {
+			if err := short.PushLimit(cut); err != nil {
 				t.Fatal(err)
 			}
 			if _, err := DecodeECChannelQualityReportIEFrom(short); err == nil {

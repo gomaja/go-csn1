@@ -46,8 +46,7 @@ func TestClause12_5_5(t *testing.T) {
 					if _, err := r.ReadUint(phase); err != nil {
 						t.Fatal(err)
 					}
-					old, err := r.PushLimit(len(body))
-					if err != nil {
+					if err := r.PushLimit(len(body)); err != nil {
 						t.Fatal(err)
 					}
 					v, err := DecodePDCHPairsDescriptionIEFrom(r)
@@ -72,7 +71,7 @@ func TestClause12_5_5(t *testing.T) {
 							t.Fatalf("typed fields %+v want %+v", got, want)
 						}
 					}
-					if err := r.PopLimit(old); err != nil {
+					if err := r.PopLimit(); err != nil {
 						t.Fatal(err)
 					}
 					sentinel, err := r.ReadUint(3)
@@ -307,7 +306,7 @@ func TestPDCHReservedArmIntegrity(t *testing.T) {
 				arm.Ignored = nil
 			}
 			w := runtime.NewWriter()
-			if _, err := w.PushLimit(8); err != nil {
+			if err := w.PushLimit(8); err != nil {
 				t.Fatal(err)
 			}
 			err = EncodePDCHPairsDescriptionIETo(w, v)

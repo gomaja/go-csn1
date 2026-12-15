@@ -16,7 +16,7 @@ func TestDesignationErrorLabels(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			region, err := r.ReadErrorRegion(ErrorLabel(name), -1, Source{Standard: "TS 44.060", Version: "19.0.0", Clause: "11.1.2"})
+			region, err := r.ReadErrorRegion(testSite(ErrorLabel(name), Source{Standard: "TS 44.060", Version: "19.0.0", Clause: "11.1.2"}), -1)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -25,7 +25,7 @@ func TestDesignationErrorLabels(t *testing.T) {
 				t.Fatalf("report: %+v", report)
 			}
 			w := NewWriter()
-			if err := w.WriteErrorRegion(region); err != nil {
+			if err := w.WriteErrorRegion((region).Site(), region); err != nil {
 				t.Fatal(err)
 			}
 			out, err := w.FinishBits(BitString{})
@@ -35,7 +35,7 @@ func TestDesignationErrorLabels(t *testing.T) {
 		})
 	}
 	for _, name := range []string{"", "Unknown error", "PDCH pairs configuration Error", "Frequency Parameters Error"} {
-		if _, err := NewReader(nil).ReadErrorRegion(ErrorLabel(name), 0, Source{}); err == nil {
+		if _, err := NewReader(nil).ReadErrorRegion(testSite(ErrorLabel(name), Source{}), 0); err == nil {
 			t.Fatalf("unregistered label %q accepted", name)
 		}
 	}

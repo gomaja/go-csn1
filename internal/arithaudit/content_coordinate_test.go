@@ -26,7 +26,7 @@ func coordinateFindings(t *testing.T, source string) (*citationChecker, []Findin
 	if err := os.WriteFile(filepath.Join(root, "sample", "generated.go"), []byte(source), 0600); err != nil {
 		t.Fatal(err)
 	}
-	findings, err := ScanSource("sample/generated.go", []byte(source))
+	findings, err := scanProofFixture("sample/generated.go", []byte(source))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -200,5 +200,40 @@ func TestGeneratedContentInputOffsetActual(t *testing.T) {
 	}
 	if checked == 0 {
 		t.Fatal("actual generated offset missing")
+	}
+}
+
+func TestGeneratedEMRComponentGuard(t *testing.T) {
+	const source = `package sample
+import "github.com/gomaja/go-csn1/runtime"
+func readPACKETENHANCEDMEASUREMENTREPORTMessageContentComponent(r *runtime.Reader) (PACKETENHANCEDMEASUREMENTREPORTMessageContent, error) {
+	if r.Position()%8 != 6 { return PACKETENHANCEDMEASUREMENTREPORTMessageContent{}, nil }
+	if r.Remaining() > 170 {
+		return PACKETENHANCEDMEASUREMENTREPORTMessageContent{}, &runtime.DecodeError{Kind: runtime.Limit, Offset: r.Position() + 170, Detail: "PACKETENHANCEDMEASUREMENTREPORTMessageContent exceeds 170 bits"}
+	}
+	return PACKETENHANCEDMEASUREMENTREPORTMessageContent{}, nil
+}`
+	for _, tc := range []struct{ name, old, replacement string }{
+		{name: "checked component"},
+		{"unrelated reader", "r.Remaining()", "other.Remaining()"},
+		{"reader replaced", "return PACKETENHANCEDMEASUREMENTREPORTMessageContent{}, &", "r = other; return PACKETENHANCEDMEASUREMENTREPORTMessageContent{}, &"},
+		{"offset before check", "if r.Remaining()", "_ = r.Position() + 170; if r.Remaining()"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			text := strings.Replace(source, tc.old, tc.replacement, 1)
+			c, findings := coordinateFindings(t, text)
+			checked := 0
+			for _, f := range findings {
+				if f.Expression == "r.Position() + 170" {
+					checked++
+					if err := c.checkGeneratedResidual(f); (err == nil) != (tc.old == "") {
+						t.Fatalf("offset proof: %v", err)
+					}
+				}
+			}
+			if checked == 0 {
+				t.Fatal("missing offset")
+			}
+		})
 	}
 }

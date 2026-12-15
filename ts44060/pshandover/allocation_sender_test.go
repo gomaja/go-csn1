@@ -33,7 +33,7 @@ func TestAllocationSenderRefusals(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if _, err := r.PushLimit(len(witness.Bits)); err != nil {
+			if err := r.PushLimit(len(witness.Bits)); err != nil {
 				t.Fatal(err)
 			}
 			v, err := DecodePSHandoverRadioResourcesIEFrom(r)

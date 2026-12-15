@@ -51,7 +51,7 @@ func TestClause1128bUplinkContent(t *testing.T) {
 				fresh := runtime.Canonical(v)
 				w := runtime.NewWriter()
 				w.WithWire(runtime.CanonicalTo(struct{ Wire runtime.WireInfo }{}, 184).Wire)
-				if _, err = w.PushLimit(184); err != nil {
+				if err := w.PushLimit(184); err != nil {
 					t.Fatal(err)
 				}
 				if err = w.WriteUint(0x40, 8); err != nil {
@@ -63,6 +63,9 @@ func TestClause1128bUplinkContent(t *testing.T) {
 				if err = controlmessages.EncodePacketUplinkDummyControlBlockMessageContentTo(w, fresh); err != nil {
 					t.Fatal(err)
 				}
+				if err := w.PopLimit(); err != nil {
+					t.Fatal(err)
+				}
 				out, err := w.FinishBits(runtime.BitString{})
 				if err != nil || out.BitLength != 184 || !bytes.Equal(out.Bytes, data) {
 					t.Fatalf("canonical %x/%d %v", out.Bytes, out.BitLength, err)
@@ -70,7 +73,7 @@ func TestClause1128bUplinkContent(t *testing.T) {
 				fresh.TLLIGRNTI ^= 1
 				ew := runtime.NewWriter()
 				ew.WithWire(runtime.CanonicalTo(struct{ Wire runtime.WireInfo }{}, 184).Wire)
-				if _, err = ew.PushLimit(184); err != nil {
+				if err := ew.PushLimit(184); err != nil {
 					t.Fatal(err)
 				}
 				if err = ew.WriteUint(0x40, 8); err != nil {
@@ -80,6 +83,9 @@ func TestClause1128bUplinkContent(t *testing.T) {
 					t.Fatal(err)
 				}
 				if err = controlmessages.EncodePacketUplinkDummyControlBlockMessageContentTo(ew, fresh); err != nil {
+					t.Fatal(err)
+				}
+				if err := ew.PopLimit(); err != nil {
 					t.Fatal(err)
 				}
 				out, err = ew.FinishBits(runtime.BitString{})
