@@ -7,8 +7,7 @@ import (
 
 // ValueWire captures only the received facts added since start, a Fork of this
 // reader taken after before was obtained from Wire. It never includes bytes
-// beyond the active enclosing limit. start is consumed while capturing the
-// image; the original reader position remains at its semantic boundary.
+// beyond the active enclosing limit. Both readers remain at their original positions.
 func (r *Reader) ValueWire(start *Reader, before WireInfo, includeTail bool) (WireInfo, error) {
 	if err := r.Check(); err != nil {
 		return WireInfo{}, err
@@ -51,13 +50,10 @@ func (r *Reader) ValueWire(start *Reader, before WireInfo, includeTail bool) (Wi
 	if tail.BitLength > maxBits-consumed {
 		return r.valueWireFailure("value tail exceeds runtime bit limit")
 	}
-	image, err := start.ReadBitString(consumed + tail.BitLength)
-	if err != nil {
-		return WireInfo{}, err
+	if consumed+tail.BitLength > start.Remaining() {
+		return r.valueWireFailure("value extends beyond initial bound")
 	}
-	wire = Seal(struct{}{}, image.Bytes, consumed, tail, wire)
-	wire.TransmittedBits = consumed + tail.BitLength
-	return wire, nil
+	return sealExtent(consumed+tail.BitLength, consumed, tail, wire)
 }
 
 // valueCountDelta shares the identical map-prefix copy used for both received

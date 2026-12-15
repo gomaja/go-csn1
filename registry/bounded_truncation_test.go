@@ -339,7 +339,7 @@ func TestBoundErrorOffsets(t *testing.T) {
 	}
 	rng := rand.New(rand.NewSource(3536))
 	kinds := map[runtime.BoundKind]int{}
-	for _, d := range sampleDescriptors(t, descriptors(), "direct-probe-order.tsv") {
+	for _, d := range sampleDescriptors(t, publishedDescriptors(), "direct-probe-order.tsv") {
 		for range rounds {
 			wire := make([]byte, rng.Intn(41))
 			rng.Read(wire)
@@ -359,7 +359,7 @@ func TestBoundErrorOffsets(t *testing.T) {
 func FuzzBoundErrorOffsets(f *testing.F) {
 	f.Add(uint16(0), int64(1), []byte{0x82, 0, 0, 0x08})
 	f.Add(uint16(100), int64(2), bytes.Repeat([]byte{0x2b}, 20))
-	definitions := sampleDescriptors(f, descriptors(), "direct-probe-order.tsv")
+	definitions := sampleDescriptors(f, publishedDescriptors(), "direct-probe-order.tsv")
 	f.Fuzz(func(t *testing.T, index uint16, seed int64, wire []byte) {
 		if len(wire) > 50 {
 			return
@@ -506,7 +506,7 @@ func TestWholeOctetRemainderBoundConflictIsTyped(t *testing.T) {
 			if err := w.WriteUint(0, 14); err != nil {
 				t.Fatal(err)
 			}
-			if _, err := w.PushLimit(10); err != nil {
+			if err := w.PushLimit(10); err != nil {
 				t.Fatal(err)
 			}
 			value := celldata.PacketServingCellSIMessageContent{
@@ -519,6 +519,9 @@ func TestWholeOctetRemainderBoundConflictIsTyped(t *testing.T) {
 			}
 			err := celldata.EncodePacketServingCellSIMessageContentTo(w, value)
 			if count == 1 {
+				if err := w.PopLimit(); err != nil {
+					t.Fatal(err)
+				}
 				image, finishErr := w.FinishBits(runtime.BitString{})
 				if err != nil || finishErr != nil || image.BitLength != 24 {
 					t.Fatalf("matching complete octet: %d bits, encode=%v finish=%v", image.BitLength, err, finishErr)

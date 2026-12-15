@@ -36,7 +36,7 @@ func containerCanonicalLengthSeed(t *testing.T, d runtime.Descriptor) (any, bool
 			}
 		}
 		r := sourceReader(t, d, data)
-		if _, err := r.PushLimit(len(bits)); err != nil {
+		if err := r.PushLimit(len(bits)); err != nil {
 			t.Fatal(err)
 		}
 		value, err := d.DecodeFrom(r)
@@ -50,7 +50,7 @@ func containerCanonicalLengthSeed(t *testing.T, d runtime.Descriptor) (any, bool
 
 func TestContainerCanonicalLengthWitnesses(t *testing.T) {
 	count := 0
-	for _, d := range descriptors() {
+	for _, d := range publishedDescriptors() {
 		value, ok := containerCanonicalLengthSeed(t, d)
 		if !ok {
 			continue
@@ -70,7 +70,7 @@ func TestContainerCanonicalLengthWitnesses(t *testing.T) {
 
 func TestProbeCanonicalContainers(t *testing.T) {
 	count := 0
-	for _, d := range descriptors() {
+	for _, d := range publishedDescriptors() {
 		if d.Standard != "TS 44.060" || d.Clause != "11.2.9e" && d.Clause != "11.2.17a" {
 			continue
 		}
@@ -103,7 +103,7 @@ func TestProbeCanonicalContainers(t *testing.T) {
 
 func TestProbeCanonicalContainerRefusalsStayNarrow(t *testing.T) {
 	var definition runtime.Descriptor
-	for _, d := range descriptors() {
+	for _, d := range publishedDescriptors() {
 		if d.Clause == "11.2.9e" && d.Name == "Container repetition struct" {
 			definition = d
 			break

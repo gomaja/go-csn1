@@ -314,7 +314,7 @@ func TestExpressionTableOwnershipAndValidation(t *testing.T) {
 		t.Fatal("accepted oversized output")
 	}
 	f := ctx.functions["q"]
-	if _, err := NewExpressionContext([]*ExpressionFunction{f, f}, nil); err == nil {
+	if _, err := NewExpressionContext([]*ExpressionFunction{&f, &f}, nil); err == nil {
 		t.Fatal("duplicate function")
 	}
 	if _, err := NewExpressionContext([]*ExpressionFunction{nil}, nil); err == nil {

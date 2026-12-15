@@ -161,7 +161,7 @@ func paddingLimitSample(t *testing.T, d runtime.Descriptor) (any, []byte) {
 		// TS 44.018 V19.0.0 §10.5.2.16 supplies this preceding field.
 		r := runtime.NewReader(nil)
 		r.Set("Length of frequency parameters", 0)
-		if _, err := r.PushLimit(0); err != nil {
+		if err := r.PushLimit(0); err != nil {
 			t.Fatal(err)
 		}
 		v, err := d.DecodeFrom(r)

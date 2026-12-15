@@ -98,11 +98,12 @@ type Descriptor struct {
 type ErrorKind string
 
 const (
-	Truncated     ErrorKind = "truncated"
-	InvalidBranch ErrorKind = "invalid-branch"
-	InvalidValue  ErrorKind = "invalid-value"
-	Limit         ErrorKind = "limit"
-	InvalidSchema ErrorKind = "invalid-schema"
+	Truncated           ErrorKind = "truncated"
+	InvalidBranch       ErrorKind = "invalid-branch"
+	ReservedAlternative ErrorKind = "reserved-alternative"
+	InvalidValue        ErrorKind = "invalid-value"
+	Limit               ErrorKind = "limit"
+	InvalidSchema       ErrorKind = "invalid-schema"
 )
 
 type DecodeError struct {

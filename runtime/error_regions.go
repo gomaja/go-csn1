@@ -3,6 +3,7 @@ package runtime
 import (
 	"bytes"
 	"errors"
+	"slices"
 	"strings"
 )
 
@@ -45,6 +46,31 @@ func (label ErrorLabel) valid() bool {
 	return false
 }
 
+// ErrorRegionSite identifies a published production and the full sequence
+// of grammar components to its error arm. Components are opaque strings,
+// including any embedded slashes. Offsets belong to the received value.
+type ErrorRegionSite struct {
+	Standard, Version, Clause, Definition, Context string
+	Source                                         Source
+	Components                                     []string
+	Label                                          ErrorLabel
+}
+
+func (s ErrorRegionSite) valid() bool {
+	if !s.Label.valid() || s.Standard == "" || s.Version == "" || s.Clause == "" || s.Definition == "" || s.Source.Standard == "" || s.Source.Version == "" || s.Source.Clause == "" || len(s.Components) == 0 || len(s.Components) > 128 {
+		return false
+	}
+	for _, part := range s.Components {
+		if part == "" {
+			return false
+		}
+	}
+	return true
+}
+func (s ErrorRegionSite) same(t ErrorRegionSite) bool {
+	return s.Standard == t.Standard && s.Version == t.Version && s.Clause == t.Clause && s.Definition == t.Definition && s.Context == t.Context && s.Source == t.Source && s.Label == t.Label && slices.Equal(s.Components, t.Components)
+}
+
 // ErrorRegion is an owned error-arm value. Location.BitOffset identifies the
 // end of the accepted enclosing prefix; Bits retains only the selected arm.
 // The generated value retains its accepted typed prefix separately. A received
@@ -62,7 +88,8 @@ type ErrorRegion struct {
 // public fields. It exists only for a received error arm, including an empty
 // one (TS 44.060 V19.0.0 §§11.1.2–11.1.3).
 type errorRegionReceipt struct {
-	label     ErrorLabel
+	site      ErrorRegionSite
+	parent    []string
 	location  Location
 	bits      [128]byte
 	larger    []byte
@@ -92,12 +119,13 @@ type ReceiverReport struct {
 // subsequent fields available. Selection and region nesting belong to the
 // generated decoder. TS 44.060 V19.0.0 §§11.1.2–11.1.3 preserve correctly
 // recognized prefixes and interpret the selected error label.
-func (r *Reader) ReadErrorRegion(label ErrorLabel, width int, source Source) (ErrorRegion, error) {
+func (r *Reader) ReadErrorRegion(site ErrorRegionSite, width int) (ErrorRegion, error) {
+	label, source := site.Label, site.Source
 	if err := r.Check(); err != nil {
 		return ErrorRegion{}, err
 	}
-	if !label.valid() {
-		return ErrorRegion{}, r.fail(InvalidSchema, "unknown receiver error label")
+	if !site.valid() {
+		return ErrorRegion{}, r.fail(InvalidSchema, "invalid receiver error site")
 	}
 	if width < -1 {
 		return ErrorRegion{}, r.fail(InvalidSchema, "invalid receiver error-region width")
@@ -117,7 +145,12 @@ func (r *Reader) ReadErrorRegion(label ErrorLabel, width int, source Source) (Er
 		return ErrorRegion{}, err
 	}
 	region := ErrorRegion{Label: label, Location: Location{Path: strings.Join(r.path, "/"), BitOffset: start, Width: width, Source: source}, Bits: bits}
-	region.received = errorRegionReceipt{label: label, location: region.Location, bitLength: bits.BitLength, octets: len(bits.Bytes), present: true}
+	site.Components = slices.Clone(site.Components)
+	parent := r.path
+	if len(parent) > 0 {
+		parent = parent[:len(parent)-1]
+	}
+	region.received = errorRegionReceipt{site: site, parent: slices.Clone(parent), location: region.Location, bitLength: bits.BitLength, octets: len(bits.Bytes), present: true}
 	if len(bits.Bytes) <= len(region.received.bits) {
 		copy(region.received.bits[:], bits.Bytes)
 	} else {
@@ -127,22 +160,25 @@ func (r *Reader) ReadErrorRegion(label ErrorLabel, width int, source Source) (Er
 	return region, nil
 }
 
-// WriteErrorRegion replays the owned bits of a selected receiver error arm.
-// A canonical sender must instead construct a source-valid semantic arm.
-func (w *Writer) WriteErrorRegion(region ErrorRegion) error {
+// Site returns a detached copy of the captured grammar identity.
+// A generated encoder supplies its own expected site independently.
+func (region ErrorRegion) Site() ErrorRegionSite {
+	site := region.received.site
+	site.Components = slices.Clone(site.Components)
+	return site
+}
+
+// WriteErrorRegion replays an unedited arm at its expected site and parent.
+func (w *Writer) WriteErrorRegion(site ErrorRegionSite, region ErrorRegion) error {
 	receipt := &region.received
 	receivedBits := receipt.larger
 	if receivedBits == nil {
 		receivedBits = receipt.bits[:receipt.octets]
 	}
-	parentPath := ""
-	if end := strings.LastIndexByte(receipt.location.Path, '/'); end >= 0 {
-		parentPath = receipt.location.Path[:end]
-	}
 	// The region decoder enters its own scope; its encoder uses the parent.
 	// TS 44.060 V19.0.0 §11.1.3.2 applies an error label at the
 	// received position. Prefix edits may move its bits, but not its path.
-	if w.Canonical() || !receipt.present || parentPath != w.path || receipt.label != region.Label || receipt.location != region.Location || receipt.bitLength != region.Bits.BitLength || !bytes.Equal(receivedBits, region.Bits.Bytes) {
+	if w.Canonical() || !receipt.present || !receipt.site.same(site) || !slices.Equal(receipt.parent, w.components) || site.Label != region.Label || receipt.location != region.Location || receipt.bitLength != region.Bits.BitLength || !bytes.Equal(receivedBits, region.Bits.Bytes) {
 		return w.operationFailure(errors.New("receiver error region was not received or was edited"), 0, InvalidValue)
 	}
 	if !region.Label.valid() || region.Location.Width != region.Bits.BitLength {
@@ -182,12 +218,11 @@ type receiverSnapshot struct {
 	dropped        uint64
 }
 
-type receiverBudget struct{ limit, visits, pathBudget, pathUsed int }
+type receiverBudget struct{ limit, events, visits, pathBudget, pathUsed int }
 
 type receiverState struct {
-	current, checkpoint receiverSnapshot
-	budget              *receiverBudget
-	reserved            *Collector
+	current receiverSnapshot
+	budget  *receiverBudget
 }
 
 // NewReceiverCollector enables receiver diagnostics as well as the independent
@@ -195,37 +230,8 @@ type receiverState struct {
 // Complete or discard every fork before taking either report or reusing it.
 func NewReceiverCollector() *Collector {
 	c := new(Collector)
-	c.receiver = &receiverState{reserved: c, budget: new(receiverBudget)}
+	c.receiver = &receiverState{budget: new(receiverBudget)}
 	return c
-}
-
-func (c *Collector) observationCollector() *Collector {
-	if c.receiver != nil {
-		return c.receiver.reserved
-	}
-	return c
-}
-
-func (c *Collector) forkReceiver() *Collector {
-	slot := new(struct {
-		collector Collector
-		state     receiverState
-	})
-	slot.state = *c.receiver
-	slot.state.checkpoint = slot.state.current
-	slot.collector.receiver = &slot.state
-	return &slot.collector
-}
-
-func (r *Reader) commitReceiver(other *Reader) {
-	c := r.collector
-	state := other.collector.receiver.current
-	start, dropped := r.observationStart, r.observationDropped
-	other.observationStart = -1
-	*r = *other
-	r.collector = c
-	c.receiver.current = state
-	r.observationStart, r.observationDropped = start, dropped
 }
 
 // TakeReceiverReport copies immutable committed locations into owned slices and
@@ -254,9 +260,9 @@ func (c *Collector) TakeReceiverReport() ReceiverReport {
 		}
 	}
 	state.current = receiverSnapshot{}
-	state.checkpoint = receiverSnapshot{}
+
 	if state.budget != nil {
-		state.budget = &receiverBudget{limit: state.budget.limit, pathBudget: state.budget.pathBudget}
+		state.budget.visits, state.budget.pathUsed = 0, 0
 	}
 	return report
 }
@@ -267,15 +273,16 @@ func (r *Reader) recordReceiver(label ErrorLabel, offset, width int, source Sour
 	}
 	state := r.collector.receiver
 	budget := state.budget
-	// The root constructor supplies the input bound through the existing
-	// reserved collector counters; only this opt-in path initializes diagnostics.
-	budget.limit = int(state.reserved.eventLimit) + 128
-	budget.pathBudget = budget.limit * 128
+
 	if budget.visits >= budget.limit {
 		state.current.dropped++
 		return
 	}
 	budget.visits++
+	if state.current.regions+state.current.fills >= budget.events {
+		state.current.dropped++
+		return
+	}
 	path, ok := r.receiverPath(field, budget)
 	if !ok {
 		state.current.dropped++
@@ -291,7 +298,7 @@ func (r *Reader) recordReceiver(label ErrorLabel, offset, width int, source Sour
 }
 
 func (r *Reader) receiverPath(field []string, budget *receiverBudget) (string, bool) {
-	c := r.collector.observationCollector()
+	c := r.collector
 	if len(field) > 1 || c.indexDepth > 128 {
 		return "", false
 	}

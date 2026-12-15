@@ -31,7 +31,7 @@ func TestLookupIndexStorageBound(t *testing.T) {
 	const count = 1024
 	entries := make([]runtime.Descriptor, count)
 	for i := range entries {
-		entries[i] = runtime.Descriptor{Standard: "synthetic", Version: "1", Clause: fmt.Sprint(i), Name: fmt.Sprint(i)}
+		entries[i] = withCodecs(runtime.Descriptor{Standard: "synthetic", Version: "1", Clause: fmt.Sprint(i), Name: fmt.Sprint(i)})
 	}
 	goruntime.GC()
 	var before, after goruntime.MemStats
@@ -122,6 +122,7 @@ func TestRegistryConcurrentFirstUse(t *testing.T) {
 
 func TestSourceOriginUsesCatalogue(t *testing.T) {
 	entry := runtime.Descriptor{Standard: "synthetic", Version: "1", Clause: "1", Name: "Value", SourceOrigin: 14}
+	entry = withCodecs(entry)
 	installLookupCatalogue(t, []runtime.Descriptor{entry})
 	entry.SourceOrigin = 0
 	if got := SourceOrigin(entry); got != 14 {

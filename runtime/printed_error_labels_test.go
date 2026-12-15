@@ -35,7 +35,7 @@ func TestPrintedErrorLabelsReplay(t *testing.T) {
 						if err = r.Enter("Body"); err != nil {
 							t.Fatal(err)
 						}
-						region, err := r.ReadErrorRegion(label, width, fillSource)
+						region, err := r.ReadErrorRegion(testSite(label, fillSource), width)
 						if err != nil {
 							t.Fatal(err)
 						}
@@ -64,7 +64,7 @@ func TestPrintedErrorLabelsReplay(t *testing.T) {
 						if err = w.WriteUint(prefix, phase); err != nil {
 							t.Fatal(err)
 						}
-						if err = w.WriteErrorRegion(region); err != nil {
+						if err = w.WriteErrorRegion((region).Site(), region); err != nil {
 							t.Fatal(err)
 						}
 						if err = w.WriteUint(suffix, suffixWidth); err != nil {
@@ -97,7 +97,7 @@ func TestPrintedErrorLabelsRefuseNearMisses(t *testing.T) {
 		t.Run(string(label), func(t *testing.T) {
 			c := NewReceiverCollector()
 			r := NewReaderWithCollector([]byte{0x80}, c)
-			_, err := r.ReadErrorRegion(label, 1, fillSource)
+			_, err := r.ReadErrorRegion(testSite(label, fillSource), 1)
 			var decode *DecodeError
 			if !errors.As(err, &decode) || decode.Kind != InvalidSchema {
 				t.Fatalf("read accepted unknown label %q: %v", label, err)
@@ -106,7 +106,7 @@ func TestPrintedErrorLabelsRefuseNearMisses(t *testing.T) {
 				t.Fatal("invalid label consumed or reported bits")
 			}
 			w := NewWriter()
-			err = w.WriteErrorRegion(ErrorRegion{Label: label, Location: Location{Width: 1}, Bits: BitString{Bytes: []byte{0x80}, BitLength: 1}})
+			err = w.WriteErrorRegion(testSite(label, fillSource), ErrorRegion{Label: label, Location: Location{Width: 1}, Bits: BitString{Bytes: []byte{0x80}, BitLength: 1}})
 			var operation *OperationError
 			if !errors.As(err, &operation) || operation.Kind != InvalidValue {
 				t.Fatalf("write accepted unknown label %q: %v", label, err)

@@ -105,7 +105,7 @@ func emrOriginFixtureFindings(t *testing.T, source, sibling string) (*citationCh
 			t.Fatal(err)
 		}
 	}
-	findings, err := ScanSource("sample/generated.go", []byte(source))
+	findings, err := scanProofFixture("sample/generated.go", []byte(source))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -221,7 +221,7 @@ func TestGeneratedEMROriginPublishedHelpers(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	findings, err := ScanSource(path, contents)
+	findings, err := scanProofFixture(path, contents)
 	if err != nil {
 		t.Fatal(err)
 	}

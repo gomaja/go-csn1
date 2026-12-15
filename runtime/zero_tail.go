@@ -10,7 +10,7 @@ func (r *Reader) AllRemainingZero() bool {
 	if r.Check() != nil {
 		return false
 	}
-	for position := r.pos; position < r.end; position++ {
+	for position := r.pos - r.origin; position < r.end-r.origin; position++ {
 		if r.data[position/8]&(1<<uint(7-position%8)) != 0 {
 			return false
 		}

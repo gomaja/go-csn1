@@ -52,25 +52,7 @@ func (m ReassembledMessage) NewReader(c *runtime.Collector) (*runtime.Reader, er
 	if m.OriginBits < 0 || m.OriginBits > 32 || m.BitLength < 0 || m.BitLength > 9*176 {
 		return nil, invalidHeader("invalid reassembled message coordinates")
 	}
-	w := runtime.NewWriter()
-	if err := w.WriteUint(0, m.OriginBits); err != nil {
-		return nil, err
-	}
-	if err := w.WriteBitString(m.BitString, m.BitLength); err != nil {
-		return nil, err
-	}
-	bits, err := w.FinishBits(runtime.BitString{})
-	if err != nil {
-		return nil, err
-	}
-	r, err := runtime.NewReaderBits(bits.Bytes, bits.BitLength, c)
-	if err != nil {
-		return nil, err
-	}
-	if _, err = r.ReadUint(m.OriginBits); err != nil {
-		return nil, err
-	}
-	return r, nil
+	return runtime.NewReaderBitsAt(m.Bytes, m.BitLength, m.OriginBits, c)
 }
 
 func segmentFailure(block, offset int, clause, detail string) error {
@@ -106,37 +88,27 @@ func segmentationMaximum(ctx runtime.RLCMACContext, clause string, blocks int) (
 	return 2, nil // §9.1.12a: extended segmentation requires explicit permission.
 }
 
-// Reassemble concatenates an ordered complete set for one message. The caller
+// Concatenate mechanically joins an ordered complete set for one message. The caller
 // groups blocks by radio transaction and PDCH (§9.1.12b). This function neither
 // sorts nor deduplicates; missing, repeated, out-of-order or mixed-RTI blocks
 // return located errors. At most nine 176-bit downlink fields or one 304-bit uplink field are examined.
 // Filler is retained: only the message codec can identify its semantic end.
 // No timer, acknowledgement, polling, TFI admission or eviction is performed.
-func Reassemble(ctx runtime.RLCMACContext, clause string, segments []Segment) (ReassembledMessage, error) {
+func Concatenate(ctx runtime.RLCMACContext, segments []Segment) (ReassembledMessage, error) {
 	var zero ReassembledMessage
 	if err := ctx.Validate(); err != nil {
 		return zero, err
 	}
-	if clause == "" {
-		return zero, &runtime.ContextRequiredError{Standard: "TS 44.060 V19.0.0", Clause: "9.1.12a", Name: "message clause"}
-	}
 	if len(segments) == 0 || len(segments) > 9 {
 		return zero, segmentFailure(0, 0, "9.1.12a", "expected one to nine complete blocks")
 	}
-	maximum, err := segmentationMaximum(ctx, clause, len(segments))
-	if err != nil {
-		return zero, err
-	}
-	if len(segments) > maximum {
-		return zero, segmentFailure(0, 0, clause, "segmentation exceeds this message's source permission")
+	if len(segments) > 1 && ctx.Direction == runtime.RLCMACUplink || len(segments) > 2 && ctx.Mode == runtime.RLCMACEC {
+		return zero, segmentFailure(0, 0, "9.1.12a", "invalid segment count for carrier")
 	}
 	for i, s := range segments {
-		if s.Format == CS3 && clause != "11.2.48" {
-			return zero, segmentFailure(i, 0, "10.3", "CS-3 control contents are defined only for §11.2.48")
-		}
 		capacity, err := segmentCapacity(ctx, s)
 		if err != nil {
-			return zero, segmentFailure(i, 0, "10.3", err.Error())
+			return zero, &SegmentError{Block: i, Clause: "10.3", Detail: err.Error(), Cause: err}
 		}
 		if s.Contents.BitLength != capacity || len(s.Contents.Bytes) != (capacity+7)/8 {
 			return zero, segmentFailure(i, 0, "10.0b.2.1", "contents must contain the exact block field including final filler")
@@ -280,8 +252,15 @@ func checkSequence(i, count int, c, first *ControlHeader) error {
 	if i == count-1 {
 		want = 1
 	}
-	if c.Extension == nil || c.Extension.RBSNe != uint64(i-1) || c.Extension.FSe != want {
-		return segmentFailure(i, 0, "10.4.12b", "RBSNe/FSe does not match complete ordered sequence")
+	extension := 8
+	if c.Address != nil {
+		extension = 16
+	}
+	if c.Extension == nil || c.Extension.RBSNe != uint64(i-1) {
+		return segmentFailure(i, extension, "10.4.12b", "unexpected RBSNe")
+	}
+	if c.Extension.FSe != want {
+		return segmentFailure(i, extension+3, "10.4.9e", "unexpected FSe")
 	}
 	return nil
 }
@@ -301,8 +280,11 @@ func checkECSequence(i, count int, e *ECExtendedHeader) error {
 	if i == count-1 {
 		wantFS = 1
 	}
-	if e.RBSN != wantRBSN || e.FS != wantFS {
-		return segmentFailure(i, 6, "10.4.12a", "EC RBSN/FS does not match complete sequence")
+	if e.RBSN != wantRBSN {
+		return segmentFailure(i, 6, "10.4.12a", "unexpected EC RBSN")
+	}
+	if e.FS != wantFS {
+		return segmentFailure(i, 7, "10.4.9b", "unexpected EC FS")
 	}
 	return nil
 }

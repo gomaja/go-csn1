@@ -82,13 +82,16 @@ func TestContainingCutTotality(t *testing.T) {
 			w.WithWire(v.Wire)
 			v.Wire = runtime.WireInfo{}
 			w.Set("DLDC_configuration", 0)
-			if _, err := w.PushLimit(184); err != nil {
+			if err := w.PushLimit(184); err != nil {
 				return nil, err
 			}
 			if err := w.WriteLiteral("01000000001000"); err != nil {
 				return nil, err
 			}
 			if err := ackmessages.EncodeEGPRSPacketDownlinkAckNackMessageContentTo(w, v); err != nil {
+				return nil, err
+			}
+			if err := w.PopLimit(); err != nil {
 				return nil, err
 			}
 			out, err := w.FinishBits(runtime.BitString{})
@@ -130,7 +133,7 @@ func sweepContainingCuts[P, E any](t *testing.T, input func(int, int) runtime.Bi
 		if err != nil {
 			t.Fatal(err)
 		}
-		if _, err := r.PushLimit(data.BitLength); err != nil {
+		if err := r.PushLimit(data.BitLength); err != nil {
 			t.Fatal(err)
 		}
 		v, err := decode(r)
@@ -143,7 +146,7 @@ func sweepContainingCuts[P, E any](t *testing.T, input func(int, int) runtime.Bi
 			if err != nil {
 				t.Fatal(err)
 			}
-			if _, err := r.PushLimit(n); err != nil {
+			if err := r.PushLimit(n); err != nil {
 				t.Fatal(err)
 			}
 			ext, err := extensionDecode(r)

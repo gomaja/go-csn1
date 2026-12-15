@@ -37,7 +37,7 @@ func canonicalDLDCDescriptor(d runtime.Descriptor, dual uint64) (runtime.Descrip
 		if _, err = r.ReadUint(14); err != nil {
 			return runtime.Decoded[ackmessages.EGPRSPacketDownlinkAckNackMessageContent]{}, err
 		}
-		if _, err := r.PushLimit(len(wire) * 8); err != nil {
+		if err := r.PushLimit(len(wire) * 8); err != nil {
 			return runtime.Decoded[ackmessages.EGPRSPacketDownlinkAckNackMessageContent]{}, err
 		}
 		r.Set("DLDC_configuration", dual)
@@ -60,23 +60,18 @@ func canonicalDLDCDescriptor(d runtime.Descriptor, dual uint64) (runtime.Descrip
 		probe := runtime.NewWriter()
 		probe.WithWire(v.Wire)
 		w := runtime.NewWriter()
+		if target, present := probe.RemainingCanonicalTarget(); present {
+			v = runtime.CanonicalTo(v, target+14)
+		}
+		if probe.Canonical() {
+			w.WithWire(v.Wire)
+		}
 		if err := w.WriteUint(0, 14); err != nil {
 			return nil, err
 		}
 		w.Set("DLDC_configuration", dual)
-		if target, present := probe.RemainingCanonicalTarget(); present {
-			v = runtime.CanonicalTo(v, target+14)
-			w.WithWire(v.Wire)
-			if err := ackmessages.EncodeEGPRSPacketDownlinkAckNackMessageContentTo(w, v); err != nil {
-				return nil, err
-			}
-		} else {
-			if probe.Canonical() {
-				w.WithWire(v.Wire)
-			}
-			if err := ackmessages.EncodeEGPRSPacketDownlinkAckNackMessageContentTo(w, v); err != nil {
-				return nil, err
-			}
+		if err := ackmessages.EncodeEGPRSPacketDownlinkAckNackMessageContentTo(w, v); err != nil {
+			return nil, err
 		}
 		if err := w.PadMinimum(40, false); err != nil {
 			return nil, err
@@ -138,7 +133,7 @@ func canonicalDLDCFallbackWitness(dual uint64) (ackmessages.EGPRSPacketDownlinkA
 
 func TestCanonicalApplicationContextProbes(t *testing.T) {
 	var d runtime.Descriptor
-	for _, candidate := range descriptors() {
+	for _, candidate := range publishedDescriptors() {
 		if _, ok := canonicalDLDCDescriptor(candidate, 0); ok {
 			d = candidate
 			break

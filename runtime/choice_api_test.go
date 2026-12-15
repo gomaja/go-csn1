@@ -182,37 +182,19 @@ func TestChoiceErrorCanBeInspectedBeforeKeep(t *testing.T) {
 	}
 }
 
-func TestChoiceOpaqueDiagnosticsAlwaysRefuseInspection(t *testing.T) {
-	prior := goruntime.GOMAXPROCS(1)
-	defer goruntime.GOMAXPROCS(prior)
+func TestChoiceScopedDiagnosticsSafeInspection(t *testing.T) {
 	r := NewReader(nil)
 	var trials ChoiceErrors
-	a := trials.ForkScoped(r)
-	_, err := a.ReadUint(1)
+	arm := trials.ForkScoped(r)
+	_, err := arm.ReadUint(1)
 	trials.Track(err)
-	inspect := func(stage string) {
-		t.Helper()
-		for name, call := range map[string]func(){"text": func() { _ = err.Error() }, "is": func() { _ = errors.Is(err, ErrLHPositionUndefined) }, "as": func() { var de *DecodeError; _ = errors.As(err, &de) }, "unwrap": func() { _ = errors.Unwrap(err) }} {
-			t.Run(stage+"/"+name, func(t *testing.T) {
-				defer func() {
-					if recover() == nil {
-						t.Fatal("opaque handle inspected")
-					}
-				}()
-				call()
-			})
+	for range 2 {
+		var de *DecodeError
+		if err.Error() == "" || errors.Is(err, ErrLHPositionUndefined) || errors.As(err, &de) || errors.Unwrap(err) != nil {
+			t.Fatal("exposed pooled diagnostic")
 		}
+		trials.Release()
 	}
-	inspect("active")
-	trials.Release()
-	// The original alias must still refuse inspection when its slot is live
-	// again. A released bit on the recycled object cannot provide that property.
-	var replacement ChoiceErrors
-	b := replacement.ForkScoped(r)
-	_, fresh := b.ReadUint(2)
-	replacement.Track(fresh)
-	defer replacement.Release()
-	inspect("reused")
 }
 
 func TestChoicePublicErrorFirstInspectionAfterRelease(t *testing.T) {
@@ -286,7 +268,7 @@ func TestChoicePredicatesAndMixedTruncationKeepSemantics(t *testing.T) {
 	var trials ChoiceErrors
 	defer trials.Release()
 	a := trials.ForkScoped(r)
-	reserved := a.Error(InvalidValue, "reserved CSN.1 alternative")
+	reserved := a.Error(ReservedAlternative, "reserved CSN.1 alternative")
 	trials.Track(reserved)
 	if !IsReservedAlternative(reserved) || !IsReservedAlternative(trials.Keep(r, reserved)) {
 		t.Fatal("lost reserved predicate")
@@ -403,7 +385,7 @@ func TestChoiceCommitRejectsCopiedTrial(t *testing.T) {
 	}
 }
 
-func TestChoiceOpaqueFormattingPrintsPanicMarker(t *testing.T) {
+func TestChoiceOpaqueFormattingSafe(t *testing.T) {
 	r := NewReader(nil)
 	var trials ChoiceErrors
 	defer trials.Release()
@@ -411,8 +393,8 @@ func TestChoiceOpaqueFormattingPrintsPanicMarker(t *testing.T) {
 	_, handle := arm.ReadUint(1)
 	trials.Track(handle)
 	for _, text := range []string{fmt.Sprintf("%v", handle), fmt.Errorf("ctx: %w", handle).Error()} {
-		if !strings.Contains(text, "%!v(PANIC=Error method: CSN.1 opaque choice diagnostic") {
-			t.Fatalf("missing panic marker: %s", text)
+		if !strings.Contains(text, "CSN.1 scoped diagnostic") {
+			t.Fatalf("unexpected diagnostic: %s", text)
 		}
 	}
 }
@@ -428,5 +410,25 @@ func TestChoiceKeepAcceptsLiveEmptyKind(t *testing.T) {
 	var cause *DecodeError
 	if !errors.As(kept, &cause) || cause.Kind != "" || cause.Detail != "custom diagnostic" {
 		t.Fatal("live custom diagnostic rejected")
+	}
+}
+
+func TestDeferredFailureReleasesBothBackings(t *testing.T) {
+	var f deferredFailure
+	f.frames = f.inlineFrames[:0]
+	for range 512 {
+		f.frames = append(f.frames, deferredFrame{operation: "decode", path: "nested"})
+	}
+	grown := f.frames
+	f.reset()
+	if len(f.frames) != 0 || cap(f.frames) != len(f.inlineFrames) || &f.frames[:1][0] != &f.inlineFrames[0] {
+		t.Fatal("retained grown frames")
+	}
+	for _, frames := range [][]deferredFrame{f.inlineFrames[:], grown} {
+		for _, frame := range frames {
+			if frame.operation != "" || frame.path != "" {
+				t.Fatal("retained diagnostic")
+			}
+		}
 	}
 }

@@ -15,7 +15,7 @@ func TestCanonicalPaddingFillsEnclosingExtent(t *testing.T) {
 		if err := w.WriteUint(0, 11); err != nil {
 			t.Fatal(err)
 		}
-		old, err := w.PushLimit(160)
+		err := w.PushLimit(160)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -28,7 +28,7 @@ func TestCanonicalPaddingFillsEnclosingExtent(t *testing.T) {
 		if w.Position() != 171 {
 			t.Fatalf("target=%t: filled to %d, want 171", target, w.Position())
 		}
-		if err = w.PopLimit(old); err != nil {
+		if err = w.PopLimit(); err != nil {
 			t.Fatal(err)
 		}
 		if err = w.WriteLiteral("10101"); err != nil {
@@ -64,7 +64,7 @@ func TestCanonicalPaddingRetainsReceivedBits(t *testing.T) {
 func TestCanonicalPaddingRespectsShorterTarget(t *testing.T) {
 	w := NewWriter()
 	w.WithWire(WireInfo{canonical: true, targetSet: true, targetBits: 8})
-	if _, err := w.PushLimit(16); err != nil {
+	if err := w.PushLimit(16); err != nil {
 		t.Fatal(err)
 	}
 	err := w.WritePadding()

@@ -18,8 +18,8 @@ func TestWriterErrorPaths(t *testing.T) {
 		{"bit string", func(w *Writer) error { return w.WriteBitString(BitString{}, 1) }, "invalid bit string width", 0, 1},
 		{"unbounded length", func(w *Writer) error { return w.LengthBoundError("content missing") }, "content missing: no enclosing length-delimited value", 0, 0},
 		{"length field", func(w *Writer) error { return w.LengthFieldError("Later", -1, "missing") }, "length field of -1 octets outside encoded bit limit", 0, 0},
-		{"invalid fixed value", func(w *Writer) error { _, err := w.PushLimit(-1); return err }, "fixed value outside encoded bit limit", 0, 0},
-		{"invalid enclosing value", func(w *Writer) error { return w.PopLimit(-2) }, "invalid enclosing fixed value", 0, 0},
+		{"invalid fixed value", func(w *Writer) error { err := w.PushLimit(-1); return err }, "fixed value outside encoded bit limit", 0, 0},
+		{"invalid enclosing value", func(w *Writer) error { return w.PopLimit() }, "invalid enclosing fixed value", 0, 0},
 		{"nesting", func(w *Writer) error { w.depth = 128; return w.Enter("Child") }, "encode nesting limit", 0, 0},
 		{"logical bit limit", func(w *Writer) error { w.virtual = -1; _, err := w.logicalPosition(); return err }, "encoded bit limit exceeded", 0, 0},
 		{"put bit limit", func(w *Writer) error { w.bits = maxBits; return w.put(0) }, "encoded bit limit exceeded", maxBits, 0},
@@ -32,7 +32,6 @@ func TestWriterErrorPaths(t *testing.T) {
 		}, "invalid fallback mark", 0, 0},
 		{"ignored width", func(w *Writer) error { return w.WriteIgnoredFixed(-1) }, "ignored field width outside 0..64", 0, 0},
 		{"spare count", func(w *Writer) error {
-			w.WithWire(WireInfo{SpareCounts: map[string][]int{"Root/Field": {-1}}})
 			w.SpareCount("Root/Field")
 			_, err := w.Bytes()
 			return err
@@ -42,6 +41,9 @@ func TestWriterErrorPaths(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			w := NewWriter()
+			if tt.name == "spare count" {
+				w.WithWire(WireInfo{SpareCounts: map[string][]int{"Root/Field": {-1}}})
+			}
 			if err := w.Enter("Root"); err != nil {
 				t.Fatal(err)
 			}
@@ -56,7 +58,14 @@ func TestWriterErrorPaths(t *testing.T) {
 			if op.Location.Path != "Root/Field" || op.Location.BitOffset != tt.offset || op.Location.Width != tt.width {
 				t.Fatalf("location: %+v", op.Location)
 			}
-			want := fmt.Sprintf("CSN.1 encode invalid-value at bit %d in Root/Field: %s", tt.offset, tt.detail)
+			kind := InvalidValue
+			switch tt.name {
+			case "invalid fixed value", "ignored width":
+				kind = InvalidSchema
+			case "nesting", "logical bit limit", "put bit limit":
+				kind = Limit
+			}
+			want := fmt.Sprintf("CSN.1 encode %s at bit %d in Root/Field: %s", kind, tt.offset, tt.detail)
 			t.Logf("MESSAGE\t%s\t%s", tt.name, err)
 			if err.Error() != want {
 				t.Fatalf("got %q want %q", err, want)

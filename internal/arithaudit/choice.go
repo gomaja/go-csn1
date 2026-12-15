@@ -9,14 +9,17 @@ import (
 
 // CheckGeneratedChoiceCounters proves the emitted choice counters are local
 // zero-based sums over a finite number of static alternatives. The generator
-// emits one conditional increment per arm: csn1/gen/direct.go:1759 `matches++`
-// and csn1/gen/direct.go:1799 `if v.%s!=nil{count++};`.
+// emits one conditional increment per arm: csn1/gen/direct.go#directGenerator.emitCompleteNode@1 `matches++`
+// and csn1/gen/direct.go#directGenerator.emitCompleteNode@1 `if v.%s!=nil{count++};`.
 func CheckGeneratedChoiceCounters(name string, source []byte) (int, error) {
 	set := token.NewFileSet()
 	file, err := parser.ParseFile(set, name, source, 0)
 	if err != nil {
 		return 0, err
 	}
+	return checkChoiceAST(name, file)
+}
+func checkChoiceAST(name string, file *ast.File) (int, error) {
 	total := 0
 	for _, declaration := range file.Decls {
 		fn, ok := declaration.(*ast.FuncDecl)

@@ -1,4 +1,4 @@
-package runtime_test
+package registry_test
 
 import (
 	"bytes"

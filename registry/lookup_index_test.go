@@ -215,6 +215,9 @@ func TestLookupUnsortedAndSeparatedKeys(t *testing.T) {
 		{Standard: "a\x00b", Version: "1", Clause: "c", Name: "d"},
 		{Standard: "a", Version: "1", Clause: "b", Name: "c\x00d"},
 	}
+	for i := range entries {
+		entries[i] = withCodecs(entries[i])
+	}
 	installLookupCatalogue(t, entries)
 	for _, d := range entries {
 		got, ge := Lookup(d.Standard, d.Name)

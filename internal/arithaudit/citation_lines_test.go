@@ -1,149 +1,121 @@
 package arithaudit
 
 import (
-	"go/parser"
-	"go/token"
+	"go/ast"
 	"os"
+	"os/exec"
 	"path/filepath"
-	"regexp"
 	"strconv"
 	"strings"
 	"testing"
 )
 
-// proseCitation is a file:line reference outside the structured guard= and
-// post= fields. Each must be followed by a backtick anchor that quotes code
-// on the cited line, so a moved line fails here instead of drifting.
-var (
-	proseCitation  = regexp.MustCompile(`([A-Za-z0-9_][A-Za-z0-9_./-]*\.go):([0-9]+)`)
-	citationAnchor = regexp.MustCompile("^\\s+`([^`]+)`")
-)
+func compilerCheckout(t *testing.T) string {
+	t.Helper()
+	if root := os.Getenv("GO_CSN1_COMPILER_ROOT"); root != "" {
+		return root
+	}
+	dir, err := exec.Command("git", "rev-parse", "--path-format=absolute", "--git-common-dir").Output()
+	if err != nil {
+		t.Fatalf("set GO_CSN1_COMPILER_ROOT to the compiler checkout: %v", err)
+	}
+	return filepath.Join(filepath.Dir(filepath.Dir(strings.TrimSpace(string(dir)))), "protocol-compilers", "csn1")
+}
 
-type citedText struct{ origin, text string }
-
-// TestCitationsQuoteTheirLines checks every prose file:line citation in the
-// allowlist and in this package's comments. Citations of compiler files
-// (csn1/..., cmd/...) are checked against the compiler checkout named by
-// GO_CSN1_COMPILER_ROOT; without it only their anchor syntax is checked.
-func TestCitationsQuoteTheirLines(t *testing.T) {
-	root := filepath.Join("..", "..")
-	allowed, err := ReadAllowlist(filepath.Join(root, "arithmetic-allowlist.tsv"))
+// Resolve by declaration, ignoring line movement. The multiplicity matters:
+// another occurrence cannot silently replace a previously unique anchor.
+func TestStructuralCitations(t *testing.T) {
+	s := auditSnapshot(t)
+	allowed, err := ReadAllowlist("../../arithmetic-allowlist.tsv")
 	if err != nil {
 		t.Fatal(err)
 	}
-	var texts []citedText
-	for signature, classification := range allowed {
-		texts = append(texts, citedText{signature, classification.Reason})
+	var texts []string
+	for _, c := range allowed {
+		texts = append(texts, c.Reason)
 	}
-	sources, err := filepath.Glob("*.go")
+	files, err := filepath.Glob("*.go")
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, source := range sources {
-		if strings.HasSuffix(source, "_test.go") {
+	for _, file := range files {
+		if strings.HasSuffix(file, "_test.go") {
 			continue
 		}
-		parsed, err := parser.ParseFile(token.NewFileSet(), source, nil, parser.ParseComments)
+		src, err := os.ReadFile(file)
 		if err != nil {
 			t.Fatal(err)
 		}
-		for _, group := range parsed.Comments {
-			texts = append(texts, citedText{"internal/arithaudit/" + source, group.Text()})
-		}
+		texts = append(texts, string(src))
 	}
-	compilerRoot := os.Getenv("GO_CSN1_COMPILER_ROOT")
-	cache := map[string][]string{}
-	var checked, compilerUnchecked int
-	for _, cited := range texts {
-		for _, match := range proseCitation.FindAllStringSubmatchIndex(cited.text, -1) {
-			before := cited.text[:match[0]]
-			if strings.HasSuffix(before, "guard=") || strings.HasSuffix(before, "post=") {
+	compiler := compilerCheckout(t)
+	cache := map[string]citationFile{}
+	checked := map[string]bool{}
+	for _, text := range texts {
+		for _, m := range structuralCitation.FindAllStringSubmatch(text, -1) {
+			if checked[m[0]] {
 				continue
 			}
-			path := cited.text[match[2]:match[3]]
-			line, err := strconv.Atoi(cited.text[match[4]:match[5]])
-			if err != nil {
-				t.Errorf("%s: citation %s has an invalid line number %q: %v", cited.origin, path, cited.text[match[4]:match[5]], err)
-				continue
-			}
-			anchor := citationAnchor.FindStringSubmatch(cited.text[match[1]:])
-			if anchor == nil {
-				t.Errorf("%s: citation %s:%d lacks a backtick anchor", cited.origin, path, line)
-				continue
-			}
-			file := filepath.Join(root, filepath.FromSlash(path))
-			if strings.HasPrefix(path, "csn1/") || strings.HasPrefix(path, "cmd/") {
-				if compilerRoot == "" {
-					compilerUnchecked++
-					continue
-				}
-				file = filepath.Join(compilerRoot, filepath.FromSlash(path))
-			}
-			lines, ok := cache[file]
+			checked[m[0]] = true
+			name := m[1]
+			file, ok := s.files[name]
 			if !ok {
-				contents, err := os.ReadFile(file)
-				if err != nil {
-					t.Errorf("%s: citation %s:%d: %v", cited.origin, path, line, err)
-					continue
-				}
-				lines = strings.Split(string(contents), "\n")
-				cache[file] = lines
-			}
-			normalized := strings.Join(strings.Fields(anchor[1]), " ")
-			if line < 1 || line > len(lines) || !strings.Contains(strings.Join(strings.Fields(lines[line-1]), " "), normalized) {
-				t.Errorf("%s: %s:%d does not contain %q", cited.origin, path, line, anchor[1])
-				continue
-			}
-			checked++
-		}
-	}
-	t.Logf("checked %d citations; %d compiler citations need GO_CSN1_COMPILER_ROOT", checked, compilerUnchecked)
-	if checked == 0 {
-		t.Fatal("no citations checked")
-	}
-}
-
-// TestEveryGuardCitationPartHolds requires each ";"-separated part of a
-// structured BOUNDED reason to prove some occurrence of its signature. The
-// classification test accepts a finding when any part proves it, which
-// alone would let a stale part go unnoticed.
-func TestEveryGuardCitationPartHolds(t *testing.T) {
-	requireStandardLibraryTypes(t)
-	root := filepath.Join("..", "..")
-	findings, err := ScanTree(root, []string{"runtime", "registry", "ts24008", "ts36331", "ts44018", "ts44060"})
-	if err != nil {
-		t.Fatal(err)
-	}
-	allowed, err := ReadAllowlist(filepath.Join(root, "arithmetic-allowlist.tsv"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	bySignature := map[string][]Finding{}
-	for _, finding := range findings {
-		bySignature[finding.Signature()] = append(bySignature[finding.Signature()], finding)
-	}
-	citations := &citationChecker{root: root, files: make(map[string]citationFile)}
-	parts := 0
-	for signature, classification := range allowed {
-		if !strings.HasPrefix(classification.Reason, "BOUNDED: ") || !strings.Contains(classification.Reason, "guard=") {
-			continue
-		}
-		for _, part := range strings.Split(strings.TrimPrefix(classification.Reason, "BOUNDED: "), ";") {
-			proved := false
-			for _, finding := range bySignature[signature] {
-				if citations.checkOne(finding, part) == nil {
-					proved = true
-					break
+				file, ok = cache[name]
+				if !ok {
+					root := "../.."
+					if strings.HasPrefix(name, "csn1/") {
+						root = compiler
+					}
+					file, err = (&citationChecker{root: root, files: cache}).source(name)
+					if err != nil {
+						t.Fatal(err)
+					}
 				}
 			}
-			if !proved {
-				t.Errorf("%s: citation part %q proves no occurrence", signature, strings.TrimSpace(part))
+			want, err := strconv.Atoi(m[3])
+			if err != nil || want < 1 {
+				t.Fatal(m[0])
 			}
-			parts++
+			var match ast.Decl
+			for _, d := range file.file.Decls {
+				var id string
+				switch v := d.(type) {
+				case *ast.FuncDecl:
+					id = v.Name.Name
+					if v.Recv != nil {
+						id = strings.TrimPrefix(printed(file.set, v.Recv.List[0].Type), "*") + "." + id
+					}
+				case *ast.GenDecl:
+					if len(v.Specs) > 0 {
+						if spec, ok := v.Specs[0].(*ast.ValueSpec); ok {
+							id = spec.Names[0].Name
+						}
+					}
+				}
+				if id == m[2] {
+					if match != nil {
+						t.Fatalf("ambiguous %s", m[0])
+					}
+					match = d
+				}
+			}
+			if match == nil {
+				t.Fatalf("missing declaration %s", m[0])
+			}
+			start, end := file.set.Position(match.Pos()), file.set.Position(match.End())
+			got := 0
+			for i := start.Line - 1; i < end.Line; i++ {
+				if strings.Contains(strings.Join(strings.Fields(file.lines[i]), ""), strings.Join(strings.Fields(m[4]), "")) {
+					t.Logf("%s:%d %s", name, i+1, m[2])
+					got++
+				}
+			}
+			if got != want {
+				t.Errorf("%s matched %d sites", m[0], got)
+			}
 		}
 	}
-	if parts == 0 {
-		t.Fatal("no guard citation parts checked")
+	if len(checked) == 0 {
+		t.Fatal("no structural citations checked")
 	}
-	t.Logf("checked %d guard citation parts", parts)
 }

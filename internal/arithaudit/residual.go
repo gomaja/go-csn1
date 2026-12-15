@@ -249,7 +249,7 @@ func (c *citationChecker) checkGeneratedResidual(f Finding) error {
 }
 
 // checkGeneratedRepeatCapacity pins the complete block emitted by
-// protocol-compilers 7cf6e2b7 csn1/gen/direct.go:32 `capacity=max(capacity,r.Remaining()/%d+1)`. Remaining is bounded
+// protocol-compilers 7cf6e2b7 csn1/gen/direct.go#directGenerator.repeatCapacity@1 `capacity=max(capacity,r.Remaining()/%d+1)`. Remaining is bounded
 // by the runtime input bit limit; a positive literal divisor and one successor
 // fit host int. The allocation stays clamped to a reviewed count, after the
 // first successful item, and never uses inferred zero bits to size capacity.

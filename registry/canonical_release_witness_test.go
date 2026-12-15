@@ -26,7 +26,7 @@ func canonicalReleaseImportedErrors(t *testing.T, d runtime.Descriptor, record f
 	if _, err := r.ReadUint(14); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := r.PushLimit(27); err != nil {
+	if err := r.PushLimit(27); err != nil {
 		t.Fatal(err)
 	}
 	root, err := packetcsreleaseindication.DecodePacketCSReleaseMessageContentFrom(r)
@@ -41,7 +41,7 @@ func canonicalReleaseImportedErrors(t *testing.T, d runtime.Descriptor, record f
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := bitmapReader.PushLimit(43); err != nil {
+	if err := bitmapReader.PushLimit(43); err != nil {
 		t.Fatal(err)
 	}
 	original, err := egprsmode2.DecodeEGPRSMode2IEFrom(bitmapReader)
@@ -146,7 +146,7 @@ func canonicalReleaseUnfilledError(t *testing.T, d runtime.Descriptor, record fu
 	if _, err := r.ReadUint(14); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := r.PushLimit(20); err != nil {
+	if err := r.PushLimit(20); err != nil {
 		t.Fatal(err)
 	}
 	v, err := packetcsreleaseindication.DecodePacketCSReleaseMessageContentFrom(r)

@@ -34,8 +34,9 @@ func DecodeAccessBurst(data []byte, significantBits int) (AccessBurst, error) {
 // bits cleared. A body codec must separately establish its access-format rule.
 func EncodeAccessBurst(burst AccessBurst) (runtime.BitString, error) {
 	if burst.Bits.BitLength != 8 && burst.Bits.BitLength != 11 && burst.Bits.BitLength != 30 {
-		return runtime.BitString{}, invalidHeader("access burst must have 8, 11 or 30 significant bits (TS 44.060 §10.0b.2.1; TS 45.003 §4.6.2.1)")
+		return runtime.BitString{}, encodeHeaderError(runtime.NewWriter(), "AccessBurst", 0, "access burst must have 8, 11 or 30 significant bits (TS 44.060 §10.0b.2.1; TS 45.003 §4.6.2.1)")
 	}
+	burst.Bits.Bytes = burst.Bits.Bytes[:min(len(burst.Bits.Bytes), (burst.Bits.BitLength+7)/8)]
 	w := runtime.NewWriter()
 	if err := w.WriteBitString(burst.Bits, burst.Bits.BitLength); err != nil {
 		return runtime.BitString{}, err

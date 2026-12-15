@@ -47,7 +47,7 @@ func handoverAllocationSenderWitnesses(t *testing.T) {
 		if e != nil {
 			t.Fatal(e)
 		}
-		if _, e = r.PushLimit(len(bits)); e != nil {
+		if e = r.PushLimit(len(bits)); e != nil {
 			t.Fatal(e)
 		}
 		v, e := pshandover.DecodePSHandoverRadioResourcesIEFrom(r)

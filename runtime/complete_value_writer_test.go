@@ -37,7 +37,7 @@ func TestWithCompleteWireValueScopesFreshLayout(t *testing.T) {
 func TestWithCompleteWireValuePreservesBoundsAndTargets(t *testing.T) {
 	for _, bound := range []int{8, 16, 24} {
 		w := NewWriter()
-		old, err := w.PushLimit(bound)
+		err := w.PushLimit(bound)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -54,7 +54,7 @@ func TestWithCompleteWireValuePreservesBoundsAndTargets(t *testing.T) {
 		if err := w.WritePaddingTo(bound); err != nil {
 			t.Fatal(err)
 		}
-		if err := w.PopLimit(old); err != nil {
+		if err := w.PopLimit(); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -84,7 +84,10 @@ func TestWithCompleteWireValuePreservesBoundsAndTargets(t *testing.T) {
 func TestWithCompleteWireValueReplaysReceivedExtent(t *testing.T) {
 	wire := Seal(struct{}{}, []byte{0}, 8, BitString{}, WireInfo{})
 	w := NewWriter()
-	if err := w.WithCompleteWireValue(wire, 168, func() error { return w.WriteUint(0, 8) }); err != nil {
+	if err := w.WithCompleteWireValue(wire, 168, func() error { t.Fatal("wrong extent reached encoder"); return nil }); err == nil {
+		t.Fatal("accepted short image")
+	}
+	if err := w.WithCompleteWireValue(wire, 8, func() error { return w.WriteUint(0, 8) }); err != nil {
 		t.Fatal(err)
 	}
 	if w.Position() != 8 {

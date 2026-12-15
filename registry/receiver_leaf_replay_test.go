@@ -1,4 +1,4 @@
-package runtime_test
+package registry_test
 
 import (
 	"bytes"
@@ -53,7 +53,7 @@ func publishedRegions(v reflect.Value) []*runtime.ErrorRegion {
 // selected leaf, so replay alone cannot hide a change in the decoded arm.
 // TS 44.060 V19.0.0 §11.1.3.2 applies the error label at its received position.
 func TestPublishedReceiverLeafReplay(t *testing.T) {
-	data, err := os.ReadFile("testdata/receiver_leaf_vectors.json")
+	data, err := os.ReadFile("../runtime/testdata/receiver_leaf_vectors.json")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -103,13 +103,13 @@ func TestPublishedReceiverLeafReplay(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			if err = writer.WriteErrorRegion(*region); err != nil {
+			if err = writer.WriteErrorRegion(region.Site(), *region); err != nil {
 				t.Fatalf("parent-path replay: %v", err)
 			}
 			if err = writer.Enter("Moved"); err != nil {
 				t.Fatal(err)
 			}
-			if err = writer.WriteErrorRegion(*region); err == nil {
+			if err = writer.WriteErrorRegion(region.Site(), *region); err == nil {
 				t.Error("moved region accepted")
 			}
 			// Receive exactly the same owned bits at a different position, then move
@@ -120,7 +120,7 @@ func TestPublishedReceiverLeafReplay(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			moved, err := reader.ReadErrorRegion(region.Label, region.Bits.BitLength, region.Location.Source)
+			moved, err := reader.ReadErrorRegion(region.Site(), region.Bits.BitLength)
 			if err != nil {
 				t.Fatal(err)
 			}

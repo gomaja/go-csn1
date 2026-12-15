@@ -43,15 +43,15 @@ func TestBitExtentRejectsInvalidLength(t *testing.T) {
 		if _, err = r.ReadUint(phase); err != nil {
 			t.Fatal(err)
 		}
-		old, err := r.PushLimit(3)
+		err = r.PushLimit(3)
 		if err != nil {
 			t.Fatal(err)
 		}
-		region, err := r.ReadErrorRegion(Ignore, -1, Source{})
+		region, err := r.ReadErrorRegion(testSite(Ignore, Source{}), -1)
 		if err != nil || region.Location.BitOffset != phase || region.Bits.BitLength != 3 {
 			t.Fatalf("phase %d: %+v %v", phase, region, err)
 		}
-		if err = r.PopLimit(old); err != nil {
+		if err = r.PopLimit(); err != nil {
 			t.Fatal(err)
 		}
 		if v, err := r.ReadUint(1); err != nil || v != 1 {

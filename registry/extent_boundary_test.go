@@ -76,7 +76,7 @@ func TestDescriptorDecodeEntryPointBoundaries(t *testing.T) {
 			if d.DecodeWithContext != nil {
 				for _, acs := range []runtime.SI4ACS{runtime.SI4ACSZero, runtime.SI4ACSOne} {
 					r := readerAtOrigin(t, d, make([]byte, (bits+7)/8), bits, nil)
-					if _, err := r.PushLimit(bits); err != nil {
+					if err := r.PushLimit(bits); err != nil {
 						t.Fatal(err)
 					}
 					value, err := d.DecodeFromWithContext(r, acs)
@@ -88,7 +88,7 @@ func TestDescriptorDecodeEntryPointBoundaries(t *testing.T) {
 				}
 			} else {
 				r := readerAtOrigin(t, d, make([]byte, (bits+7)/8), bits, nil)
-				if _, err := r.PushLimit(bits); err != nil {
+				if err := r.PushLimit(bits); err != nil {
 					t.Fatal(err)
 				}
 				if value, err := d.DecodeFrom(r); err == nil {

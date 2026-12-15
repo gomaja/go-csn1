@@ -14,7 +14,7 @@ func TestCapabilityArithmeticCitationsStayInTheirPackage(t *testing.T) {
 	}
 	const file = "ts36331/uecapability/generated.go"
 	remaining := map[string]bool{"len(data) * 8": true, "r.Position() + r.Remaining()": true}
-	citation := regexp.MustCompile(`([A-Za-z0-9_./-]+\.go):[0-9]+`)
+	citation := regexp.MustCompile(`([A-Za-z0-9_./-]+\.go)#[a-zA-Z0-9_]+@[0-9]+`)
 	for line := range strings.SplitSeq(string(body), "\n") {
 		fields := strings.Split(line, "\t")
 		if len(fields) != 3 || !strings.HasPrefix(fields[0], file+":arithmetic:") {

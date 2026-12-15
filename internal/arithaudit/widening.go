@@ -50,6 +50,9 @@ func checkGeneratedUint64Conversions(name string, source []byte, packageKnown bo
 	if err != nil {
 		return 0, err
 	}
+	return checkWideningAST(name, fset, file, packageKnown)
+}
+func checkWideningAST(name string, fset *token.FileSet, file *ast.File, packageKnown bool) (int, error) {
 	checked := 0
 	for _, declaration := range file.Decls {
 		fn, ok := declaration.(*ast.FuncDecl)

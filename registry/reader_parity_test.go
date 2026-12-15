@@ -6,7 +6,10 @@ import (
 	"errors"
 	"fmt"
 	"math/rand"
+	"os"
 	"reflect"
+	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -49,7 +52,7 @@ func observeDecode(d runtime.Descriptor, decoded any, err error) readerOutcome {
 func readerBoundTo(t *testing.T, data []byte) *runtime.Reader {
 	t.Helper()
 	r := runtime.NewReader(data)
-	if _, err := r.PushLimit(len(data) * 8); err != nil {
+	if err := r.PushLimit(len(data) * 8); err != nil {
 		t.Fatal(err)
 	}
 	return r
@@ -71,11 +74,21 @@ func knownReaderDifference(d runtime.Descriptor, byteErr, readerErr error) bool 
 	if !errors.As(byteErr, &cut) || cut.Kind != runtime.Truncated {
 		return false
 	}
-	switch d.Clause + "/" + d.Name {
-	case "12.24/Extension Information", "11.2.6a/EPD A/N Extension Info", "12.42a/Extension Information", "12.48/Extension Information", "12.64/Extension Information":
-		return true
+	return slices.Contains(descriptionCuts, d.Clause+"/"+d.Name)
+}
+
+var descriptionCuts = []string{"12.24/Extension Information", "11.2.6a/EPD A/N Extension Info", "12.42a/Extension Information", "12.48/Extension Information", "12.64/Extension Information"}
+
+func TestParityDocumentation(t *testing.T) {
+	data, err := os.ReadFile("../README.md")
+	if err != nil {
+		t.Fatal(err)
 	}
-	return false
+	_, rest, ok := strings.Cut(string(data), "<!-- reader-cuts -->\n")
+	got, _, end := strings.Cut(rest, "<!-- /reader-cuts -->")
+	if !ok || !end || got != "- "+strings.Join(descriptionCuts, "\n- ")+"\n" {
+		t.Fatal("README reader parity exceptions differ from catalogue test")
+	}
 }
 
 // sameReaderError compares the public diagnostics, including errors wrapped by

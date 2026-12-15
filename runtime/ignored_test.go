@@ -51,10 +51,9 @@ func TestCheckIgnoredFallbackRepeatsTheDecoderTrial(t *testing.T) {
 			if err := w.WriteUint(0b10, 2); err != nil {
 				t.Fatal(err)
 			}
-			var old int
 			if tc.toBound {
 				var err error
-				if old, err = w.PushLimit(tc.width); err != nil {
+				if err = w.PushLimit(tc.width); err != nil {
 					t.Fatal(err)
 				}
 			}
@@ -74,7 +73,7 @@ func TestCheckIgnoredFallbackRepeatsTheDecoderTrial(t *testing.T) {
 				t.Fatal(err)
 			}
 			if tc.toBound {
-				if err := w.PopLimit(old); err != nil {
+				if err := w.PopLimit(); err != nil {
 					t.Fatal(err)
 				}
 			}
@@ -86,7 +85,7 @@ func TestCheckIgnoredFallbackRepeatsTheDecoderTrial(t *testing.T) {
 // yet, or an unfilled bound that PopLimit rejects, are not tried.
 func TestCheckIgnoredFallbackWaitsForTheBound(t *testing.T) {
 	w := NewWriter()
-	old, err := w.PushLimit(4)
+	err := w.PushLimit(4)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -98,7 +97,7 @@ func TestCheckIgnoredFallbackWaitsForTheBound(t *testing.T) {
 	if err := w.CheckIgnoredFallback(mark, true, func(*Reader) error { called = true; return nil }); err != nil || called {
 		t.Fatalf("unfilled bound tried: %v, called %v", err, called)
 	}
-	if err := w.PopLimit(old); !errors.Is(err, ErrBoundConflict) {
+	if err := w.PopLimit(); !errors.Is(err, ErrBoundConflict) {
 		t.Fatalf("PopLimit = %v, want the bound conflict", err)
 	}
 }

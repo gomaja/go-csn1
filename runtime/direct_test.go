@@ -50,11 +50,14 @@ func TestReaderRejectsOversizedInputBeforeBitArithmetic(t *testing.T) {
 
 func TestReaderRejectsInvalidRestoredLimitAndTerminalStart(t *testing.T) {
 	r := NewReader([]byte{0})
-	if _, err := r.PushLimit(0); err != nil {
+	if err := r.PushLimit(0); err != nil {
 		t.Fatal(err)
 	}
-	if err := r.PopLimit(math.MaxInt); err == nil {
-		t.Fatal("accepted restored limit beyond input")
+	if err := r.PopLimit(); err != nil {
+		t.Fatal(err)
+	}
+	if err := r.PopLimit(); err == nil {
+		t.Fatal("accepted empty stack")
 	}
 	if err := r.RecordTerminal(math.MinInt); err == nil {
 		t.Fatal("accepted terminal start before input")
@@ -64,11 +67,11 @@ func TestReaderRejectsInvalidRestoredLimitAndTerminalStart(t *testing.T) {
 func TestReaderBoundsNestedFixedValueDepth(t *testing.T) {
 	r := NewReader([]byte{0})
 	for i := 0; i < 128; i++ {
-		if _, err := r.PushLimit(0); err != nil {
+		if err := r.PushLimit(0); err != nil {
 			t.Fatalf("depth %d: %v", i, err)
 		}
 	}
-	if _, err := r.PushLimit(0); err == nil {
+	if err := r.PushLimit(0); err == nil {
 		t.Fatal("accepted unbounded nested fixed-value depth")
 	}
 }
@@ -106,7 +109,7 @@ func TestWriterRejectsHostBoundaryBeforeCounterArithmetic(t *testing.T) {
 	for _, bits := range []int{-1, math.MinInt, math.MaxInt} {
 		w := NewWriter()
 		w.bits = bits
-		if _, err := w.PushLimit(0); err == nil {
+		if err := w.PushLimit(0); err == nil {
 			t.Fatalf("accepted limit at bit position %d", bits)
 		}
 	}
@@ -165,7 +168,7 @@ func TestPublicReaderStateQueriesRejectUninitializedReader(t *testing.T) {
 	if err := r.Expect(""); err == nil {
 		t.Fatal("uninitialized reader accepted empty literal")
 	}
-	if _, err := r.PushLimit(0); err == nil {
+	if err := r.PushLimit(0); err == nil {
 		t.Fatal("uninitialized reader accepted fixed limit")
 	}
 }
@@ -188,7 +191,7 @@ func TestWriterRemainingLimitRejectsInvalidState(t *testing.T) {
 	for _, limit := range []int{-1, math.MaxInt} {
 		w := NewWriter()
 		w.bounded, w.limit = true, limit
-		if _, err := w.PushLimit(0); err == nil {
+		if err := w.PushLimit(0); err == nil {
 			t.Fatalf("accepted invalid enclosing limit %d", limit)
 		}
 	}
@@ -211,9 +214,6 @@ func TestWriterLogicalPositionChecksHostBoundary(t *testing.T) {
 
 func TestWriterRejectsOverflowedImplicitSpanBeforeWriting(t *testing.T) {
 	w := NewWriter()
-	if err := w.WriteUint(0, 1); err != nil {
-		t.Fatal(err)
-	}
 	w.WithWire(WireInfo{ImplicitSpans: []ImplicitSpan{{At: 1, Count: math.MaxInt}}, sealed: true})
 	if err := w.WriteUint(0, 1); err == nil {
 		t.Fatal("accepted overflowing receiver-inferred span")
@@ -221,7 +221,7 @@ func TestWriterRejectsOverflowedImplicitSpanBeforeWriting(t *testing.T) {
 }
 
 func TestDirectBitIOBoundsAndPaddingOrigin(t *testing.T) {
-	if LHBit('L', 0) != 0 || LHBit('H', 0) != 1 || LHBit('L', 2) != 1 || LHBit('H', 2) != 0 {
+	if literalBit('L', 0) != 0 || literalBit('H', 0) != 1 || literalBit('L', 2) != 1 || literalBit('H', 2) != 0 {
 		t.Fatal("L/H constraint must follow the absolute padding-pattern position")
 	}
 	r := NewReader([]byte{0x2b})
@@ -322,10 +322,8 @@ func TestFreshSpareRunCompletesOctetOrValue(t *testing.T) {
 		want  []byte
 	}{{0, []byte{0xa0}}, {16, []byte{0xa0, 0}}} {
 		w := NewWriter()
-		old := -1
 		if tc.limit != 0 {
-			var err error
-			old, err = w.PushLimit(tc.limit)
+			err := w.PushLimit(tc.limit)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -343,7 +341,7 @@ func TestFreshSpareRunCompletesOctetOrValue(t *testing.T) {
 			}
 		}
 		if tc.limit != 0 {
-			if err := w.PopLimit(old); err != nil {
+			if err := w.PopLimit(); err != nil {
 				t.Fatal(err)
 			}
 		}
@@ -356,31 +354,31 @@ func TestFreshSpareRunCompletesOctetOrValue(t *testing.T) {
 
 func TestWriterFixedLimitIsRelativeToCurrentPosition(t *testing.T) {
 	zero := NewWriter()
-	zeroOld, err := zero.PushLimit(0)
+	err := zero.PushLimit(0)
 	if err != nil || zero.RemainingLimit() != 0 {
 		t.Fatalf("zero bit limit: remaining=%d err=%v", zero.RemainingLimit(), err)
 	}
 	if err := zero.WriteUint(1, 1); err == nil {
 		t.Fatal("wrote past zero bit limit")
 	}
-	if err := zero.PopLimit(zeroOld); err != nil {
+	if err := zero.PopLimit(); err != nil {
 		t.Fatal(err)
 	}
 	w := NewWriter()
 	if err := w.WriteUint(0x55, 8); err != nil {
 		t.Fatal(err)
 	}
-	old, err := w.PushLimit(16)
+	err = w.PushLimit(16)
 	if err != nil || w.RemainingLimit() != 16 || w.BoundEndOr(0) != 24 {
 		t.Fatalf("push fixed value: remaining=%d end=%d err=%v", w.RemainingLimit(), w.BoundEndOr(0), err)
 	}
-	if _, err := w.PushLimit(17); err == nil {
+	if err := w.PushLimit(17); err == nil {
 		t.Fatal("accepted nested limit past enclosing value")
 	}
 	if err := w.WriteUint(0xaa, 8); err != nil {
 		t.Fatal(err)
 	}
-	nested, err := w.PushLimit(8)
+	err = w.PushLimit(8)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -390,10 +388,10 @@ func TestWriterFixedLimitIsRelativeToCurrentPosition(t *testing.T) {
 	if err := w.WriteUint(1, 1); err == nil {
 		t.Fatal("wrote past fixed value")
 	}
-	if err := w.PopLimit(nested); err != nil {
+	if err := w.PopLimit(); err != nil {
 		t.Fatal(err)
 	}
-	if err := w.PopLimit(old); err != nil {
+	if err := w.PopLimit(); err != nil {
 		t.Fatal(err)
 	}
 	if w.RemainingLimit() != -1 || w.BoundEndOr(32) != 32 {
@@ -409,14 +407,14 @@ func TestReaderBoundedRemainingRequiresExplicitLimit(t *testing.T) {
 	if got := r.BoundedRemaining(); got != -1 {
 		t.Fatalf("unbounded remaining = %d", got)
 	}
-	old, err := r.PushLimit(8)
+	err := r.PushLimit(8)
 	if err != nil || r.BoundedRemaining() != 8 {
 		t.Fatalf("bounded remaining = %d, %v", r.BoundedRemaining(), err)
 	}
 	if _, err := r.ReadUint(8); err != nil {
 		t.Fatal(err)
 	}
-	if err := r.PopLimit(old); err != nil || r.BoundedRemaining() != -1 {
+	if err := r.PopLimit(); err != nil || r.BoundedRemaining() != -1 {
 		t.Fatalf("restored bound = %d, %v", r.BoundedRemaining(), err)
 	}
 }
@@ -469,7 +467,7 @@ func TestTruncationReachedFollowsEnclosingLength(t *testing.T) {
 	} {
 		w := NewWriter()
 		w.WithWire(tc.wire)
-		old, err := w.PushLimit(3)
+		err := w.PushLimit(3)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -482,7 +480,7 @@ func TestTruncationReachedFollowsEnclosingLength(t *testing.T) {
 		if !w.TruncationReached() {
 			t.Fatalf("%s: continued past an exhausted length", tc.name)
 		}
-		if err := w.PopLimit(old); err != nil {
+		if err := w.PopLimit(); err != nil {
 			t.Fatal(err)
 		}
 		if w.TruncationReached() != (tc.wire.targetSet && w.Position() >= tc.wire.targetBits) {
@@ -491,7 +489,7 @@ func TestTruncationReachedFollowsEnclosingLength(t *testing.T) {
 	}
 	sealed := NewWriter()
 	sealed.WithWire(Seal(struct{}{}, []byte{0}, 3, BitString{Bytes: []byte{0}, BitLength: 5}, WireInfo{}))
-	if _, err := sealed.PushLimit(0); err != nil {
+	if err := sealed.PushLimit(0); err != nil {
 		t.Fatal(err)
 	}
 	if sealed.TruncationReached() {
@@ -520,7 +518,7 @@ func TestWriterBoundConflictsAreTyped(t *testing.T) {
 	}
 	bounded := func(wire WireInfo, width int) *Writer {
 		w := fresh(wire)
-		if _, err := w.PushLimit(width); err != nil {
+		if err := w.PushLimit(width); err != nil {
 			t.Fatal(err)
 		}
 		return w
@@ -548,14 +546,14 @@ func TestWriterBoundConflictsAreTyped(t *testing.T) {
 			w.SetZeroExtension(true)
 			return w.WriteUint(1, 2)
 		}, CanonicalTarget, "Field", 1, 1, "nonzero bit"},
-		{"inner length beyond outer", func() error { _, err := bounded(WireInfo{}, 2).PushLimit(3); return err }, LengthBound, "Field", 2, 0, "length exceeds"},
+		{"inner length beyond outer", func() error { err := bounded(WireInfo{}, 2).PushLimit(3); return err }, LengthBound, "Field", 2, 0, "length exceeds"},
 		{"content before length", func() error {
 			w := fresh(WireInfo{})
-			old, err := w.PushLimit(2)
+			err := w.PushLimit(2)
 			if err != nil {
 				return err
 			}
-			return w.PopLimit(old)
+			return w.PopLimit()
 		}, LengthBound, "Field", 2, 0, "content ends"},
 		{"content beyond fixed size", func() error {
 			w := fresh(WireInfo{})

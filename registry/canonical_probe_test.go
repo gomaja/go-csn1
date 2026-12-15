@@ -53,7 +53,7 @@ func TestCanonicalAllDefinitions(t *testing.T) {
 		[]byte{0x10, 0x02, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1},
 		[]byte{0x19, 0x30, 0, 0, 0, 0, 0, 0, 0, 0, 0},
 	)
-	defs := descriptors()
+	defs := publishedDescriptors()
 	var accepted, rejected, failures int
 	for _, definition := range defs {
 		if definition.Canonical == nil {
@@ -275,7 +275,7 @@ func canonicalCapabilityReservation(err error) bool {
 // active before allowing a sender-side capability reservation.
 func TestProbeCanonicalCapabilityReservation(t *testing.T) {
 	var definition runtime.Descriptor
-	for _, candidate := range descriptors() {
+	for _, candidate := range publishedDescriptors() {
 		if candidate.Standard == "TS 24.008" && candidate.Clause == "10.5.1.6" {
 			definition = candidate
 			break
@@ -368,7 +368,7 @@ func FuzzCanonicalAllDefinitions(f *testing.F) {
 	} {
 		f.Add(seed.index, seed.wire)
 	}
-	definitions := sampleDescriptors(f, descriptors(), "direct-probe-order.tsv")
+	definitions := sampleDescriptors(f, publishedDescriptors(), "direct-probe-order.tsv")
 	f.Fuzz(func(t *testing.T, index uint16, wire []byte) {
 		if len(wire) > 50 {
 			return

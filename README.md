@@ -25,7 +25,17 @@ encoded, err := uecapability.EncodeGERANPS(decoded.Value)
 
 `BitsConsumed` and `Tail` are reported by every decoder. Values contain an explicit `Wire` record for received spare bits, padding, implicit zero spans, truncation, list stop records, the transmitted boundary and tail. Every encode uses the generated bit encoder; received bytes are not retained for replay, except the bits of a receiver error region, described below. An unchanged decoded value re-encodes byte for byte. Truncation is recorded per instance in decode order, so recursive and repeated truncated concatenations each keep their own truncation point. Plain `Encode<Type>` rejects edits that move a semantic boundary or conflict with retained wire state.
 
-`Descriptor.DecodeFrom` returns the same typed value and diagnostic as `Descriptor.Decode` when its reader has a containing limit covering exactly the input (`r.PushLimit(len(data)*8)`). The sole exception is the TS 44.018 V19.0.0 §10.5.2.37h Non-GSM Message struct when NR OF CONTAINER OCTETS is 31: only the bounded reader supplies the enclosing value's extent. Without a containing limit, the tail belongs to the caller, and definitions that need the value's extent return an error wrapping `runtime.ErrContextRequired`. The context entry points follow the same rule with the same SI4 ACS value. Source size checks, receiver zero extension (TS 24.008 V20.1.0 §§10.5.1.7, 10.5.5.12 and 10.5.5.12a), and null release alternatives selected at the input boundary (TS 44.018 V19.0.0 §10.5.2.16) need that containing limit unless the grammar establishes its own fixed or length-delimited extent.
+`Descriptor.DecodeFrom` normally matches `Descriptor.Decode` when `r.PushLimit(len(data)*8)` covers exactly the input. Two rules depend on an explicit containing description. TS 44.018 V19.0.0 §10.5.2.37h Non-GSM Message struct needs an enclosing extent for NR OF CONTAINER OCTETS 31. TS 44.060 V19.0.0 §11.1.4.4 lets a bounded reader retain complete components before a cut that standalone byte decoding reports as truncated. The latter rule applies to these published definitions.
+
+<!-- reader-cuts -->
+- 12.24/Extension Information
+- 11.2.6a/EPD A/N Extension Info
+- 12.42a/Extension Information
+- 12.48/Extension Information
+- 12.64/Extension Information
+<!-- /reader-cuts -->
+
+Without a containing limit, the tail belongs to the caller, and definitions that need the value's extent return an error wrapping `runtime.ErrContextRequired`. The context entry points follow the same rule with the same SI4 ACS value. Source size checks, receiver zero extension (TS 24.008 V20.1.0 §§10.5.1.7, 10.5.5.12 and 10.5.5.12a), and null release alternatives selected at the input boundary (TS 44.018 V19.0.0 §10.5.2.16) need that containing limit unless the grammar establishes its own fixed or length-delimited extent.
 
 L/H values use transmitted bit positions from the message start (TS 24.007 V20.0.0 Annex B §B.1.2.2, rule B8). The first receiver-inferred zero run continues from the received end (TS 24.008 V20.1.0 §10.5.1.7). If transmission resumes and a later inferred run reaches an L/H operation, decoding or encoding returns a located `invalid-schema` error matching `runtime.ErrLHPositionUndefined`: no source assigns that inferred bit a position. This also refuses an L/H evaluation in a non-selected trial arm. Numeric zero extension still applies. `Reader.LHBit` and `Writer.LHBit` evaluate the next bit without consuming it. `Reader.LookaheadLiteral` returns `(bool, error)` and only looks within received input, where every L/H position is defined, so its only error is the reader's existing failure; a pattern past the received end returns false even when zero extension is enabled. `Reader.Matches` retains its boolean signature and returns false where `LookaheadLiteral` returns an error. When an encoder reaches an L/H literal on a later inferred run, this refusal is returned before any `BoundError` the same bit would raise. Logical offsets in `Wire.ImplicitSpans` remain replay bookkeeping and do not shift transmitted L/H positions.
 
@@ -52,7 +62,13 @@ A receiver error arm (TS 44.060 V19.0.0 §§11.1.2–11.1.3) decodes into a `run
 - a received region whose label, location or bits were changed;
 - a received region moved to another path in the message structure, in the same value or another one.
 
-A region copied between two decoded values at the same path still replays, because its bits were received there. So does a region whose bit offset changed because an earlier field was edited. Canonical encoding rejects every receiver error region.
+An error arm can move to another decoded value at the same grammar site. The generated decoder and encoder must independently supply the same `runtime.ErrorRegionSite`, including the published definition and context, full component sequence, source and label. Replay checks the parent components and the original receipt byte for byte. Editing an earlier field can move the output offset. Canonical encoding rejects every receiver error region.
+
+`NewReaderWithOptions` and `NewWriterWithOptions` copy their configuration. Zero limits select runtime defaults. A smaller limit can constrain a decode or encode but cannot relax a grammar bound. `MaxBits` includes the source origin and inferred bits. Diagnostic work and path budgets include discarded trials, while event counts follow the committed branch. Check `Complete()` and `Dropped` on both reports. `Reader.Wire()` returns a detached snapshot.
+
+A successful `PushLimit(bits)` must be paired with `PopLimit()` after the entire bound is consumed. The root extent stays fixed. Install wire state before writing a prefix and close all length scopes before finalizing a writer. Canonical parents ignore a child's received layout. Independently complete values must match the requested physical extent.
+
+For TS 44.060 control blocks, `controlblock.Concatenate` checks segment framing and preserves all contents. Use `ResolveMessage` and `Reassemble` with the decoded message length in bits, including the selector and octet completion and excluding final filler octets, to check identity and segmentation policy (§§9.1.12a, 11.2.0.1–2).
 
 Value-constraint errors are untyped, even when the field is a count or a length, so callers can match them only by text:
 
@@ -242,7 +258,7 @@ The optional LTE carrying-message test lives in the separate [integration module
 
 ## Arithmetic audit
 
-`go test ./internal/arithaudit -count=1` scans production Go syntax for arithmetic and conversions involving decoder state. [arithmetic-allowlist.tsv](arithmetic-allowlist.tsv) classifies each file and expression with its expected occurrence count and the bound that makes it safe. The test fails when an expression appears, disappears, or changes count without review. Separate AST checks verify that every generated `uint8`, `uint16`, and `uint32` conversion from a decoded field fits its literal bit width and interpretation offset, and that every generated `uint64(v)` conversion has an unsigned source.
+`go test ./internal/arithaudit -count=1` type-checks complete packages for 32-bit and 64-bit integers. [arithmetic-allowlist.tsv](arithmetic-allowlist.tsv) identifies hand-maintained operations by declaration, expression and occurrence count. Local proofs use typed operand ranges and dominating exits. Where bounds depend on other declarations or protocol invariants, the review records the invariant and fingerprints the enclosing declaration. A change to that declaration requires renewed review. Verbose test output resolves the current file and line. Generated codecs also have separate structural checks for narrowing, loop bounds and layout arithmetic. Set `GO_CSN1_COMPILER_ROOT` to the CSN.1 compiler checkout if it is outside the sibling `protocol-compilers/csn1` directory. While the publication still uses the previous limit API, its type check requires the runtime revision recorded in `release-evidence.json` in local Git history.
 
 ## Specification coverage
 

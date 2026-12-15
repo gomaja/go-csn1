@@ -82,7 +82,7 @@ func checkGeneratedCoordinateArithmetic(file citationFile, fn *ast.FuncDecl, f F
 	return nil
 }
 
-// RemainingCanonicalTarget is at most 1<<20: runtime/canonical_target.go:11 `w.wire.targetBits > maxBits`.
+// RemainingCanonicalTarget is at most 1<<20: runtime/canonical_target.go#Writer.RemainingCanonicalTarget@1 `w.wire.targetBits > maxBits`.
 // Translating that target by the authenticated 14-bit block origin fits int32.
 // Require the query's own successful branch and its first assignment, so no
 // intervening statement can replace the bounded target.

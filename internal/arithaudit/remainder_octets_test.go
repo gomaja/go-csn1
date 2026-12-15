@@ -67,7 +67,7 @@ func encodeRemainder(w *runtime.Writer, v []uint8) error {
 			if err := os.WriteFile(filepath.Join(root, "generated.go"), []byte(text), 0600); err != nil {
 				t.Fatal(err)
 			}
-			findings, err := ScanSource("sample/generated.go", []byte(text))
+			findings, err := scanProofFixture("sample/generated.go", []byte(text))
 			if err != nil {
 				t.Fatal(err)
 			}

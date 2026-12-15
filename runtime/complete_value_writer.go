@@ -14,56 +14,34 @@ func (w *Writer) WithCompleteWireValue(wire WireInfo, bits int, encode func() er
 	if w == nil || encode == nil {
 		return invalidValueWriter()
 	}
-	if wire.sealed {
-		return w.WithWireValue(wire, encode)
-	}
 	if w.stateErr != nil {
 		return w.stateErr
 	}
-	if wire.targetSet && wire.targetBits != bits {
-		return w.operationFailure(fmt.Errorf("complete value requires canonical target %d bits", bits), 0, InvalidValue)
+	if bits < 0 || bits > w.limits.bits() || wire.targetSet && wire.targetBits != bits || wire.sealed && wire.TransmittedBits != bits {
+		return w.operationFailure(fmt.Errorf("complete value requires extent %d bits", bits), 0, InvalidValue)
 	}
-	old := *w
-	oldBound, err := w.PushLimit(bits)
-	if err != nil {
-		return err
+	if w.wire.canonical && w.wire.targetSet && (w.bits > w.wire.targetBits || bits > w.wire.targetBits-w.bits) {
+		return w.operationFailure(w.boundError(CanonicalTarget, w.wire.targetBits, "", "complete value exceeds the canonical target"), 0, InvalidValue)
 	}
-	defer func() {
-		w.wire = old.wire
-		w.spare, w.padding, w.terminal = old.spare, old.padding, old.terminal
-		w.spareCountIndex, w.truncationIndex = old.spareCountIndex, old.truncationIndex
-		w.implicitSpan, w.virtual = old.implicitSpan, old.virtual
-		// The child transmitted its own bits; parent inferred spans that now
-		// lie behind the logical position must not hide later parent spans.
-		for w.implicitSpan < len(w.wire.ImplicitSpans) {
-			_, end, spanErr := w.currentImplicitSpan()
-			position, positionErr := w.logicalPosition()
-			if spanErr != nil || positionErr != nil || end > position {
-				break
-			}
-			w.implicitSpan++
-		}
-		w.allowZero = old.allowZero
-		w.limit, w.bounded = old.limit, old.bounded
-		w.stateErr, w.stateErrPath = old.stateErr, old.stateErrPath
-	}()
+	if wire.sealed && !w.Canonical() {
+		return w.withReceivedWireValue(wire, encode)
+	}
+	if w.Canonical() {
+		wire = WireInfo{canonical: true, targetSet: true, targetBits: bits, rawErrors: w.wire.rawErrors}
+	}
 	if wire.targetSet {
-		wire.targetBits = w.BoundEndOr(0)
+		if bits > w.limits.bits()-w.bits {
+			return w.operationFailure(fmt.Errorf("complete target exceeds bit limit"), 0, Limit)
+		}
+		wire.targetBits += w.bits
 	}
-	wire.canonical = wire.canonical || old.wire.canonical
-	wire.rawErrors = wire.rawErrors || old.wire.rawErrors
-	if old.wire.canonical && old.wire.targetSet && (!wire.targetSet || old.wire.targetBits < wire.targetBits) {
-		wire.targetSet, wire.targetBits = true, old.wire.targetBits
-	}
-	w.WithWire(wire)
-	w.spare, w.padding, w.terminal = 0, 0, 0
-	w.implicitSpan = 0
-	w.allowZero = false
-	if err := encode(); err != nil {
-		return err
-	}
-	if w.virtual != old.virtual {
-		return w.operationFailure(fmt.Errorf("complete value contains inferred rather than transmitted bits"), 0, InvalidValue)
-	}
-	return w.PopLimit(oldBound)
+	return w.scopedValue(wire.snapshot(), bits, func() error {
+		if err := encode(); err != nil {
+			return err
+		}
+		if w.virtual != w.virtualBase {
+			return w.operationFailure(fmt.Errorf("complete value contains inferred rather than transmitted bits"), 0, InvalidValue)
+		}
+		return nil
+	})
 }

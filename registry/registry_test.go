@@ -15,7 +15,7 @@ import (
 
 func TestEveryGeneratedDescriptorRejectsMalformedReader(t *testing.T) {
 	oversized := runtime.NewReader(make([]byte, (1<<20)/8+1))
-	for _, descriptor := range descriptors() {
+	for _, descriptor := range publishedDescriptors() {
 		if descriptor.DecodeFrom == nil {
 			continue // Framing wrappers expose only byte-slice entry points.
 		}
@@ -32,7 +32,7 @@ func TestEveryGeneratedDescriptorRejectsMalformedReader(t *testing.T) {
 // The fixed corpus covers short truncations, padding, and random branches.
 func TestDirectEncoderCorpus(t *testing.T) {
 	accepted := 0
-	for i, descriptor := range sampleDescriptors(t, descriptors(), "direct-probe-order.tsv") {
+	for i, descriptor := range sampleDescriptors(t, publishedDescriptors(), "direct-probe-order.tsv") {
 		rng := rand.New(rand.NewSource(int64(0x5c51 + i)))
 		inputs := [][]byte{{0}, {0x2b}, {0xff}, {0x10, 0x01}, {0, 0}, {0x2b, 0x2b}}
 		for j := 0; j < 80; j++ {
@@ -63,7 +63,7 @@ func TestDirectEncoderCorpus(t *testing.T) {
 	if accepted == 0 {
 		t.Fatal("corpus exercised no accepted values")
 	}
-	t.Logf("%d accepted direct-encoder corpus values across %d descriptors", accepted, len(descriptors()))
+	t.Logf("%d accepted direct-encoder corpus values across %d descriptors", accepted, len(publishedDescriptors()))
 	cm3, err := classmark.DecodeClassmark3ValuePart([]byte{0})
 	if err != nil {
 		t.Fatal(err)
@@ -83,7 +83,7 @@ func TestDirectEncoderCorpus(t *testing.T) {
 }
 
 func FuzzGeneratedDecodeFrom(f *testing.F) {
-	entries := sampleDescriptors(f, descriptors(), "direct-probe-order.tsv")
+	entries := sampleDescriptors(f, publishedDescriptors(), "direct-probe-order.tsv")
 	for i, entry := range entries {
 		if entry.DecodeFrom != nil {
 			f.Add(uint16(i), []byte{0x2b, 0x2b})
@@ -137,7 +137,7 @@ func TestClauseQualifiedLookup(t *testing.T) {
 }
 
 func TestOneVersionPerStandard(t *testing.T) {
-	entries := descriptors()
+	entries := publishedDescriptors()
 	if err := validateVersions(entries); err != nil {
 		t.Fatal(err)
 	}

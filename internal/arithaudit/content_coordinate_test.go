@@ -26,7 +26,7 @@ func coordinateFindings(t *testing.T, source string) (*citationChecker, []Findin
 	if err := os.WriteFile(filepath.Join(root, "sample", "generated.go"), []byte(source), 0600); err != nil {
 		t.Fatal(err)
 	}
-	findings, err := ScanSource("sample/generated.go", []byte(source))
+	findings, err := scanProofFixture("sample/generated.go", []byte(source))
 	if err != nil {
 		t.Fatal(err)
 	}

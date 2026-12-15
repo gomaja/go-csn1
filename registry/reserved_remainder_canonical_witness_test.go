@@ -58,7 +58,7 @@ func reservedRemainderCanonicalWitnesses(t *testing.T, d runtime.Descriptor, rec
 		if _, e = r.ReadUint(tc.Origin); e != nil {
 			t.Fatal(e)
 		}
-		if _, e = r.PushLimit(tc.Extent - tc.Origin); e != nil {
+		if e = r.PushLimit(tc.Extent - tc.Origin); e != nil {
 			t.Fatal(e)
 		}
 		v, e := d.DecodeFrom(r)

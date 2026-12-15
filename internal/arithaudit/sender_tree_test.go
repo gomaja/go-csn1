@@ -10,7 +10,7 @@ import (
 // proof shape must preserve existing generated decoders as well as its fixture.
 func TestGeneratedSenderSpanReceipts(t *testing.T) {
 	root := filepath.Join("..", "..")
-	checker := &citationChecker{root: root, files: make(map[string]citationFile)}
+	checker := &citationChecker{root: root, files: auditSnapshot(t).files}
 	files, err := filepath.Glob(filepath.Join(root, "ts*", "*", "generated.go"))
 	if err != nil {
 		t.Fatal(err)

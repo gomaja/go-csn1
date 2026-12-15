@@ -235,6 +235,7 @@ func TestControlBlockExtents(t *testing.T) {
 		ctx.Direction = tc.direction
 		data := make([]byte, tc.bits/8)
 		data[0] = tc.first
+		checkFramingPrefixes(t, data, tc.bits, func(r *runtime.Reader) error { _, e := DecodeBlockHeaderFrom(r, ctx, tc.format); return e })
 		r, err := runtime.NewReaderBits(data, tc.bits, nil)
 		if err != nil {
 			t.Fatal(err)
@@ -265,7 +266,7 @@ func TestControlBlockExtents(t *testing.T) {
 		bits, _ := w.FinishBits(runtime.BitString{})
 		r, _ := runtime.NewReaderBits(bits.Bytes, bits.BitLength, nil)
 		_, _ = r.ReadUint(phase)
-		old, err := r.PushLimit(80)
+		err := r.PushLimit(80)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -276,12 +277,77 @@ func TestControlBlockExtents(t *testing.T) {
 			t.Fatal(phase, r.Position(), err)
 		}
 		_, _ = r.ReadBitString(75)
-		if err = r.PopLimit(old); err != nil {
+		if err = r.PopLimit(); err != nil {
 			t.Fatal(err)
 		}
 		v, err := r.ReadUint(1)
 		if err != nil || v != 1 {
 			t.Fatal("sentinel", err)
+		}
+	}
+}
+
+// TS 44.060 V19.0.0 §§10.3, 11.2.0.1. Even an all-zero missing
+// suffix of a framing field must be diagnosed as missing physical input.
+func TestFramingEveryPrefix(t *testing.T) {
+	for _, raw := range [][]byte{{0x6d}, {0xad, 0x44}, {0xad, 0x45, 0xab}, {0xad, 0xc4, 0x7a}, {0xad, 0xc5, 0xab, 0x7a}} {
+		checkFramingPrefixes(t, raw, len(raw)*8, func(r *runtime.Reader) error { _, e := DecodeDownlinkHeader(r); return e })
+		if len(raw) > 1 {
+			checkFramingPrefixes(t, raw[1:], len(raw)*8-8, func(r *runtime.Reader) error { _, e := DecodeControlHeader(r); return e })
+		}
+	}
+	checkFramingPrefixes(t, []byte{0x6b}, 8, func(r *runtime.Reader) error { _, e := DecodeUplinkHeader(r); return e })
+	for n, raw := range map[int][]byte{5: {0xa8}, 13: {0xe9, 0xa8}} {
+		checkFramingPrefixes(t, raw, n, func(r *runtime.Reader) error { _, e := DecodeECDownlinkHeader(r); return e })
+	}
+	res := resolverFunc(func(runtime.RLCMACContext, uint64) (Binding, error) { return Binding{Kind: UnknownMessage}, nil })
+	checkFramingPrefixes(t, []byte{0}, 8, func(r *runtime.Reader) error { _, e := DecodeMessageFrom(r, ordinaryContext(), res); return e })
+	ec := ordinaryContext()
+	ec.Mode = runtime.RLCMACEC
+	checkFramingPrefixes(t, []byte{0}, 7, func(r *runtime.Reader) error { _, e := DecodeMessageFrom(r, ec, res); return e })
+	ec.Direction = runtime.RLCMACUplink
+	body := resolverFunc(func(runtime.RLCMACContext, uint64) (Binding, error) {
+		return Binding{Kind: KnownMessage, Ownership: ExternalSelector, DecodeFrom: func(*runtime.Reader, runtime.RLCMACContext) (any, error) { return nil, nil }}, nil
+	})
+	for _, cc := range []uint8{1, 5} {
+		ec.CoverageClass = &cc
+		n := 5
+		if cc == 5 {
+			n = 3
+		}
+		checkFramingPrefixes(t, []byte{0}, n, func(r *runtime.Reader) error { _, e := DecodeMessageFrom(r, ec, body); return e })
+	}
+	err := EncodeControlHeader(runtime.NewWriter(), ControlHeader{RTI: 32})
+	var op *runtime.OperationError
+	var de *runtime.DecodeError
+	if !errors.As(err, &op) || errors.As(err, &de) || op.Location.Path != "RTI" || op.Operation != "encode" || op.Location.BitOffset != 1 {
+		t.Fatal(err)
+	}
+}
+
+func checkFramingPrefixes(t *testing.T, raw []byte, width int, decode func(*runtime.Reader) error) {
+	t.Helper()
+	for bits := 0; bits <= width; bits++ {
+		var first *runtime.DecodeError
+		var pos int
+		for _, infer := range []bool{false, true} {
+			r, err := runtime.NewReaderBits(raw, bits, nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			r.SetZeroExtension(infer)
+			err = decode(r)
+			if (err == nil) != (bits == width) || r.ZeroExtension() != infer || r.Wire().ImplicitZeros != 0 {
+				t.Fatalf("%x/%d inference=%t: %v", raw, bits, infer, err)
+			}
+			var current *runtime.DecodeError
+			if err != nil && !errors.As(err, &current) {
+				t.Fatalf("missing typed error: %v", err)
+			}
+			if infer && (pos != r.Position() || current != nil && (first == nil || *current != *first)) {
+				t.Fatalf("prefix %x/%d: %v vs %v", raw, bits, first, err)
+			}
+			first, pos = current, r.Position()
 		}
 	}
 }

@@ -35,7 +35,7 @@ func TestManualObservationArithmeticGuards(t *testing.T) {
 			if err := os.WriteFile(dir+"/"+file, []byte(source), 0o600); err != nil {
 				t.Fatal(err)
 			}
-			findings, err := ScanSource(file, []byte(source))
+			findings, err := scanProofFixture(file, []byte(source))
 			if err != nil {
 				t.Fatal(err)
 			}

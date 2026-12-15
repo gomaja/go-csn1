@@ -18,6 +18,9 @@ func CheckGeneratedNarrowing(name string, source []byte) (int, error) {
 	if err != nil {
 		return 0, err
 	}
+	return checkNarrowingAST(name, fset, file, source)
+}
+func checkNarrowingAST(name string, fset *token.FileSet, file *ast.File, source []byte) (int, error) {
 	checked := 0
 	for _, declaration := range file.Decls {
 		fn, ok := declaration.(*ast.FuncDecl)
