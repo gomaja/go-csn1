@@ -29,6 +29,34 @@ func gprsCellOptionsWithIgnored(ignored runtime.BitString) []byte {
 	return out
 }
 
+// TS 44.060 §12.24. The seven extension bits form a known value.
+// Exhausting a reader limit must never select the Ignored arm.
+func TestGPRSCellOptionsExtensionLimits(t *testing.T) {
+	raw := gprsCellOptionsWithIgnored(runtime.BitString{Bytes: []byte{0}, BitLength: 7})
+	check := func(limits runtime.Limits, exhausted bool) {
+		t.Helper()
+		r, err := runtime.NewReaderWithOptions(raw, 32, runtime.DecodeOptions{Limits: limits})
+		if err != nil {
+			t.Fatal(err)
+		}
+		v, err := DecodeGPRSCellOptionsIEFrom(r)
+		g := v.ExtensionLengthGroup
+		if exhausted {
+			if !runtime.IsLimitError(err) || g != nil && g.Content.Ignored != nil {
+				t.Errorf("%+v: want limit error, got %+v, %v", limits, g, err)
+			}
+		} else if err != nil || g == nil || g.Content.Known == nil || g.Content.Ignored != nil || r.Position() != 32 {
+			t.Errorf("%+v: want known extension at 32 bits, got %+v at %d, %v", limits, g, r.Position(), err)
+		}
+	}
+	for work := 1; work <= 21; work++ {
+		check(runtime.Limits{MaxWork: work}, work < 21)
+	}
+	for depth := 1; depth <= 5; depth++ {
+		check(runtime.Limits{MaxDepth: depth}, depth < 5)
+	}
+}
+
 // The decoder keeps extension bits as ignored only when Extension
 // Information fails on them. The encoders accept an ignored value exactly
 // when its bytes decode back to it. Recognized reserved values retain their

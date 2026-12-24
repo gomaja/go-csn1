@@ -158,12 +158,18 @@ func decodeSingleDownlinkAssignment2IEDownlinkEGPRSWindowSizeSelector(r *runtime
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -174,8 +180,9 @@ func decodeSingleDownlinkAssignment2IEDownlinkEGPRSWindowSizeSelector(r *runtime
 	v, err := decodeSingleDownlinkAssignment2IEDownlinkEGPRSWindowSizeValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -257,12 +264,18 @@ func decodeSingleDownlinkAssignment2IEEVENTBASEDFANRSelector(r *runtime.Reader) 
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -273,8 +286,9 @@ func decodeSingleDownlinkAssignment2IEEVENTBASEDFANRSelector(r *runtime.Reader) 
 	v, err := decodeSingleDownlinkAssignment2IEEVENTBASEDFANRValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -358,12 +372,18 @@ func decodeSingleDownlinkAssignment2IETIMESLOTALLOCATIONC1ChoiceTIMESLOTALLOCATI
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -374,8 +394,9 @@ func decodeSingleDownlinkAssignment2IETIMESLOTALLOCATIONC1ChoiceTIMESLOTALLOCATI
 	v, err := decodeSingleDownlinkAssignment2IETIMESLOTALLOCATIONC1ChoiceTIMESLOTALLOCATIONC1TIMESLOTALLOCATIONC2Value(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -764,8 +785,7 @@ func decodeSingleDownlinkAssignment2IETIMESLOTALLOCATIONC1ChoiceDOWNLINKPDCHPAIR
 		return SingleDownlinkAssignment2IETIMESLOTALLOCATIONC1ChoiceDOWNLINKPDCHPAIRSC1DOWNLINKPDCHPAIRSC1ChoiceRTTIDOWNLINKPDCHPAIRASSIGNMENTSCDOWNLINKPDCHPAIRSC1ChoiceDOWNLINKPDCHPAIRSC1{Alternative: SingleDownlinkAssignment2IETIMESLOTALLOCATIONC1ChoiceDOWNLINKPDCHPAIRSC1DOWNLINKPDCHPAIRSC1ChoiceRTTIDOWNLINKPDCHPAIRASSIGNMENTSCDOWNLINKPDCHPAIRSC1ChoiceDOWNLINKPDCHPAIRSC1AlternativeKnown, Known: &known}, nil
 	}
 	failures.Track(err)
-	if !runtime.IsRegionSyntaxError(err) && !runtime.IsReservedAlternative(err) {
-		discardReader(candidate)
+	if runtime.IsLimitError(err) || !runtime.IsRegionSyntaxError(err) && !runtime.IsReservedAlternative(err) {
 		return SingleDownlinkAssignment2IETIMESLOTALLOCATIONC1ChoiceDOWNLINKPDCHPAIRSC1DOWNLINKPDCHPAIRSC1ChoiceRTTIDOWNLINKPDCHPAIRASSIGNMENTSCDOWNLINKPDCHPAIRSC1ChoiceDOWNLINKPDCHPAIRSC1{}, failures.Keep(r, err)
 	}
 	discardReader(candidate)
@@ -773,7 +793,6 @@ func decodeSingleDownlinkAssignment2IETIMESLOTALLOCATIONC1ChoiceDOWNLINKPDCHPAIR
 	ignored, err := decodeSingleDownlinkAssignment2IETIMESLOTALLOCATIONC1ChoiceDOWNLINKPDCHPAIRSC1DOWNLINKPDCHPAIRSC1ChoiceRTTIDOWNLINKPDCHPAIRASSIGNMENTSCDOWNLINKPDCHPAIRSC1ChoiceDOWNLINKPDCHPAIRSC1IgnoredContent(candidate)
 	if err != nil {
 		failures.Track(err)
-		discardReader(candidate)
 		return SingleDownlinkAssignment2IETIMESLOTALLOCATIONC1ChoiceDOWNLINKPDCHPAIRSC1DOWNLINKPDCHPAIRSC1ChoiceRTTIDOWNLINKPDCHPAIRASSIGNMENTSCDOWNLINKPDCHPAIRSC1ChoiceDOWNLINKPDCHPAIRSC1{}, failures.Keep(r, err)
 	}
 	r.Commit(candidate)
@@ -852,6 +871,9 @@ func decodeSingleDownlinkAssignment2IETIMESLOTALLOCATIONC1ChoiceDOWNLINKPDCHPAIR
 			result.Alt00 = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -873,6 +895,9 @@ func decodeSingleDownlinkAssignment2IETIMESLOTALLOCATIONC1ChoiceDOWNLINKPDCHPAIR
 			result.Alt01 = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -894,6 +919,9 @@ func decodeSingleDownlinkAssignment2IETIMESLOTALLOCATIONC1ChoiceDOWNLINKPDCHPAIR
 			result.DOWNLINKPDCHPAIRSC1 = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -1419,8 +1447,7 @@ func decodeSingleDownlinkAssignment2IETIMESLOTALLOCATIONC1ChoiceDOWNLINKPDCHPAIR
 		return SingleDownlinkAssignment2IETIMESLOTALLOCATIONC1ChoiceDOWNLINKPDCHPAIRSC1DOWNLINKPDCHPAIRSC1ChoiceDOWNLINKPDCHPAIRSC2DOWNLINKPDCHPAIRSC1ChoiceDOWNLINKPDCHPAIRSC1{Alternative: SingleDownlinkAssignment2IETIMESLOTALLOCATIONC1ChoiceDOWNLINKPDCHPAIRSC1DOWNLINKPDCHPAIRSC1ChoiceDOWNLINKPDCHPAIRSC2DOWNLINKPDCHPAIRSC1ChoiceDOWNLINKPDCHPAIRSC1AlternativeKnown, Known: &known}, nil
 	}
 	failures.Track(err)
-	if !runtime.IsRegionSyntaxError(err) && !runtime.IsReservedAlternative(err) {
-		discardReader(candidate)
+	if runtime.IsLimitError(err) || !runtime.IsRegionSyntaxError(err) && !runtime.IsReservedAlternative(err) {
 		return SingleDownlinkAssignment2IETIMESLOTALLOCATIONC1ChoiceDOWNLINKPDCHPAIRSC1DOWNLINKPDCHPAIRSC1ChoiceDOWNLINKPDCHPAIRSC2DOWNLINKPDCHPAIRSC1ChoiceDOWNLINKPDCHPAIRSC1{}, failures.Keep(r, err)
 	}
 	discardReader(candidate)
@@ -1428,7 +1455,6 @@ func decodeSingleDownlinkAssignment2IETIMESLOTALLOCATIONC1ChoiceDOWNLINKPDCHPAIR
 	ignored, err := decodeSingleDownlinkAssignment2IETIMESLOTALLOCATIONC1ChoiceDOWNLINKPDCHPAIRSC1DOWNLINKPDCHPAIRSC1ChoiceDOWNLINKPDCHPAIRSC2DOWNLINKPDCHPAIRSC1ChoiceDOWNLINKPDCHPAIRSC1IgnoredContent(candidate)
 	if err != nil {
 		failures.Track(err)
-		discardReader(candidate)
 		return SingleDownlinkAssignment2IETIMESLOTALLOCATIONC1ChoiceDOWNLINKPDCHPAIRSC1DOWNLINKPDCHPAIRSC1ChoiceDOWNLINKPDCHPAIRSC2DOWNLINKPDCHPAIRSC1ChoiceDOWNLINKPDCHPAIRSC1{}, failures.Keep(r, err)
 	}
 	r.Commit(candidate)
@@ -1507,6 +1533,9 @@ func decodeSingleDownlinkAssignment2IETIMESLOTALLOCATIONC1ChoiceDOWNLINKPDCHPAIR
 			result.Alt00 = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -1528,6 +1557,9 @@ func decodeSingleDownlinkAssignment2IETIMESLOTALLOCATIONC1ChoiceDOWNLINKPDCHPAIR
 			result.Alt01 = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -1549,6 +1581,9 @@ func decodeSingleDownlinkAssignment2IETIMESLOTALLOCATIONC1ChoiceDOWNLINKPDCHPAIR
 			result.DOWNLINKPDCHPAIRSC1 = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -1718,6 +1753,9 @@ func decodeSingleDownlinkAssignment2IETIMESLOTALLOCATIONC1ChoiceDOWNLINKPDCHPAIR
 			result.RTTIDOWNLINKPDCHPAIRASSIGNMENTSC = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -1739,6 +1777,9 @@ func decodeSingleDownlinkAssignment2IETIMESLOTALLOCATIONC1ChoiceDOWNLINKPDCHPAIR
 			result.DOWNLINKPDCHPAIRSC2 = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -1859,6 +1900,9 @@ func decodeSingleDownlinkAssignment2IETIMESLOTALLOCATIONC1Choice(r *runtime.Read
 			result.TIMESLOTALLOCATIONC1 = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -1880,6 +1924,9 @@ func decodeSingleDownlinkAssignment2IETIMESLOTALLOCATIONC1Choice(r *runtime.Read
 			result.DOWNLINKPDCHPAIRSC1 = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -1954,12 +2001,18 @@ func decodeSingleDownlinkAssignment2IEPFISelector(r *runtime.Reader) (*uint8, er
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1970,8 +2023,9 @@ func decodeSingleDownlinkAssignment2IEPFISelector(r *runtime.Reader) (*uint8, er
 	v, err := decodeSingleDownlinkAssignment2IEPFIValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -2095,12 +2149,18 @@ func decodeSingleDownlinkAssignment2IENPMTransferTimeSelector(r *runtime.Reader)
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -2111,8 +2171,9 @@ func decodeSingleDownlinkAssignment2IENPMTransferTimeSelector(r *runtime.Reader)
 	v, err := decodeSingleDownlinkAssignment2IENPMTransferTimeValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -2353,7 +2414,7 @@ func decodeSingleDownlinkAssignment2IEBytes(data []byte, collector *runtime.Coll
 		return runtime.Decoded[SingleDownlinkAssignment2IE]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[SingleDownlinkAssignment2IE]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -2485,7 +2546,7 @@ func descriptorDecodeSingleDownlinkAssignment2IEFrom(r *runtime.Reader) (any, er
 		return runtime.Decoded[SingleDownlinkAssignment2IE]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[SingleDownlinkAssignment2IE]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[SingleDownlinkAssignment2IE]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeSingleDownlinkAssignment2IE(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapSingleDownlinkAssignment2IE(value)
@@ -2507,6 +2568,12 @@ func descriptorCanonicalAtLengthSingleDownlinkAssignment2IE(value any, octets in
 		return nil, descriptorTypeError("canonical", "Single Downlink Assignment 2 IE", descriptorSourceSingleDownlinkAssignment2IE)
 	}
 	return EncodeSingleDownlinkAssignment2IECanonicalAtLength(v, octets)
+}
+
+// Decoded.Tail is caller-owned. Replay uses the independent tail in Wire.
+func descriptorTail(tail runtime.BitString) runtime.BitString {
+	tail.Bytes = append([]byte(nil), tail.Bytes...)
+	return tail
 }
 
 //go:noinline

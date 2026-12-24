@@ -352,7 +352,7 @@ func (c *citationChecker) generatedReaderEffects(file citationFile, fn *ast.Func
 			directory, local := c.generatedReaderImport(file, receiver.Name)
 			if local && directory == "runtime" {
 				switch selector.Sel.Name {
-				case "IsRegionSyntaxError", "IsReservedAlternative", "PreferTruncation", "ErrorLabel":
+				case "IsLimitError", "IsRegionSyntaxError", "IsReservedAlternative", "PreferTruncation", "ErrorLabel":
 					return true
 				case "BitString":
 					// This runtime-owned struct conversion cannot execute callbacks.

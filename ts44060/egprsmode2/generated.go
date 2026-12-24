@@ -77,12 +77,18 @@ func decodeEGPRSMode2IEBEPPERIOD2Selector(r *runtime.Reader) (*uint8, error) {
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -93,8 +99,9 @@ func decodeEGPRSMode2IEBEPPERIOD2Selector(r *runtime.Reader) (*uint8, error) {
 	v, err := decodeEGPRSMode2IEBEPPERIOD2Value(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -142,12 +149,18 @@ func decodeEGPRSMode2IEDownlinkAssignmentChoiceDownlinkAssignmentDownlinkAssignm
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -158,8 +171,9 @@ func decodeEGPRSMode2IEDownlinkAssignmentChoiceDownlinkAssignmentDownlinkAssignm
 	v, err := decodeEGPRSMode2IEDownlinkAssignmentChoiceDownlinkAssignmentDownlinkAssignmentValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -197,12 +211,18 @@ func decodeEGPRSMode2IEDownlinkAssignmentChoiceDownlinkAssignmentUplinkAssignmen
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -213,8 +233,9 @@ func decodeEGPRSMode2IEDownlinkAssignmentChoiceDownlinkAssignmentUplinkAssignmen
 	v, err := decodeEGPRSMode2IEDownlinkAssignmentChoiceDownlinkAssignmentUplinkAssignmentValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -338,12 +359,18 @@ func decodeEGPRSMode2IEDownlinkAssignmentChoiceMultipleDownlinkAssignmentMultipl
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -354,8 +381,9 @@ func decodeEGPRSMode2IEDownlinkAssignmentChoiceMultipleDownlinkAssignmentMultipl
 	v, err := decodeEGPRSMode2IEDownlinkAssignmentChoiceMultipleDownlinkAssignmentMultipleDownlinkAssignmentValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -393,12 +421,18 @@ func decodeEGPRSMode2IEDownlinkAssignmentChoiceMultipleDownlinkAssignmentMultipl
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -409,8 +443,9 @@ func decodeEGPRSMode2IEDownlinkAssignmentChoiceMultipleDownlinkAssignmentMultipl
 	v, err := decodeEGPRSMode2IEDownlinkAssignmentChoiceMultipleDownlinkAssignmentMultipleUplinkAssignmentValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -528,6 +563,9 @@ func decodeEGPRSMode2IEDownlinkAssignmentChoice(r *runtime.Reader) (EGPRSMode2IE
 			result.DownlinkAssignment = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			if runtime.IsReservedAlternative(err) {
 				reservedErr = err
 			}
@@ -552,6 +590,9 @@ func decodeEGPRSMode2IEDownlinkAssignmentChoice(r *runtime.Reader) (EGPRSMode2IE
 			result.MultipleDownlinkAssignment = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			if runtime.IsReservedAlternative(err) {
 				reservedErr = err
 			}
@@ -703,7 +744,7 @@ func decodeEGPRSMode2IEBytes(data []byte, collector *runtime.Collector) (runtime
 		return runtime.Decoded[EGPRSMode2IE]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[EGPRSMode2IE]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -833,7 +874,7 @@ func descriptorDecodeEGPRSMode2IEFrom(r *runtime.Reader) (any, error) {
 		return runtime.Decoded[EGPRSMode2IE]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[EGPRSMode2IE]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[EGPRSMode2IE]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeEGPRSMode2IE(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapEGPRSMode2IE(value)
@@ -855,6 +896,12 @@ func descriptorCanonicalAtLengthEGPRSMode2IE(value any, octets int) ([]byte, err
 		return nil, descriptorTypeError("canonical", "EGPRS mode 2 IE", descriptorSourceEGPRSMode2IE)
 	}
 	return EncodeEGPRSMode2IECanonicalAtLength(v, octets)
+}
+
+// Decoded.Tail is caller-owned. Replay uses the independent tail in Wire.
+func descriptorTail(tail runtime.BitString) runtime.BitString {
+	tail.Bytes = append([]byte(nil), tail.Bytes...)
+	return tail
 }
 
 //go:noinline

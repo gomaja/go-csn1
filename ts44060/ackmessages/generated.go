@@ -148,7 +148,7 @@ const (
 	EGPRSPacketDownlinkAckNackMessageContentEPDANExtensionLengthIndexGroupEPDANExtensionInfoEPDANExtensionInfoFallbackAlternativeIgnored
 )
 
-// EGPRSPacketDownlinkAckNackMessageContentEPDANExtensionLengthIndexGroupEPDANExtensionInfoEPDANExtensionInfoFallback keeps Known when the known arm decodes and Ignored otherwise. Encoding
+// EGPRSPacketDownlinkAckNackMessageContentEPDANExtensionLengthIndexGroupEPDANExtensionInfoEPDANExtensionInfoFallback keeps Known on success and propagates resource limits. Encoding
 // Ignored returns *runtime.FallbackError when its bits would decode through
 // the known arm.
 type EGPRSPacketDownlinkAckNackMessageContentEPDANExtensionLengthIndexGroupEPDANExtensionInfoEPDANExtensionInfoFallback struct {
@@ -408,12 +408,18 @@ func decodeChannelQualityReportStructILEVELTN0Selector(r *runtime.Reader) (*uint
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -424,8 +430,9 @@ func decodeChannelQualityReportStructILEVELTN0Selector(r *runtime.Reader) (*uint
 	v, err := decodeChannelQualityReportStructILEVELTN0Value(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -474,12 +481,18 @@ func decodeChannelQualityReportStructILEVELTN1Selector(r *runtime.Reader) (*uint
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -490,8 +503,9 @@ func decodeChannelQualityReportStructILEVELTN1Selector(r *runtime.Reader) (*uint
 	v, err := decodeChannelQualityReportStructILEVELTN1Value(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -540,12 +554,18 @@ func decodeChannelQualityReportStructILEVELTN2Selector(r *runtime.Reader) (*uint
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -556,8 +576,9 @@ func decodeChannelQualityReportStructILEVELTN2Selector(r *runtime.Reader) (*uint
 	v, err := decodeChannelQualityReportStructILEVELTN2Value(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -606,12 +627,18 @@ func decodeChannelQualityReportStructILEVELTN3Selector(r *runtime.Reader) (*uint
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -622,8 +649,9 @@ func decodeChannelQualityReportStructILEVELTN3Selector(r *runtime.Reader) (*uint
 	v, err := decodeChannelQualityReportStructILEVELTN3Value(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -672,12 +700,18 @@ func decodeChannelQualityReportStructILEVELTN4Selector(r *runtime.Reader) (*uint
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -688,8 +722,9 @@ func decodeChannelQualityReportStructILEVELTN4Selector(r *runtime.Reader) (*uint
 	v, err := decodeChannelQualityReportStructILEVELTN4Value(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -738,12 +773,18 @@ func decodeChannelQualityReportStructILEVELTN5Selector(r *runtime.Reader) (*uint
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -754,8 +795,9 @@ func decodeChannelQualityReportStructILEVELTN5Selector(r *runtime.Reader) (*uint
 	v, err := decodeChannelQualityReportStructILEVELTN5Value(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -804,12 +846,18 @@ func decodeChannelQualityReportStructILEVELTN6Selector(r *runtime.Reader) (*uint
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -820,8 +868,9 @@ func decodeChannelQualityReportStructILEVELTN6Selector(r *runtime.Reader) (*uint
 	v, err := decodeChannelQualityReportStructILEVELTN6Value(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -870,12 +919,18 @@ func decodeChannelQualityReportStructILEVELTN7Selector(r *runtime.Reader) (*uint
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -886,8 +941,9 @@ func decodeChannelQualityReportStructILEVELTN7Selector(r *runtime.Reader) (*uint
 	v, err := decodeChannelQualityReportStructILEVELTN7Value(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1117,12 +1173,18 @@ func decodePacketDownlinkAckNackMessageContentChannelRequestDescriptionSelector(
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1133,8 +1195,9 @@ func decodePacketDownlinkAckNackMessageContentChannelRequestDescriptionSelector(
 	v, err := decodePacketDownlinkAckNackMessageContentChannelRequestDescriptionValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1263,12 +1326,18 @@ func decodePacketDownlinkAckNackMessageContentPFIChoicePFIPFISelector(r *runtime
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1279,8 +1348,9 @@ func decodePacketDownlinkAckNackMessageContentPFIChoicePFIPFISelector(r *runtime
 	v, err := decodePacketDownlinkAckNackMessageContentPFIChoicePFIPFIValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1386,12 +1456,18 @@ func decodePacketDownlinkAckNackMessageContentPFIChoicePFIIuModeChannelRequestDe
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1402,8 +1478,9 @@ func decodePacketDownlinkAckNackMessageContentPFIChoicePFIIuModeChannelRequestDe
 	v, err := decodePacketDownlinkAckNackMessageContentPFIChoicePFIIuModeChannelRequestDescriptionChoiceIuModeChannelRequestDescriptionIuModeChannelRequestDescriptionValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1452,12 +1529,18 @@ func decodePacketDownlinkAckNackMessageContentPFIChoicePFIIuModeChannelRequestDe
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1468,8 +1551,9 @@ func decodePacketDownlinkAckNackMessageContentPFIChoicePFIIuModeChannelRequestDe
 	v, err := decodePacketDownlinkAckNackMessageContentPFIChoicePFIIuModeChannelRequestDescriptionChoiceIuModeChannelRequestDescriptionRBIdValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1518,12 +1602,18 @@ func decodePacketDownlinkAckNackMessageContentPFIChoicePFIIuModeChannelRequestDe
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1534,8 +1624,9 @@ func decodePacketDownlinkAckNackMessageContentPFIChoicePFIIuModeChannelRequestDe
 	v, err := decodePacketDownlinkAckNackMessageContentPFIChoicePFIIuModeChannelRequestDescriptionChoiceIuModeChannelRequestDescriptionTimeslotNumberValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1641,12 +1732,18 @@ func decodePacketDownlinkAckNackMessageContentPFIChoicePFIIuModeChannelRequestDe
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1657,8 +1754,9 @@ func decodePacketDownlinkAckNackMessageContentPFIChoicePFIIuModeChannelRequestDe
 	v, err := decodePacketDownlinkAckNackMessageContentPFIChoicePFIIuModeChannelRequestDescriptionChoiceIuModeChannelRequestDescriptionExtendedChannelRequestDescriptionChoiceExtendedChannelRequestDescriptionExtendedChannelRequestDescriptionValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1742,6 +1840,9 @@ func decodePacketDownlinkAckNackMessageContentPFIChoicePFIIuModeChannelRequestDe
 				result.AltUnlabeled = &kept
 			} else {
 				failures.Track(err)
+				if runtime.IsLimitError(err) {
+					return result, failures.Keep(r, err)
+				}
 				discardReader(candidate)
 				truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 			}
@@ -1764,6 +1865,9 @@ func decodePacketDownlinkAckNackMessageContentPFIChoicePFIIuModeChannelRequestDe
 			result.NoString = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -1785,6 +1889,9 @@ func decodePacketDownlinkAckNackMessageContentPFIChoicePFIIuModeChannelRequestDe
 			result.ExtendedChannelRequestDescription = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -2042,6 +2149,9 @@ func decodePacketDownlinkAckNackMessageContentPFIChoicePFIIuModeChannelRequestDe
 				result.AltUnlabeled = &kept
 			} else {
 				failures.Track(err)
+				if runtime.IsLimitError(err) {
+					return result, failures.Keep(r, err)
+				}
 				discardReader(candidate)
 				truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 			}
@@ -2064,6 +2174,9 @@ func decodePacketDownlinkAckNackMessageContentPFIChoicePFIIuModeChannelRequestDe
 			result.NoString = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -2085,6 +2198,9 @@ func decodePacketDownlinkAckNackMessageContentPFIChoicePFIIuModeChannelRequestDe
 			result.EARLYTBFESTABLISHMENT = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -2271,6 +2387,9 @@ func decodePacketDownlinkAckNackMessageContentPFIChoicePFIIuModeChannelRequestDe
 				result.AltUnlabeled = &kept
 			} else {
 				failures.Track(err)
+				if runtime.IsLimitError(err) {
+					return result, failures.Keep(r, err)
+				}
 				discardReader(candidate)
 				truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 			}
@@ -2293,6 +2412,9 @@ func decodePacketDownlinkAckNackMessageContentPFIChoicePFIIuModeChannelRequestDe
 			result.NoString = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -2314,6 +2436,9 @@ func decodePacketDownlinkAckNackMessageContentPFIChoicePFIIuModeChannelRequestDe
 			result.IuModeChannelRequestDescription = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -2461,6 +2586,9 @@ func decodePacketDownlinkAckNackMessageContentPFIChoice(r *runtime.Reader) (Pack
 				result.AltUnlabeled = &kept
 			} else {
 				failures.Track(err)
+				if runtime.IsLimitError(err) {
+					return result, failures.Keep(r, err)
+				}
 				discardReader(candidate)
 				truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 			}
@@ -2483,6 +2611,9 @@ func decodePacketDownlinkAckNackMessageContentPFIChoice(r *runtime.Reader) (Pack
 			result.NoString = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -2504,6 +2635,9 @@ func decodePacketDownlinkAckNackMessageContentPFIChoice(r *runtime.Reader) (Pack
 			result.PFI = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -2725,12 +2859,18 @@ func decodeEGPRSPacketDownlinkAckNackMessageContentEGPRSChannelQualityReportSele
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -2741,8 +2881,9 @@ func decodeEGPRSPacketDownlinkAckNackMessageContentEGPRSChannelQualityReportSele
 	v, err := decodeEGPRSPacketDownlinkAckNackMessageContentEGPRSChannelQualityReportValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -2774,12 +2915,18 @@ func decodeEGPRSPacketDownlinkAckNackMessageContentChannelRequestDescriptionSele
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -2790,8 +2937,9 @@ func decodeEGPRSPacketDownlinkAckNackMessageContentChannelRequestDescriptionSele
 	v, err := decodeEGPRSPacketDownlinkAckNackMessageContentChannelRequestDescriptionValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -2840,12 +2988,18 @@ func decodeEGPRSPacketDownlinkAckNackMessageContentPFISelector(r *runtime.Reader
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -2856,8 +3010,9 @@ func decodeEGPRSPacketDownlinkAckNackMessageContentPFISelector(r *runtime.Reader
 	v, err := decodeEGPRSPacketDownlinkAckNackMessageContentPFIValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -2933,11 +3088,17 @@ func decodeEGPRSPacketDownlinkAckNackMessageContentEPDANExtensionLengthIndexGrou
 		return EGPRSPacketDownlinkAckNackMessageContentEPDANExtensionLengthIndexGroupEPDANExtensionInfoEPDANExtensionInfoFallback{Alternative: EGPRSPacketDownlinkAckNackMessageContentEPDANExtensionLengthIndexGroupEPDANExtensionInfoEPDANExtensionInfoFallbackAlternativeKnown, Known: &known}, nil
 	}
 	failures.Track(err)
+	if runtime.IsLimitError(err) {
+		return EGPRSPacketDownlinkAckNackMessageContentEPDANExtensionLengthIndexGroupEPDANExtensionInfoEPDANExtensionInfoFallback{}, failures.Keep(r, err)
+	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	ignored, err := decodeEGPRSPacketDownlinkAckNackMessageContentEPDANExtensionLengthIndexGroupEPDANExtensionInfoEPDANExtensionInfoFallbackIgnored(candidate)
 	if err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return EGPRSPacketDownlinkAckNackMessageContentEPDANExtensionLengthIndexGroupEPDANExtensionInfoEPDANExtensionInfoFallback{}, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		return EGPRSPacketDownlinkAckNackMessageContentEPDANExtensionLengthIndexGroupEPDANExtensionInfoEPDANExtensionInfoFallback{}, r.Error(runtime.InvalidBranch, "extension fallback has no matching arm")
 	}
@@ -3058,12 +3219,18 @@ func decodeEGPRSPacketDownlinkAckNackMessageContentEPDANExtensionLengthIndexGrou
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -3074,8 +3241,9 @@ func decodeEGPRSPacketDownlinkAckNackMessageContentEPDANExtensionLengthIndexGrou
 	v, err := decodeEGPRSPacketDownlinkAckNackMessageContentEPDANExtensionLengthIndexGroup(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -3266,12 +3434,18 @@ func decodeEPDANExtensionInfoIuModeChannelRequestDescriptionGroupIuModeChannelRe
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -3282,8 +3456,9 @@ func decodeEPDANExtensionInfoIuModeChannelRequestDescriptionGroupIuModeChannelRe
 	v, err := decodeEPDANExtensionInfoIuModeChannelRequestDescriptionGroupIuModeChannelRequestDescriptionValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -3332,12 +3507,18 @@ func decodeEPDANExtensionInfoIuModeChannelRequestDescriptionGroupRBIdSelector(r 
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -3348,8 +3529,9 @@ func decodeEPDANExtensionInfoIuModeChannelRequestDescriptionGroupRBIdSelector(r 
 	v, err := decodeEPDANExtensionInfoIuModeChannelRequestDescriptionGroupRBIdValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -3398,12 +3580,18 @@ func decodeEPDANExtensionInfoIuModeChannelRequestDescriptionGroupTimeslotNumberS
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -3414,8 +3602,9 @@ func decodeEPDANExtensionInfoIuModeChannelRequestDescriptionGroupTimeslotNumberS
 	v, err := decodeEPDANExtensionInfoIuModeChannelRequestDescriptionGroupTimeslotNumberValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -3508,12 +3697,18 @@ func decodeEPDANExtensionInfoExtendedChannelRequestDescriptionSelector(r *runtim
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -3524,8 +3719,9 @@ func decodeEPDANExtensionInfoExtendedChannelRequestDescriptionSelector(r *runtim
 	v, err := decodeEPDANExtensionInfoExtendedChannelRequestDescriptionValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -3582,12 +3778,18 @@ func decodeEPDANExtensionInfoEARLYTBFESTABLISHMENTGroupSecondaryDualCarrierChann
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -3598,8 +3800,9 @@ func decodeEPDANExtensionInfoEARLYTBFESTABLISHMENTGroupSecondaryDualCarrierChann
 	v, err := decodeEPDANExtensionInfoEARLYTBFESTABLISHMENTGroupSecondaryDualCarrierChannelReportValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -4107,12 +4310,18 @@ func decodePacketDBPSCHDownlinkAckNackMessageSTARTINGSEQUENCENUMBERChoiceRECEIVE
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -4123,8 +4332,9 @@ func decodePacketDBPSCHDownlinkAckNackMessageSTARTINGSEQUENCENUMBERChoiceRECEIVE
 	v, err := decodePacketDBPSCHDownlinkAckNackMessageSTARTINGSEQUENCENUMBERChoiceRECEIVEDBLOCKBITMAPSTARTINGSEQUENCENUMBERGroup(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -4301,12 +4511,18 @@ func decodePacketDBPSCHDownlinkAckNackMessageSTARTINGSEQUENCENUMBERChoiceSTARTIN
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -4317,8 +4533,9 @@ func decodePacketDBPSCHDownlinkAckNackMessageSTARTINGSEQUENCENUMBERChoiceSTARTIN
 	v, err := decodePacketDBPSCHDownlinkAckNackMessageSTARTINGSEQUENCENUMBERChoiceSTARTINGSEQUENCENUMBERSTARTINGSEQUENCENUMBERGroup(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -4401,6 +4618,9 @@ func decodePacketDBPSCHDownlinkAckNackMessageSTARTINGSEQUENCENUMBERChoice(r *run
 			result.RECEIVEDBLOCKBITMAP = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -4422,6 +4642,9 @@ func decodePacketDBPSCHDownlinkAckNackMessageSTARTINGSEQUENCENUMBERChoice(r *run
 			result.STARTINGSEQUENCENUMBER = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -4653,12 +4876,18 @@ func decodePacketDBPSCHDownlinkAckNackType2MessageFLOAckNackDescriptionChoiceFLO
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -4669,8 +4898,9 @@ func decodePacketDBPSCHDownlinkAckNackType2MessageFLOAckNackDescriptionChoiceFLO
 	v, err := decodePacketDBPSCHDownlinkAckNackType2MessageFLOAckNackDescriptionChoiceFLOAckNackDescriptionFLOAckNackDescriptionValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -4847,12 +5077,18 @@ func decodePacketDBPSCHDownlinkAckNackType2MessageFLOAckNackDescriptionChoiceSTA
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -4863,8 +5099,9 @@ func decodePacketDBPSCHDownlinkAckNackType2MessageFLOAckNackDescriptionChoiceSTA
 	v, err := decodePacketDBPSCHDownlinkAckNackType2MessageFLOAckNackDescriptionChoiceSTARTINGSEQUENCENUMBERSTARTINGSEQUENCENUMBERGroup(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -4947,6 +5184,9 @@ func decodePacketDBPSCHDownlinkAckNackType2MessageFLOAckNackDescriptionChoice(r 
 			result.FLOAckNackDescription = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -4968,6 +5208,9 @@ func decodePacketDBPSCHDownlinkAckNackType2MessageFLOAckNackDescriptionChoice(r 
 			result.STARTINGSEQUENCENUMBER = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -5159,7 +5402,7 @@ func decodeChannelQualityReportStructBytes(data []byte) (runtime.Decoded[Channel
 		return runtime.Decoded[ChannelQualityReportStruct]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[ChannelQualityReportStruct]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -5256,19 +5499,20 @@ func decodePacketDownlinkAckNackMessageContentBytes(data []byte, collector *runt
 		return runtime.Decoded[PacketDownlinkAckNackMessageContent]{}, err
 	}
 	r.SetZeroExtension(false)
-	before := r.Wire()
 	start := r.Fork()
 	v, err := decodePacketDownlinkAckNackMessageContent(r)
 	if err != nil {
 		return runtime.Decoded[PacketDownlinkAckNackMessageContent]{}, err
 	}
-	wire, err := valueWire(r, start, before, true)
+	wire, err := valueWire(r, start, runtime.WireInfo{}, false)
 	if err != nil {
 		return runtime.Decoded[PacketDownlinkAckNackMessageContent]{}, err
 	}
 	consumed := wire.BitsConsumed
 	tail := runtime.TrailingBits(data, consumed)
-	v.Wire = runtime.Seal(v, data, consumed, tail, wire)
+	wire.TransmittedBits = runtime.InputBits(data)
+	wire.Tail = descriptorTail(tail)
+	v.Wire = wire
 	return runtime.Decoded[PacketDownlinkAckNackMessageContent]{Value: v, BitsConsumed: consumed, Tail: tail}, nil
 }
 
@@ -5381,19 +5625,20 @@ func decodeEGPRSPacketDownlinkAckNackMessageContentBytes(data []byte, collector 
 		return runtime.Decoded[EGPRSPacketDownlinkAckNackMessageContent]{}, err
 	}
 	r.SetZeroExtension(false)
-	before := r.Wire()
 	start := r.Fork()
 	v, err := decodeEGPRSPacketDownlinkAckNackMessageContent(r)
 	if err != nil {
 		return runtime.Decoded[EGPRSPacketDownlinkAckNackMessageContent]{}, err
 	}
-	wire, err := valueWire(r, start, before, true)
+	wire, err := valueWire(r, start, runtime.WireInfo{}, false)
 	if err != nil {
 		return runtime.Decoded[EGPRSPacketDownlinkAckNackMessageContent]{}, err
 	}
 	consumed := wire.BitsConsumed
 	tail := runtime.TrailingBits(data, consumed)
-	v.Wire = runtime.Seal(v, data, consumed, tail, wire)
+	wire.TransmittedBits = runtime.InputBits(data)
+	wire.Tail = descriptorTail(tail)
+	v.Wire = wire
 	return runtime.Decoded[EGPRSPacketDownlinkAckNackMessageContent]{Value: v, BitsConsumed: consumed, Tail: tail}, nil
 }
 
@@ -5510,7 +5755,7 @@ func decodeEPDANExtensionInfoBytes(data []byte, collector *runtime.Collector) (r
 		return runtime.Decoded[EPDANExtensionInfo]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[EPDANExtensionInfo]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -5604,7 +5849,7 @@ func decodePacketDBPSCHDownlinkAckNackMessageBytes(data []byte, collector *runti
 		return runtime.Decoded[PacketDBPSCHDownlinkAckNackMessage]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[PacketDBPSCHDownlinkAckNackMessage]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -5698,7 +5943,7 @@ func decodePacketDBPSCHDownlinkAckNackType2MessageBytes(data []byte, collector *
 		return runtime.Decoded[PacketDBPSCHDownlinkAckNackType2Message]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[PacketDBPSCHDownlinkAckNackType2Message]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -5828,7 +6073,7 @@ func descriptorDecodeChannelQualityReportStructFrom(r *runtime.Reader) (any, err
 		return runtime.Decoded[ChannelQualityReportStruct]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[ChannelQualityReportStruct]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[ChannelQualityReportStruct]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeChannelQualityReportStruct(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapChannelQualityReportStruct(value)
@@ -5895,7 +6140,7 @@ func descriptorDecodePacketDownlinkAckNackMessageContentFrom(r *runtime.Reader) 
 		return runtime.Decoded[PacketDownlinkAckNackMessageContent]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[PacketDownlinkAckNackMessageContent]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[PacketDownlinkAckNackMessageContent]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodePacketDownlinkAckNackMessageContent(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapPacketDownlinkAckNackMessageContent(value)
@@ -5962,7 +6207,7 @@ func descriptorDecodeEGPRSPacketDownlinkAckNackMessageContentFrom(r *runtime.Rea
 		return runtime.Decoded[EGPRSPacketDownlinkAckNackMessageContent]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[EGPRSPacketDownlinkAckNackMessageContent]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[EGPRSPacketDownlinkAckNackMessageContent]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeEGPRSPacketDownlinkAckNackMessageContent(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapEGPRSPacketDownlinkAckNackMessageContent(value)
@@ -6019,7 +6264,7 @@ func descriptorDecodeEPDANExtensionInfoFrom(r *runtime.Reader) (any, error) {
 		return runtime.Decoded[EPDANExtensionInfo]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[EPDANExtensionInfo]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[EPDANExtensionInfo]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeEPDANExtensionInfo(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapEPDANExtensionInfo(value)
@@ -6080,7 +6325,7 @@ func descriptorDecodePacketDBPSCHDownlinkAckNackMessageFrom(r *runtime.Reader) (
 		return runtime.Decoded[PacketDBPSCHDownlinkAckNackMessage]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[PacketDBPSCHDownlinkAckNackMessage]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[PacketDBPSCHDownlinkAckNackMessage]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodePacketDBPSCHDownlinkAckNackMessage(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapPacketDBPSCHDownlinkAckNackMessage(value)
@@ -6141,7 +6386,7 @@ func descriptorDecodePacketDBPSCHDownlinkAckNackType2MessageFrom(r *runtime.Read
 		return runtime.Decoded[PacketDBPSCHDownlinkAckNackType2Message]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[PacketDBPSCHDownlinkAckNackType2Message]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[PacketDBPSCHDownlinkAckNackType2Message]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodePacketDBPSCHDownlinkAckNackType2Message(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapPacketDBPSCHDownlinkAckNackType2Message(value)
@@ -6163,6 +6408,12 @@ func descriptorCanonicalAtLengthPacketDBPSCHDownlinkAckNackType2Message(value an
 		return nil, descriptorTypeError("canonical", "Packet DBPSCH Downlink Ack/Nack Type 2 message", descriptorSourcePacketDBPSCHDownlinkAckNackType2Message)
 	}
 	return EncodePacketDBPSCHDownlinkAckNackType2MessageCanonicalAtLength(v, octets)
+}
+
+// Decoded.Tail is caller-owned. Replay uses the independent tail in Wire.
+func descriptorTail(tail runtime.BitString) runtime.BitString {
+	tail.Bytes = append([]byte(nil), tail.Bytes...)
+	return tail
 }
 
 //go:noinline

@@ -1474,12 +1474,18 @@ func decodeCarrierSpecificInfoStructTIMESLOTALLOCATIONChoiceTIMESLOTALLOCATIONTI
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1490,8 +1496,9 @@ func decodeCarrierSpecificInfoStructTIMESLOTALLOCATIONChoiceTIMESLOTALLOCATIONTI
 	v, err := decodeCarrierSpecificInfoStructTIMESLOTALLOCATIONChoiceTIMESLOTALLOCATIONTIMESLOTALLOCATIONChoiceTIMESLOTALLOCATIONTIMESLOTALLOCATIONValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1668,12 +1675,18 @@ func decodeCarrierSpecificInfoStructTIMESLOTALLOCATIONChoiceTIMESLOTALLOCATIONTI
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1684,8 +1697,9 @@ func decodeCarrierSpecificInfoStructTIMESLOTALLOCATIONChoiceTIMESLOTALLOCATIONTI
 	v, err := decodeCarrierSpecificInfoStructTIMESLOTALLOCATIONChoiceTIMESLOTALLOCATIONTIMESLOTALLOCATIONChoiceDOWNLINKPDCHPAIRSDLMCDOWNLINKPDCHPAIRSDLMCGroup(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1768,6 +1782,9 @@ func decodeCarrierSpecificInfoStructTIMESLOTALLOCATIONChoiceTIMESLOTALLOCATIONTI
 			result.TIMESLOTALLOCATION = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -1789,6 +1806,9 @@ func decodeCarrierSpecificInfoStructTIMESLOTALLOCATIONChoiceTIMESLOTALLOCATIONTI
 			result.DOWNLINKPDCHPAIRSDLMC = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -1863,12 +1883,18 @@ func decodeCarrierSpecificInfoStructTIMESLOTALLOCATIONChoiceTIMESLOTALLOCATIONMA
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1879,8 +1905,9 @@ func decodeCarrierSpecificInfoStructTIMESLOTALLOCATIONChoiceTIMESLOTALLOCATIONMA
 	v, err := decodeCarrierSpecificInfoStructTIMESLOTALLOCATIONChoiceTIMESLOTALLOCATIONMAIOValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -2002,12 +2029,18 @@ func decodeCarrierSpecificInfoStructTIMESLOTALLOCATIONChoiceTIMESLOTALLOCATIONP0
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -2018,8 +2051,9 @@ func decodeCarrierSpecificInfoStructTIMESLOTALLOCATIONChoiceTIMESLOTALLOCATIONP0
 	v, err := decodeCarrierSpecificInfoStructTIMESLOTALLOCATIONChoiceTIMESLOTALLOCATIONP0Group(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -2093,12 +2127,18 @@ func decodeCarrierSpecificInfoStructTIMESLOTALLOCATIONChoiceTIMESLOTALLOCATIONDO
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -2109,8 +2149,9 @@ func decodeCarrierSpecificInfoStructTIMESLOTALLOCATIONChoiceTIMESLOTALLOCATIONDO
 	v, err := decodeCarrierSpecificInfoStructTIMESLOTALLOCATIONChoiceTIMESLOTALLOCATIONDOWNLINKTFIASSIGNMENTGroupDOWNLINKETFIASSIGNMENTValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -2182,12 +2223,18 @@ func decodeCarrierSpecificInfoStructTIMESLOTALLOCATIONChoiceTIMESLOTALLOCATIONDO
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -2198,8 +2245,9 @@ func decodeCarrierSpecificInfoStructTIMESLOTALLOCATIONChoiceTIMESLOTALLOCATIONDO
 	v, err := decodeCarrierSpecificInfoStructTIMESLOTALLOCATIONChoiceTIMESLOTALLOCATIONDOWNLINKTFIASSIGNMENTGroup(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -2231,12 +2279,18 @@ func decodeCarrierSpecificInfoStructTIMESLOTALLOCATIONChoiceTIMESLOTALLOCATIONPo
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -2247,8 +2301,9 @@ func decodeCarrierSpecificInfoStructTIMESLOTALLOCATIONChoiceTIMESLOTALLOCATIONPo
 	v, err := decodeCarrierSpecificInfoStructTIMESLOTALLOCATIONChoiceTIMESLOTALLOCATIONPowerControlParametersValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -2303,12 +2358,18 @@ func decodeCarrierSpecificInfoStructTIMESLOTALLOCATIONChoiceTIMESLOTALLOCATIONRL
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -2319,8 +2380,9 @@ func decodeCarrierSpecificInfoStructTIMESLOTALLOCATIONChoiceTIMESLOTALLOCATIONRL
 	v, err := decodeCarrierSpecificInfoStructTIMESLOTALLOCATIONChoiceTIMESLOTALLOCATIONRLCEntity2GroupDOWNLINKETFIASSIGNMENTValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -2350,12 +2412,18 @@ func decodeCarrierSpecificInfoStructTIMESLOTALLOCATIONChoiceTIMESLOTALLOCATIONRL
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -2366,8 +2434,9 @@ func decodeCarrierSpecificInfoStructTIMESLOTALLOCATIONChoiceTIMESLOTALLOCATIONRL
 	v, err := decodeCarrierSpecificInfoStructTIMESLOTALLOCATIONChoiceTIMESLOTALLOCATIONRLCEntity2GroupRLCEntity3Value(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -2416,12 +2485,18 @@ func decodeCarrierSpecificInfoStructTIMESLOTALLOCATIONChoiceTIMESLOTALLOCATIONRL
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -2432,8 +2507,9 @@ func decodeCarrierSpecificInfoStructTIMESLOTALLOCATIONChoiceTIMESLOTALLOCATIONRL
 	v, err := decodeCarrierSpecificInfoStructTIMESLOTALLOCATIONChoiceTIMESLOTALLOCATIONRLCEntity2GroupDOWNLINKETFIASSIGNMENTVariant2Value(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -2531,12 +2607,18 @@ func decodeCarrierSpecificInfoStructTIMESLOTALLOCATIONChoiceTIMESLOTALLOCATIONRL
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -2547,8 +2629,9 @@ func decodeCarrierSpecificInfoStructTIMESLOTALLOCATIONChoiceTIMESLOTALLOCATIONRL
 	v, err := decodeCarrierSpecificInfoStructTIMESLOTALLOCATIONChoiceTIMESLOTALLOCATIONRLCEntity2Group(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -2615,12 +2698,18 @@ func decodeCarrierSpecificInfoStructTIMESLOTALLOCATIONChoiceTIMESLOTALLOCATIONEM
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -2631,8 +2720,9 @@ func decodeCarrierSpecificInfoStructTIMESLOTALLOCATIONChoiceTIMESLOTALLOCATIONEM
 	v, err := decodeCarrierSpecificInfoStructTIMESLOTALLOCATIONChoiceTIMESLOTALLOCATIONEMSRAdditionalPFCs1GroupListGroupEMSRAdditionalPFCs1GroupListEntryDOWNLINKETFIASSIGNMENTValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -2795,12 +2885,18 @@ func decodeCarrierSpecificInfoStructTIMESLOTALLOCATIONChoiceTIMESLOTALLOCATIONEM
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -2811,8 +2907,9 @@ func decodeCarrierSpecificInfoStructTIMESLOTALLOCATIONChoiceTIMESLOTALLOCATIONEM
 	v, err := decodeCarrierSpecificInfoStructTIMESLOTALLOCATIONChoiceTIMESLOTALLOCATIONEMSRAdditionalPFCs1GroupListGroupEMSRAdditionalPFCs2GroupListEntryDOWNLINKETFIASSIGNMENTValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -2975,12 +3072,18 @@ func decodeCarrierSpecificInfoStructTIMESLOTALLOCATIONChoiceTIMESLOTALLOCATIONEM
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -2991,8 +3094,9 @@ func decodeCarrierSpecificInfoStructTIMESLOTALLOCATIONChoiceTIMESLOTALLOCATIONEM
 	v, err := decodeCarrierSpecificInfoStructTIMESLOTALLOCATIONChoiceTIMESLOTALLOCATIONEMSRAdditionalPFCs1GroupListGroupEMSRAdditionalPFCs3GroupListEntryDOWNLINKETFIASSIGNMENTValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -3173,12 +3277,18 @@ func decodeCarrierSpecificInfoStructTIMESLOTALLOCATIONChoiceTIMESLOTALLOCATIONEM
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -3189,8 +3299,9 @@ func decodeCarrierSpecificInfoStructTIMESLOTALLOCATIONChoiceTIMESLOTALLOCATIONEM
 	v, err := decodeCarrierSpecificInfoStructTIMESLOTALLOCATIONChoiceTIMESLOTALLOCATIONEMSRAdditionalPFCs1GroupListGroup(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -3337,12 +3448,18 @@ func decodeCarrierSpecificInfoStructTIMESLOTALLOCATIONChoiceTIMESLOTALLOCATIONSe
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -3353,8 +3470,9 @@ func decodeCarrierSpecificInfoStructTIMESLOTALLOCATIONChoiceTIMESLOTALLOCATIONSe
 	v, err := decodeCarrierSpecificInfoStructTIMESLOTALLOCATIONChoiceTIMESLOTALLOCATIONSecondaryDLTSCSetGroup(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -3609,6 +3727,9 @@ func decodeCarrierSpecificInfoStructTIMESLOTALLOCATIONChoice(r *runtime.Reader) 
 			result.Alt00 = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			if runtime.IsReservedAlternative(err) {
 				reservedErr = err
 			}
@@ -3633,6 +3754,9 @@ func decodeCarrierSpecificInfoStructTIMESLOTALLOCATIONChoice(r *runtime.Reader) 
 			result.Alt01 = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			if runtime.IsReservedAlternative(err) {
 				reservedErr = err
 			}
@@ -3657,6 +3781,9 @@ func decodeCarrierSpecificInfoStructTIMESLOTALLOCATIONChoice(r *runtime.Reader) 
 			result.TIMESLOTALLOCATION = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			if runtime.IsReservedAlternative(err) {
 				reservedErr = err
 			}
@@ -3681,6 +3808,9 @@ func decodeCarrierSpecificInfoStructTIMESLOTALLOCATIONChoice(r *runtime.Reader) 
 			result.Alt11 = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			if runtime.IsReservedAlternative(err) {
 				reservedErr = err
 			}
@@ -3866,12 +3996,18 @@ func decodeDLMCULCarrierInfoStructUPLINKTIMESLOTALLOCATIONChoiceUPLINKTIMESLOTAL
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -3882,8 +4018,9 @@ func decodeDLMCULCarrierInfoStructUPLINKTIMESLOTALLOCATIONChoiceUPLINKTIMESLOTAL
 	v, err := decodeDLMCULCarrierInfoStructUPLINKTIMESLOTALLOCATIONChoiceUPLINKTIMESLOTALLOCATIONUPLINKTIMESLOTALLOCATIONChoiceUPLINKTIMESLOTALLOCATIONUPLINKTIMESLOTALLOCATIONValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -3987,12 +4124,18 @@ func decodeDLMCULCarrierInfoStructUPLINKTIMESLOTALLOCATIONChoiceUPLINKTIMESLOTAL
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -4003,8 +4146,9 @@ func decodeDLMCULCarrierInfoStructUPLINKTIMESLOTALLOCATIONChoiceUPLINKTIMESLOTAL
 	v, err := decodeDLMCULCarrierInfoStructUPLINKTIMESLOTALLOCATIONChoiceUPLINKTIMESLOTALLOCATIONUPLINKTIMESLOTALLOCATIONChoiceUPLINKPDCHPAIRSDLMCUPLINKPDCHPAIRSDLMCValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -4087,6 +4231,9 @@ func decodeDLMCULCarrierInfoStructUPLINKTIMESLOTALLOCATIONChoiceUPLINKTIMESLOTAL
 			result.UPLINKTIMESLOTALLOCATION = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -4108,6 +4255,9 @@ func decodeDLMCULCarrierInfoStructUPLINKTIMESLOTALLOCATIONChoiceUPLINKTIMESLOTAL
 			result.UPLINKPDCHPAIRSDLMC = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -4177,12 +4327,18 @@ func decodeDLMCULCarrierInfoStructUPLINKTIMESLOTALLOCATIONChoiceUPLINKTIMESLOTAL
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -4193,8 +4349,9 @@ func decodeDLMCULCarrierInfoStructUPLINKTIMESLOTALLOCATIONChoiceUPLINKTIMESLOTAL
 	v, err := decodeDLMCULCarrierInfoStructUPLINKTIMESLOTALLOCATIONChoiceUPLINKTIMESLOTALLOCATIONUplinkRLCEntity2GroupUplinkRLCEntity3Value(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -4266,12 +4423,18 @@ func decodeDLMCULCarrierInfoStructUPLINKTIMESLOTALLOCATIONChoiceUPLINKTIMESLOTAL
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -4282,8 +4445,9 @@ func decodeDLMCULCarrierInfoStructUPLINKTIMESLOTALLOCATIONChoiceUPLINKTIMESLOTAL
 	v, err := decodeDLMCULCarrierInfoStructUPLINKTIMESLOTALLOCATIONChoiceUPLINKTIMESLOTALLOCATIONUplinkRLCEntity2Group(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -4671,12 +4835,18 @@ func decodeDLMCULCarrierInfoStructUPLINKTIMESLOTALLOCATIONChoiceUPLINKTIMESLOTAL
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -4687,8 +4857,9 @@ func decodeDLMCULCarrierInfoStructUPLINKTIMESLOTALLOCATIONChoiceUPLINKTIMESLOTAL
 	v, err := decodeDLMCULCarrierInfoStructUPLINKTIMESLOTALLOCATIONChoiceUPLINKTIMESLOTALLOCATIONEMSRAdditionalPFCs1ListGroup(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -4916,6 +5087,9 @@ func decodeDLMCULCarrierInfoStructUPLINKTIMESLOTALLOCATIONChoice(r *runtime.Read
 			result.Alt00 = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			if runtime.IsReservedAlternative(err) {
 				reservedErr = err
 			}
@@ -4940,6 +5114,9 @@ func decodeDLMCULCarrierInfoStructUPLINKTIMESLOTALLOCATIONChoice(r *runtime.Read
 			result.Alt01 = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			if runtime.IsReservedAlternative(err) {
 				reservedErr = err
 			}
@@ -4964,6 +5141,9 @@ func decodeDLMCULCarrierInfoStructUPLINKTIMESLOTALLOCATIONChoice(r *runtime.Read
 			result.UPLINKTIMESLOTALLOCATION = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			if runtime.IsReservedAlternative(err) {
 				reservedErr = err
 			}
@@ -4988,6 +5168,9 @@ func decodeDLMCULCarrierInfoStructUPLINKTIMESLOTALLOCATIONChoice(r *runtime.Read
 			result.Alt11 = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			if runtime.IsReservedAlternative(err) {
 				reservedErr = err
 			}
@@ -5281,12 +5464,18 @@ func decodeDynamicAllocation2StructP0C1GroupP0C2GroupSelector(r *runtime.Reader)
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -5297,8 +5486,9 @@ func decodeDynamicAllocation2StructP0C1GroupP0C2GroupSelector(r *runtime.Reader)
 	v, err := decodeDynamicAllocation2StructP0C1GroupP0C2Group(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -5383,12 +5573,18 @@ func decodeDynamicAllocation2StructP0C1GroupSelector(r *runtime.Reader) (*Dynami
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -5399,8 +5595,9 @@ func decodeDynamicAllocation2StructP0C1GroupSelector(r *runtime.Reader) (*Dynami
 	v, err := decodeDynamicAllocation2StructP0C1Group(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -5474,12 +5671,18 @@ func decodeDynamicAllocation2StructUPLINKTFIASSIGNMENTSelector(r *runtime.Reader
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -5490,8 +5693,9 @@ func decodeDynamicAllocation2StructUPLINKTFIASSIGNMENTSelector(r *runtime.Reader
 	v, err := decodeDynamicAllocation2StructUPLINKTFIASSIGNMENTValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -5575,12 +5779,18 @@ func decodeDynamicAllocation2StructNUSFChoiceNUSFUSFListEntrySelector(r *runtime
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -5591,8 +5801,9 @@ func decodeDynamicAllocation2StructNUSFChoiceNUSFUSFListEntrySelector(r *runtime
 	v, err := decodeDynamicAllocation2StructNUSFChoiceNUSFUSFListEntryValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -5779,12 +5990,18 @@ func decodeDynamicAllocation2StructNUSFChoiceALPHAC1ALPHAC2Selector(r *runtime.R
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -5795,8 +6012,9 @@ func decodeDynamicAllocation2StructNUSFChoiceALPHAC1ALPHAC2Selector(r *runtime.R
 	v, err := decodeDynamicAllocation2StructNUSFChoiceALPHAC1ALPHAC2Value(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -5953,12 +6171,18 @@ func decodeDynamicAllocation2StructNUSFChoiceALPHAC1NTSChoiceNTSUSFGroupListEntr
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -5969,8 +6193,9 @@ func decodeDynamicAllocation2StructNUSFChoiceALPHAC1NTSChoiceNTSUSFGroupListEntr
 	v, err := decodeDynamicAllocation2StructNUSFChoiceALPHAC1NTSChoiceNTSUSFGroupListEntry(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -6230,12 +6455,18 @@ func decodeDynamicAllocation2StructNUSFChoiceALPHAC1NTSChoiceNPAIRSUSFGroupListE
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -6246,8 +6477,9 @@ func decodeDynamicAllocation2StructNUSFChoiceALPHAC1NTSChoiceNPAIRSUSFGroupListE
 	v, err := decodeDynamicAllocation2StructNUSFChoiceALPHAC1NTSChoiceNPAIRSUSFGroupListEntry(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -6364,12 +6596,18 @@ func decodeDynamicAllocation2StructNUSFChoiceALPHAC1NTSChoiceNPAIRSUSF2GroupList
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -6380,8 +6618,9 @@ func decodeDynamicAllocation2StructNUSFChoiceALPHAC1NTSChoiceNPAIRSUSF2GroupList
 	v, err := decodeDynamicAllocation2StructNUSFChoiceALPHAC1NTSChoiceNPAIRSUSF2GroupListValueEntryGAMMAValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -6453,12 +6692,18 @@ func decodeDynamicAllocation2StructNUSFChoiceALPHAC1NTSChoiceNPAIRSUSF2GroupList
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -6469,8 +6714,9 @@ func decodeDynamicAllocation2StructNUSFChoiceALPHAC1NTSChoiceNPAIRSUSF2GroupList
 	v, err := decodeDynamicAllocation2StructNUSFChoiceALPHAC1NTSChoiceNPAIRSUSF2GroupListValueEntry(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -6537,12 +6783,18 @@ func decodeDynamicAllocation2StructNUSFChoiceALPHAC1NTSChoiceNPAIRSUSF2GroupList
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -6553,8 +6805,9 @@ func decodeDynamicAllocation2StructNUSFChoiceALPHAC1NTSChoiceNPAIRSUSF2GroupList
 	v, err := decodeDynamicAllocation2StructNUSFChoiceALPHAC1NTSChoiceNPAIRSUSF2GroupListValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -6663,6 +6916,9 @@ func decodeDynamicAllocation2StructNUSFChoiceALPHAC1NTSChoice(r *runtime.Reader)
 			result.NTS = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -6684,6 +6940,9 @@ func decodeDynamicAllocation2StructNUSFChoiceALPHAC1NTSChoice(r *runtime.Reader)
 			result.NPAIRS = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -6818,6 +7077,9 @@ func decodeDynamicAllocation2StructNUSFChoice(r *runtime.Reader) (DynamicAllocat
 			result.NUSF = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -6839,6 +7101,9 @@ func decodeDynamicAllocation2StructNUSFChoice(r *runtime.Reader) (DynamicAllocat
 			result.ALPHAC1 = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -7098,12 +7363,18 @@ func decodeDynamicAllocationStructP0GroupSelector(r *runtime.Reader) (*DynamicAl
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -7114,8 +7385,9 @@ func decodeDynamicAllocationStructP0GroupSelector(r *runtime.Reader) (*DynamicAl
 	v, err := decodeDynamicAllocationStructP0Group(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -7182,12 +7454,18 @@ func decodeDynamicAllocationStructTBFStartingTimeSelector(r *runtime.Reader) (*i
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -7198,8 +7476,9 @@ func decodeDynamicAllocationStructTBFStartingTimeSelector(r *runtime.Reader) (*i
 	v, err := decodeDynamicAllocationStructTBFStartingTimeValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -7258,12 +7537,18 @@ func decodeDynamicAllocationStructUSFTN0ChoiceUSFTN7USFTN0Selector(r *runtime.Re
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -7274,8 +7559,9 @@ func decodeDynamicAllocationStructUSFTN0ChoiceUSFTN7USFTN0Selector(r *runtime.Re
 	v, err := decodeDynamicAllocationStructUSFTN0ChoiceUSFTN7USFTN0Value(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -7324,12 +7610,18 @@ func decodeDynamicAllocationStructUSFTN0ChoiceUSFTN7USFTN1Selector(r *runtime.Re
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -7340,8 +7632,9 @@ func decodeDynamicAllocationStructUSFTN0ChoiceUSFTN7USFTN1Selector(r *runtime.Re
 	v, err := decodeDynamicAllocationStructUSFTN0ChoiceUSFTN7USFTN1Value(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -7390,12 +7683,18 @@ func decodeDynamicAllocationStructUSFTN0ChoiceUSFTN7USFTN2Selector(r *runtime.Re
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -7406,8 +7705,9 @@ func decodeDynamicAllocationStructUSFTN0ChoiceUSFTN7USFTN2Selector(r *runtime.Re
 	v, err := decodeDynamicAllocationStructUSFTN0ChoiceUSFTN7USFTN2Value(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -7456,12 +7756,18 @@ func decodeDynamicAllocationStructUSFTN0ChoiceUSFTN7USFTN3Selector(r *runtime.Re
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -7472,8 +7778,9 @@ func decodeDynamicAllocationStructUSFTN0ChoiceUSFTN7USFTN3Selector(r *runtime.Re
 	v, err := decodeDynamicAllocationStructUSFTN0ChoiceUSFTN7USFTN3Value(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -7522,12 +7829,18 @@ func decodeDynamicAllocationStructUSFTN0ChoiceUSFTN7USFTN4Selector(r *runtime.Re
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -7538,8 +7851,9 @@ func decodeDynamicAllocationStructUSFTN0ChoiceUSFTN7USFTN4Selector(r *runtime.Re
 	v, err := decodeDynamicAllocationStructUSFTN0ChoiceUSFTN7USFTN4Value(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -7588,12 +7902,18 @@ func decodeDynamicAllocationStructUSFTN0ChoiceUSFTN7USFTN5Selector(r *runtime.Re
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -7604,8 +7924,9 @@ func decodeDynamicAllocationStructUSFTN0ChoiceUSFTN7USFTN5Selector(r *runtime.Re
 	v, err := decodeDynamicAllocationStructUSFTN0ChoiceUSFTN7USFTN5Value(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -7654,12 +7975,18 @@ func decodeDynamicAllocationStructUSFTN0ChoiceUSFTN7USFTN6Selector(r *runtime.Re
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -7670,8 +7997,9 @@ func decodeDynamicAllocationStructUSFTN0ChoiceUSFTN7USFTN6Selector(r *runtime.Re
 	v, err := decodeDynamicAllocationStructUSFTN0ChoiceUSFTN7USFTN6Value(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -7720,12 +8048,18 @@ func decodeDynamicAllocationStructUSFTN0ChoiceUSFTN7USFTN7Selector(r *runtime.Re
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -7736,8 +8070,9 @@ func decodeDynamicAllocationStructUSFTN0ChoiceUSFTN7USFTN7Selector(r *runtime.Re
 	v, err := decodeDynamicAllocationStructUSFTN0ChoiceUSFTN7USFTN7Value(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -8030,12 +8365,18 @@ func decodeDynamicAllocationStructUSFTN0ChoiceALPHAUSFTN0GroupSelector(r *runtim
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -8046,8 +8387,9 @@ func decodeDynamicAllocationStructUSFTN0ChoiceALPHAUSFTN0GroupSelector(r *runtim
 	v, err := decodeDynamicAllocationStructUSFTN0ChoiceALPHAUSFTN0Group(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -8169,12 +8511,18 @@ func decodeDynamicAllocationStructUSFTN0ChoiceALPHAUSFTN1GroupSelector(r *runtim
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -8185,8 +8533,9 @@ func decodeDynamicAllocationStructUSFTN0ChoiceALPHAUSFTN1GroupSelector(r *runtim
 	v, err := decodeDynamicAllocationStructUSFTN0ChoiceALPHAUSFTN1Group(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -8308,12 +8657,18 @@ func decodeDynamicAllocationStructUSFTN0ChoiceALPHAUSFTN2GroupSelector(r *runtim
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -8324,8 +8679,9 @@ func decodeDynamicAllocationStructUSFTN0ChoiceALPHAUSFTN2GroupSelector(r *runtim
 	v, err := decodeDynamicAllocationStructUSFTN0ChoiceALPHAUSFTN2Group(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -8447,12 +8803,18 @@ func decodeDynamicAllocationStructUSFTN0ChoiceALPHAUSFTN3GroupSelector(r *runtim
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -8463,8 +8825,9 @@ func decodeDynamicAllocationStructUSFTN0ChoiceALPHAUSFTN3GroupSelector(r *runtim
 	v, err := decodeDynamicAllocationStructUSFTN0ChoiceALPHAUSFTN3Group(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -8586,12 +8949,18 @@ func decodeDynamicAllocationStructUSFTN0ChoiceALPHAUSFTN4GroupSelector(r *runtim
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -8602,8 +8971,9 @@ func decodeDynamicAllocationStructUSFTN0ChoiceALPHAUSFTN4GroupSelector(r *runtim
 	v, err := decodeDynamicAllocationStructUSFTN0ChoiceALPHAUSFTN4Group(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -8725,12 +9095,18 @@ func decodeDynamicAllocationStructUSFTN0ChoiceALPHAUSFTN5GroupSelector(r *runtim
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -8741,8 +9117,9 @@ func decodeDynamicAllocationStructUSFTN0ChoiceALPHAUSFTN5GroupSelector(r *runtim
 	v, err := decodeDynamicAllocationStructUSFTN0ChoiceALPHAUSFTN5Group(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -8864,12 +9241,18 @@ func decodeDynamicAllocationStructUSFTN0ChoiceALPHAUSFTN6GroupSelector(r *runtim
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -8880,8 +9263,9 @@ func decodeDynamicAllocationStructUSFTN0ChoiceALPHAUSFTN6GroupSelector(r *runtim
 	v, err := decodeDynamicAllocationStructUSFTN0ChoiceALPHAUSFTN6Group(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -9003,12 +9387,18 @@ func decodeDynamicAllocationStructUSFTN0ChoiceALPHAUSFTN7GroupSelector(r *runtim
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -9019,8 +9409,9 @@ func decodeDynamicAllocationStructUSFTN0ChoiceALPHAUSFTN7GroupSelector(r *runtim
 	v, err := decodeDynamicAllocationStructUSFTN0ChoiceALPHAUSFTN7Group(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -9207,6 +9598,9 @@ func decodeDynamicAllocationStructUSFTN0Choice(r *runtime.Reader) (DynamicAlloca
 			result.USFTN7 = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -9228,6 +9622,9 @@ func decodeDynamicAllocationStructUSFTN0Choice(r *runtime.Reader) (DynamicAlloca
 			result.ALPHA = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -9535,12 +9932,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -9551,8 +9954,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCHANNELCODINGCOMMANDCHANNELCODINGCOMMANDGroupFallbackKnownDOWNLINKTFIASSIGNMENTValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -9601,12 +10005,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -9617,8 +10027,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCHANNELCODINGCOMMANDCHANNELCODINGCOMMANDGroupFallbackKnownUPLINKTFIASSIGNMENTValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -9675,12 +10086,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -9691,8 +10108,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCHANNELCODINGCOMMANDCHANNELCODINGCOMMANDGroupFallbackKnownFrequencyParametersValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -9831,12 +10249,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -9847,8 +10271,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCHANNELCODINGCOMMANDCHANNELCODINGCOMMANDGroupFallbackKnownPacketExtendedTimingAdvanceChoicePacketExtendedTimingAdvancePacketExtendedTimingAdvanceValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -10044,12 +10469,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -10060,8 +10491,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCHANNELCODINGCOMMANDCHANNELCODINGCOMMANDGroupFallbackKnownPacketExtendedTimingAdvanceChoicePacketExtendedTimingAdvanceRBIdOfDownlinkTBFChoiceRBIdOfDownlinkTBFRBIdOfDownlinkTBFGroup(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -10110,12 +10542,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -10126,8 +10564,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCHANNELCODINGCOMMANDCHANNELCODINGCOMMANDGroupFallbackKnownPacketExtendedTimingAdvanceChoicePacketExtendedTimingAdvanceRBIdOfDownlinkTBFChoiceRBIdOfDownlinkTBFUplinkControlTimeslotValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -10250,12 +10689,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -10266,8 +10711,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCHANNELCODINGCOMMANDCHANNELCODINGCOMMANDGroupFallbackKnownPacketExtendedTimingAdvanceChoicePacketExtendedTimingAdvanceRBIdOfDownlinkTBFChoiceRBIdOfDownlinkTBFPFIOfDownlinkTBFChoicePFIOfDownlinkTBFPFIOfDownlinkTBFValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -10316,12 +10762,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -10332,8 +10784,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCHANNELCODINGCOMMANDCHANNELCODINGCOMMANDGroupFallbackKnownPacketExtendedTimingAdvanceChoicePacketExtendedTimingAdvanceRBIdOfDownlinkTBFChoiceRBIdOfDownlinkTBFPFIOfDownlinkTBFChoicePFIOfDownlinkTBFPFIOfUplinkTBFValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -10382,12 +10835,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -10398,8 +10857,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCHANNELCODINGCOMMANDCHANNELCODINGCOMMANDGroupFallbackKnownPacketExtendedTimingAdvanceChoicePacketExtendedTimingAdvanceRBIdOfDownlinkTBFChoiceRBIdOfDownlinkTBFPFIOfDownlinkTBFChoicePFIOfDownlinkTBFUPLINKRLCMODEValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -10525,12 +10985,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -10541,8 +11007,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCHANNELCODINGCOMMANDCHANNELCODINGCOMMANDGroupFallbackKnownPacketExtendedTimingAdvanceChoicePacketExtendedTimingAdvanceRBIdOfDownlinkTBFChoiceRBIdOfDownlinkTBFPFIOfDownlinkTBFChoicePFIOfDownlinkTBFEMSTNWCapabilityChoiceDownlinkRLCEntity2DownlinkRLCEntity2GroupDownlinkRLCEntity3Value(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -10614,12 +11081,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -10630,8 +11103,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCHANNELCODINGCOMMANDCHANNELCODINGCOMMANDGroupFallbackKnownPacketExtendedTimingAdvanceChoicePacketExtendedTimingAdvanceRBIdOfDownlinkTBFChoiceRBIdOfDownlinkTBFPFIOfDownlinkTBFChoicePFIOfDownlinkTBFEMSTNWCapabilityChoiceDownlinkRLCEntity2DownlinkRLCEntity2Group(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -10667,12 +11141,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -10683,8 +11163,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCHANNELCODINGCOMMANDCHANNELCODINGCOMMANDGroupFallbackKnownPacketExtendedTimingAdvanceChoicePacketExtendedTimingAdvanceRBIdOfDownlinkTBFChoiceRBIdOfDownlinkTBFPFIOfDownlinkTBFChoicePFIOfDownlinkTBFEMSTNWCapabilityChoiceDownlinkRLCEntity2UplinkRLCEntity2GroupUplinkRLCEntity3Value(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -10756,12 +11237,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -10772,8 +11259,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCHANNELCODINGCOMMANDCHANNELCODINGCOMMANDGroupFallbackKnownPacketExtendedTimingAdvanceChoicePacketExtendedTimingAdvanceRBIdOfDownlinkTBFChoiceRBIdOfDownlinkTBFPFIOfDownlinkTBFChoicePFIOfDownlinkTBFEMSTNWCapabilityChoiceDownlinkRLCEntity2UplinkRLCEntity2Group(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -10870,6 +11358,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 			result.EMSTNWCapability = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			if runtime.IsReservedAlternative(err) {
 				reservedErr = err
 			}
@@ -10894,6 +11385,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 			result.DownlinkRLCEntity2 = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			if runtime.IsReservedAlternative(err) {
 				reservedErr = err
 			}
@@ -11387,12 +11881,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -11403,8 +11903,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCHANNELCODINGCOMMANDCHANNELCODINGCOMMANDGroupFallbackKnownPacketExtendedTimingAdvanceChoicePacketExtendedTimingAdvanceRBIdOfDownlinkTBFChoiceRBIdOfDownlinkTBFPFIOfDownlinkTBFChoicePFIOfDownlinkTBFEMSRAdditionalPFCs1ChoiceEMSRAdditionalPFCs1EMSRAdditionalPFCs1ListGroup(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -11792,12 +12293,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -11808,8 +12315,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCHANNELCODINGCOMMANDCHANNELCODINGCOMMANDGroupFallbackKnownPacketExtendedTimingAdvanceChoicePacketExtendedTimingAdvanceRBIdOfDownlinkTBFChoiceRBIdOfDownlinkTBFPFIOfDownlinkTBFChoicePFIOfDownlinkTBFEMSRAdditionalPFCs1ChoiceEMSRAdditionalPFCs1EMSRAdditionalPFCs1ListGroupVariant2(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -12030,12 +12538,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -12046,8 +12560,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCHANNELCODINGCOMMANDCHANNELCODINGCOMMANDGroupFallbackKnownPacketExtendedTimingAdvanceChoicePacketExtendedTimingAdvanceRBIdOfDownlinkTBFChoiceRBIdOfDownlinkTBFPFIOfDownlinkTBFChoicePFIOfDownlinkTBFEMSRAdditionalPFCs1ChoiceEMSRAdditionalPFCs1PrimaryTSCSetChoicePrimaryTSCSetSecondaryDLTSCSetGroup(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -12180,6 +12695,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 				result.AltUnlabeled = &kept
 			} else {
 				failures.Track(err)
+				if runtime.IsLimitError(err) {
+					return result, failures.Keep(r, err)
+				}
 				discardReader(candidate)
 				truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 			}
@@ -12202,6 +12720,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 			result.NoString = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -12223,6 +12744,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 			result.PrimaryTSCSet = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -12383,6 +12907,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 				result.AltUnlabeled = &kept
 			} else {
 				failures.Track(err)
+				if runtime.IsLimitError(err) {
+					return result, failures.Keep(r, err)
+				}
 				discardReader(candidate)
 				truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 			}
@@ -12405,6 +12932,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 			result.NoString = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -12426,6 +12956,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 			result.EMSRAdditionalPFCs1 = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -12613,6 +13146,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 				result.AltUnlabeled = &kept
 			} else {
 				failures.Track(err)
+				if runtime.IsLimitError(err) {
+					return result, failures.Keep(r, err)
+				}
 				if runtime.IsReservedAlternative(err) {
 					reservedErr = err
 				}
@@ -12638,6 +13174,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 			result.NoString = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			if runtime.IsReservedAlternative(err) {
 				reservedErr = err
 			}
@@ -12662,6 +13201,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 			result.PFIOfDownlinkTBF = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			if runtime.IsReservedAlternative(err) {
 				reservedErr = err
 			}
@@ -12829,6 +13371,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 				result.AltUnlabeled = &kept
 			} else {
 				failures.Track(err)
+				if runtime.IsLimitError(err) {
+					return result, failures.Keep(r, err)
+				}
 				if runtime.IsReservedAlternative(err) {
 					reservedErr = err
 				}
@@ -12854,6 +13399,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 			result.NoString = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			if runtime.IsReservedAlternative(err) {
 				reservedErr = err
 			}
@@ -12878,6 +13426,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 			result.RBIdOfDownlinkTBF = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			if runtime.IsReservedAlternative(err) {
 				reservedErr = err
 			}
@@ -13032,6 +13583,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 				result.AltUnlabeled = &kept
 			} else {
 				failures.Track(err)
+				if runtime.IsLimitError(err) {
+					return result, failures.Keep(r, err)
+				}
 				if runtime.IsReservedAlternative(err) {
 					reservedErr = err
 				}
@@ -13057,6 +13611,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 			result.NoString = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			if runtime.IsReservedAlternative(err) {
 				reservedErr = err
 			}
@@ -13081,6 +13638,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 			result.PacketExtendedTimingAdvance = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			if runtime.IsReservedAlternative(err) {
 				reservedErr = err
 			}
@@ -13350,8 +13910,7 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return PacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCHANNELCODINGCOMMANDCHANNELCODINGCOMMANDGroupFallback{Alternative: PacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCHANNELCODINGCOMMANDCHANNELCODINGCOMMANDGroupFallbackAlternativeKnown, Known: &known}, nil
 	}
 	failures.Track(err)
-	if !runtime.IsRegionSyntaxError(err) && !runtime.IsReservedAlternative(err) {
-		discardReader(candidate)
+	if runtime.IsLimitError(err) || !runtime.IsRegionSyntaxError(err) && !runtime.IsReservedAlternative(err) {
 		return PacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCHANNELCODINGCOMMANDCHANNELCODINGCOMMANDGroupFallback{}, failures.Keep(r, err)
 	}
 	discardReader(candidate)
@@ -13359,7 +13918,6 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	ignored, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCHANNELCODINGCOMMANDCHANNELCODINGCOMMANDGroupFallbackIgnoredContent(candidate)
 	if err != nil {
 		failures.Track(err)
-		discardReader(candidate)
 		return PacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCHANNELCODINGCOMMANDCHANNELCODINGCOMMANDGroupFallback{}, failures.Keep(r, err)
 	}
 	r.Commit(candidate)
@@ -13503,12 +14061,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -13519,8 +14083,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceCOMPACTReducedMACOMPACTReducedMAGroupFallbackKnownCOMPACTReducedMAValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -13585,12 +14150,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -13601,8 +14172,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceCOMPACTReducedMACOMPACTReducedMAGroupFallbackKnownDOWNLINKEGPRSWindowSizeValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -13634,12 +14206,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -13650,8 +14228,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceCOMPACTReducedMACOMPACTReducedMAGroupFallbackKnownUPLINKEGPRSWindowSizeValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -13733,12 +14312,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -13749,8 +14334,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceCOMPACTReducedMACOMPACTReducedMAGroupFallbackKnownPacketExtendedTimingAdvanceValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -13849,12 +14435,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -13865,8 +14457,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceCOMPACTReducedMACOMPACTReducedMAGroupFallbackKnownDOWNLINKTFIASSIGNMENTValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -13915,12 +14508,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -13931,8 +14530,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceCOMPACTReducedMACOMPACTReducedMAGroupFallbackKnownUPLINKTFIASSIGNMENTValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -13989,12 +14589,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -14005,8 +14611,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceCOMPACTReducedMACOMPACTReducedMAGroupFallbackKnownFrequencyParametersValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -14218,12 +14825,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -14234,8 +14847,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceCOMPACTReducedMACOMPACTReducedMAGroupFallbackKnownRBIdOfDownlinkTBFChoiceRBIdOfDownlinkTBFRBIdOfDownlinkTBFGroup(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -14284,12 +14898,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -14300,8 +14920,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceCOMPACTReducedMACOMPACTReducedMAGroupFallbackKnownRBIdOfDownlinkTBFChoiceRBIdOfDownlinkTBFUplinkControlTimeslotValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -14424,12 +15045,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -14440,8 +15067,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceCOMPACTReducedMACOMPACTReducedMAGroupFallbackKnownRBIdOfDownlinkTBFChoiceRBIdOfDownlinkTBFPFIOfDownlinkTBFChoicePFIOfDownlinkTBFPFIOfDownlinkTBFValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -14490,12 +15118,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -14506,8 +15140,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceCOMPACTReducedMACOMPACTReducedMAGroupFallbackKnownRBIdOfDownlinkTBFChoiceRBIdOfDownlinkTBFPFIOfDownlinkTBFChoicePFIOfDownlinkTBFPFIOfUplinkTBFValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -14556,12 +15191,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -14572,8 +15213,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceCOMPACTReducedMACOMPACTReducedMAGroupFallbackKnownRBIdOfDownlinkTBFChoiceRBIdOfDownlinkTBFPFIOfDownlinkTBFChoicePFIOfDownlinkTBFUPLINKRLCMODEValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -14696,12 +15338,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -14712,8 +15360,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceCOMPACTReducedMACOMPACTReducedMAGroupFallbackKnownRBIdOfDownlinkTBFChoiceRBIdOfDownlinkTBFPFIOfDownlinkTBFChoicePFIOfDownlinkTBFDownlinkNPMTransferTimeChoiceDownlinkNPMTransferTimeDownlinkNPMTransferTimeValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -14762,12 +15411,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -14778,8 +15433,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceCOMPACTReducedMACOMPACTReducedMAGroupFallbackKnownRBIdOfDownlinkTBFChoiceRBIdOfDownlinkTBFPFIOfDownlinkTBFChoicePFIOfDownlinkTBFDownlinkNPMTransferTimeChoiceDownlinkNPMTransferTimeUplinkNPMTransferTimeValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -15124,12 +15780,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -15140,8 +15802,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceCOMPACTReducedMACOMPACTReducedMAGroupFallbackKnownRBIdOfDownlinkTBFChoiceRBIdOfDownlinkTBFPFIOfDownlinkTBFChoicePFIOfDownlinkTBFDownlinkNPMTransferTimeChoiceDownlinkNPMTransferTimeIndicationOfUpperLayerPDUStartForRLCUMChoiceIndicationOfUpperLayerPDUStartForRLCUMPrimaryTSCSetChoicePrimaryTSCSetSecondaryDLTSCSetGroup(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -15274,6 +15937,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 				result.AltUnlabeled = &kept
 			} else {
 				failures.Track(err)
+				if runtime.IsLimitError(err) {
+					return result, failures.Keep(r, err)
+				}
 				discardReader(candidate)
 				truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 			}
@@ -15296,6 +15962,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 			result.NoString = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -15317,6 +15986,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 			result.PrimaryTSCSet = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -15477,6 +16149,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 				result.AltUnlabeled = &kept
 			} else {
 				failures.Track(err)
+				if runtime.IsLimitError(err) {
+					return result, failures.Keep(r, err)
+				}
 				discardReader(candidate)
 				truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 			}
@@ -15499,6 +16174,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 			result.NoString = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -15520,6 +16198,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 			result.IndicationOfUpperLayerPDUStartForRLCUM = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -15680,6 +16361,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 				result.AltUnlabeled = &kept
 			} else {
 				failures.Track(err)
+				if runtime.IsLimitError(err) {
+					return result, failures.Keep(r, err)
+				}
 				discardReader(candidate)
 				truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 			}
@@ -15702,6 +16386,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 			result.NoString = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -15723,6 +16410,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 			result.DownlinkNPMTransferTime = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -15896,6 +16586,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 				result.AltUnlabeled = &kept
 			} else {
 				failures.Track(err)
+				if runtime.IsLimitError(err) {
+					return result, failures.Keep(r, err)
+				}
 				discardReader(candidate)
 				truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 			}
@@ -15918,6 +16611,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 			result.NoString = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -15939,6 +16635,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 			result.PFIOfDownlinkTBF = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -16099,6 +16798,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 				result.AltUnlabeled = &kept
 			} else {
 				failures.Track(err)
+				if runtime.IsLimitError(err) {
+					return result, failures.Keep(r, err)
+				}
 				discardReader(candidate)
 				truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 			}
@@ -16121,6 +16823,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 			result.NoString = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -16142,6 +16847,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 			result.RBIdOfDownlinkTBF = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -16483,8 +17191,7 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return PacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceCOMPACTReducedMACOMPACTReducedMAGroupFallback{Alternative: PacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceCOMPACTReducedMACOMPACTReducedMAGroupFallbackAlternativeKnown, Known: &known}, nil
 	}
 	failures.Track(err)
-	if !runtime.IsRegionSyntaxError(err) && !runtime.IsReservedAlternative(err) {
-		discardReader(candidate)
+	if runtime.IsLimitError(err) || !runtime.IsRegionSyntaxError(err) && !runtime.IsReservedAlternative(err) {
 		return PacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceCOMPACTReducedMACOMPACTReducedMAGroupFallback{}, failures.Keep(r, err)
 	}
 	discardReader(candidate)
@@ -16492,7 +17199,6 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	ignored, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceCOMPACTReducedMACOMPACTReducedMAGroupFallbackIgnoredContent(candidate)
 	if err != nil {
 		failures.Track(err)
-		discardReader(candidate)
 		return PacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceCOMPACTReducedMACOMPACTReducedMAGroupFallback{}, failures.Keep(r, err)
 	}
 	r.Commit(candidate)
@@ -16665,12 +17371,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -16681,8 +17393,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceAssignmentInfoEGPRSChannelCodingCommandGroupFallbackKnownDOWNLINKEGPRSWindowSizeValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -16714,12 +17427,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -16730,8 +17449,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceAssignmentInfoEGPRSChannelCodingCommandGroupFallbackKnownUPLINKEGPRSWindowSizeValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -16805,12 +17525,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -16821,8 +17547,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceAssignmentInfoEGPRSChannelCodingCommandGroupFallbackKnownBEPPERIOD2Value(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -16879,12 +17606,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -16895,8 +17628,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceAssignmentInfoEGPRSChannelCodingCommandGroupFallbackKnownPacketExtendedTimingAdvanceValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -16995,12 +17729,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -17011,8 +17751,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceAssignmentInfoEGPRSChannelCodingCommandGroupFallbackKnownDOWNLINKTFIASSIGNMENTValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -17096,12 +17837,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -17112,8 +17859,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceAssignmentInfoEGPRSChannelCodingCommandGroupFallbackKnownTIMESLOTALLOCATIONC1ChoiceTIMESLOTALLOCATIONC1TIMESLOTALLOCATIONC2Value(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -17527,8 +18275,7 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return PacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceAssignmentInfoEGPRSChannelCodingCommandGroupFallbackKnownTIMESLOTALLOCATIONC1ChoiceRTTIUSFMODEDOWNLINKPDCHPAIRSC1ChoiceRTTIDOWNLINKPDCHPAIRASSIGNMENTSCDOWNLINKPDCHPAIRSC1ChoiceDOWNLINKPDCHPAIRSC1{Alternative: PacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceAssignmentInfoEGPRSChannelCodingCommandGroupFallbackKnownTIMESLOTALLOCATIONC1ChoiceRTTIUSFMODEDOWNLINKPDCHPAIRSC1ChoiceRTTIDOWNLINKPDCHPAIRASSIGNMENTSCDOWNLINKPDCHPAIRSC1ChoiceDOWNLINKPDCHPAIRSC1AlternativeKnown, Known: &known}, nil
 	}
 	failures.Track(err)
-	if !runtime.IsRegionSyntaxError(err) && !runtime.IsReservedAlternative(err) {
-		discardReader(candidate)
+	if runtime.IsLimitError(err) || !runtime.IsRegionSyntaxError(err) && !runtime.IsReservedAlternative(err) {
 		return PacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceAssignmentInfoEGPRSChannelCodingCommandGroupFallbackKnownTIMESLOTALLOCATIONC1ChoiceRTTIUSFMODEDOWNLINKPDCHPAIRSC1ChoiceRTTIDOWNLINKPDCHPAIRASSIGNMENTSCDOWNLINKPDCHPAIRSC1ChoiceDOWNLINKPDCHPAIRSC1{}, failures.Keep(r, err)
 	}
 	discardReader(candidate)
@@ -17536,7 +18283,6 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	ignored, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceAssignmentInfoEGPRSChannelCodingCommandGroupFallbackKnownTIMESLOTALLOCATIONC1ChoiceRTTIUSFMODEDOWNLINKPDCHPAIRSC1ChoiceRTTIDOWNLINKPDCHPAIRASSIGNMENTSCDOWNLINKPDCHPAIRSC1ChoiceDOWNLINKPDCHPAIRSC1IgnoredContent(candidate)
 	if err != nil {
 		failures.Track(err)
-		discardReader(candidate)
 		return PacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceAssignmentInfoEGPRSChannelCodingCommandGroupFallbackKnownTIMESLOTALLOCATIONC1ChoiceRTTIUSFMODEDOWNLINKPDCHPAIRSC1ChoiceRTTIDOWNLINKPDCHPAIRASSIGNMENTSCDOWNLINKPDCHPAIRSC1ChoiceDOWNLINKPDCHPAIRSC1{}, failures.Keep(r, err)
 	}
 	r.Commit(candidate)
@@ -17615,6 +18361,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 			result.Alt00 = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -17636,6 +18385,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 			result.Alt01 = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -17657,6 +18409,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 			result.DOWNLINKPDCHPAIRSC1 = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -18182,8 +18937,7 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return PacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceAssignmentInfoEGPRSChannelCodingCommandGroupFallbackKnownTIMESLOTALLOCATIONC1ChoiceRTTIUSFMODEDOWNLINKPDCHPAIRSC1ChoiceDOWNLINKPDCHPAIRSC2DOWNLINKPDCHPAIRSC1ChoiceDOWNLINKPDCHPAIRSC1{Alternative: PacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceAssignmentInfoEGPRSChannelCodingCommandGroupFallbackKnownTIMESLOTALLOCATIONC1ChoiceRTTIUSFMODEDOWNLINKPDCHPAIRSC1ChoiceDOWNLINKPDCHPAIRSC2DOWNLINKPDCHPAIRSC1ChoiceDOWNLINKPDCHPAIRSC1AlternativeKnown, Known: &known}, nil
 	}
 	failures.Track(err)
-	if !runtime.IsRegionSyntaxError(err) && !runtime.IsReservedAlternative(err) {
-		discardReader(candidate)
+	if runtime.IsLimitError(err) || !runtime.IsRegionSyntaxError(err) && !runtime.IsReservedAlternative(err) {
 		return PacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceAssignmentInfoEGPRSChannelCodingCommandGroupFallbackKnownTIMESLOTALLOCATIONC1ChoiceRTTIUSFMODEDOWNLINKPDCHPAIRSC1ChoiceDOWNLINKPDCHPAIRSC2DOWNLINKPDCHPAIRSC1ChoiceDOWNLINKPDCHPAIRSC1{}, failures.Keep(r, err)
 	}
 	discardReader(candidate)
@@ -18191,7 +18945,6 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	ignored, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceAssignmentInfoEGPRSChannelCodingCommandGroupFallbackKnownTIMESLOTALLOCATIONC1ChoiceRTTIUSFMODEDOWNLINKPDCHPAIRSC1ChoiceDOWNLINKPDCHPAIRSC2DOWNLINKPDCHPAIRSC1ChoiceDOWNLINKPDCHPAIRSC1IgnoredContent(candidate)
 	if err != nil {
 		failures.Track(err)
-		discardReader(candidate)
 		return PacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceAssignmentInfoEGPRSChannelCodingCommandGroupFallbackKnownTIMESLOTALLOCATIONC1ChoiceRTTIUSFMODEDOWNLINKPDCHPAIRSC1ChoiceDOWNLINKPDCHPAIRSC2DOWNLINKPDCHPAIRSC1ChoiceDOWNLINKPDCHPAIRSC1{}, failures.Keep(r, err)
 	}
 	r.Commit(candidate)
@@ -18270,6 +19023,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 			result.Alt00 = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -18291,6 +19047,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 			result.Alt01 = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -18312,6 +19071,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 			result.DOWNLINKPDCHPAIRSC1 = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -18481,6 +19243,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 			result.RTTIDOWNLINKPDCHPAIRASSIGNMENTSC = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -18502,6 +19267,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 			result.DOWNLINKPDCHPAIRSC2 = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -18635,6 +19403,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 			result.TIMESLOTALLOCATIONC1 = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -18656,6 +19427,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 			result.RTTIUSFMODE = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -18733,12 +19507,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -18749,8 +19529,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceAssignmentInfoEGPRSChannelCodingCommandGroupFallbackKnownFrequencyParametersC1ChoiceFrequencyParametersC1FrequencyParametersC1Value(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -18782,12 +19563,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -18798,8 +19585,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceAssignmentInfoEGPRSChannelCodingCommandGroupFallbackKnownFrequencyParametersC1ChoiceFrequencyParametersC1FrequencyParametersC2Value(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -19038,8 +19826,7 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return PacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceAssignmentInfoEGPRSChannelCodingCommandGroupFallbackKnownFrequencyParametersC1ChoiceDualCarrierFrequencyParameters{Alternative: PacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceAssignmentInfoEGPRSChannelCodingCommandGroupFallbackKnownFrequencyParametersC1ChoiceDualCarrierFrequencyParametersAlternativeKnown, Known: &known}, nil
 	}
 	failures.Track(err)
-	if !runtime.IsRegionSyntaxError(err) && !runtime.IsReservedAlternative(err) {
-		discardReader(candidate)
+	if runtime.IsLimitError(err) || !runtime.IsRegionSyntaxError(err) && !runtime.IsReservedAlternative(err) {
 		return PacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceAssignmentInfoEGPRSChannelCodingCommandGroupFallbackKnownFrequencyParametersC1ChoiceDualCarrierFrequencyParameters{}, failures.Keep(r, err)
 	}
 	discardReader(candidate)
@@ -19047,7 +19834,6 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	ignored, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceAssignmentInfoEGPRSChannelCodingCommandGroupFallbackKnownFrequencyParametersC1ChoiceDualCarrierFrequencyParametersIgnoredContent(candidate)
 	if err != nil {
 		failures.Track(err)
-		discardReader(candidate)
 		return PacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceAssignmentInfoEGPRSChannelCodingCommandGroupFallbackKnownFrequencyParametersC1ChoiceDualCarrierFrequencyParameters{}, failures.Keep(r, err)
 	}
 	r.Commit(candidate)
@@ -19126,6 +19912,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 			result.Alt00 = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -19147,6 +19936,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 			result.FrequencyParametersC1 = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -19168,6 +19960,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 			result.DualCarrierFrequencyParameters = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -19256,12 +20051,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -19272,8 +20073,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceAssignmentInfoEGPRSChannelCodingCommandGroupFallbackKnownUplinkControlTimeslotC1Value(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -19322,12 +20124,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -19338,8 +20146,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceAssignmentInfoEGPRSChannelCodingCommandGroupFallbackKnownUplinkControlTimeslotC2Value(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -19388,12 +20197,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -19404,8 +20219,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceAssignmentInfoEGPRSChannelCodingCommandGroupFallbackKnownPFIOfDownlinkTBFValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -19454,12 +20270,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -19470,8 +20292,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceAssignmentInfoEGPRSChannelCodingCommandGroupFallbackKnownPFIOfUplinkTBFValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -19520,12 +20343,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -19536,8 +20365,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceAssignmentInfoEGPRSChannelCodingCommandGroupFallbackKnownUPLINKRLCMODEValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -19586,12 +20416,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -19602,8 +20438,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceAssignmentInfoEGPRSChannelCodingCommandGroupFallbackKnownDownlinkNPMTransferTimeValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -19652,12 +20489,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -19668,8 +20511,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceAssignmentInfoEGPRSChannelCodingCommandGroupFallbackKnownUplinkNPMTransferTimeValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -19718,12 +20562,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -19734,8 +20584,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceAssignmentInfoEGPRSChannelCodingCommandGroupFallbackKnownEVENTBASEDFANRValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -19809,12 +20660,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -19825,8 +20682,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceAssignmentInfoEGPRSChannelCodingCommandGroupFallbackKnownREPORTEDTIMESLOTSC1GroupValueREPORTEDTIMESLOTSC2Value(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -19936,12 +20794,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -19952,8 +20816,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceAssignmentInfoEGPRSChannelCodingCommandGroupFallbackKnownREPORTEDTIMESLOTSC1GroupValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -19977,12 +20842,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -19993,8 +20864,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceAssignmentInfoEGPRSChannelCodingCommandGroupFallbackKnownREPORTEDTIMESLOTSC1GroupValueSelector(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -20042,12 +20914,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -20058,8 +20936,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceAssignmentInfoEGPRSChannelCodingCommandGroupFallbackKnownPulseFormatValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -20309,12 +21188,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -20325,8 +21210,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceAssignmentInfoEGPRSChannelCodingCommandGroupFallbackKnownIndicationOfUpperLayerPDUStartForRLCUMChoiceIndicationOfUpperLayerPDUStartForRLCUMEMSTNWCapabilityChoiceDownlinkRLCEntity2DownlinkRLCEntity2GroupDownlinkRLCEntity3Value(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -20398,12 +21284,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -20414,8 +21306,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceAssignmentInfoEGPRSChannelCodingCommandGroupFallbackKnownIndicationOfUpperLayerPDUStartForRLCUMChoiceIndicationOfUpperLayerPDUStartForRLCUMEMSTNWCapabilityChoiceDownlinkRLCEntity2DownlinkRLCEntity2Group(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -20451,12 +21344,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -20467,8 +21366,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceAssignmentInfoEGPRSChannelCodingCommandGroupFallbackKnownIndicationOfUpperLayerPDUStartForRLCUMChoiceIndicationOfUpperLayerPDUStartForRLCUMEMSTNWCapabilityChoiceDownlinkRLCEntity2UplinkRLCEntity2GroupUplinkRLCEntity3Value(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -20540,12 +21440,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -20556,8 +21462,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceAssignmentInfoEGPRSChannelCodingCommandGroupFallbackKnownIndicationOfUpperLayerPDUStartForRLCUMChoiceIndicationOfUpperLayerPDUStartForRLCUMEMSTNWCapabilityChoiceDownlinkRLCEntity2UplinkRLCEntity2Group(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -20654,6 +21561,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 			result.EMSTNWCapability = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			if runtime.IsReservedAlternative(err) {
 				reservedErr = err
 			}
@@ -20678,6 +21588,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 			result.DownlinkRLCEntity2 = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			if runtime.IsReservedAlternative(err) {
 				reservedErr = err
 			}
@@ -20758,12 +21671,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -20774,8 +21693,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceAssignmentInfoEGPRSChannelCodingCommandGroupFallbackKnownIndicationOfUpperLayerPDUStartForRLCUMChoiceIndicationOfUpperLayerPDUStartForRLCUMMTTIDOWNLINKASSIGNMENTC1Value(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -20824,12 +21744,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -20840,8 +21766,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceAssignmentInfoEGPRSChannelCodingCommandGroupFallbackKnownIndicationOfUpperLayerPDUStartForRLCUMChoiceIndicationOfUpperLayerPDUStartForRLCUMMTTIDOWNLINKASSIGNMENTC2Value(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -20890,12 +21817,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -20906,8 +21839,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceAssignmentInfoEGPRSChannelCodingCommandGroupFallbackKnownIndicationOfUpperLayerPDUStartForRLCUMChoiceIndicationOfUpperLayerPDUStartForRLCUMMTTIUPLINKASSIGNMENTC1Value(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -20956,12 +21890,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -20972,8 +21912,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceAssignmentInfoEGPRSChannelCodingCommandGroupFallbackKnownIndicationOfUpperLayerPDUStartForRLCUMChoiceIndicationOfUpperLayerPDUStartForRLCUMMTTIUPLINKASSIGNMENTC2Value(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -21435,12 +22376,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -21451,8 +22398,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceAssignmentInfoEGPRSChannelCodingCommandGroupFallbackKnownIndicationOfUpperLayerPDUStartForRLCUMChoiceIndicationOfUpperLayerPDUStartForRLCUMEMSRAdditionalPFCs1ChoiceEMSRAdditionalPFCs1EMSRAdditionalPFCs1ListGroup(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -21840,12 +22788,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -21856,8 +22810,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceAssignmentInfoEGPRSChannelCodingCommandGroupFallbackKnownIndicationOfUpperLayerPDUStartForRLCUMChoiceIndicationOfUpperLayerPDUStartForRLCUMEMSRAdditionalPFCs1ChoiceEMSRAdditionalPFCs1EMSRAdditionalPFCs1ListGroupVariant2(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -22177,12 +23132,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -22193,8 +23154,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceAssignmentInfoEGPRSChannelCodingCommandGroupFallbackKnownIndicationOfUpperLayerPDUStartForRLCUMChoiceIndicationOfUpperLayerPDUStartForRLCUMEMSRAdditionalPFCs1ChoiceEMSRAdditionalPFCs1EGPRSPacketDownlinkAckNackType3SupportChoiceEGPRSPacketDownlinkAckNackType3SupportPrimaryTSCSetChoicePrimaryTSCSetSecondaryDLTSCSetGroup(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -22327,6 +23289,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 				result.AltUnlabeled = &kept
 			} else {
 				failures.Track(err)
+				if runtime.IsLimitError(err) {
+					return result, failures.Keep(r, err)
+				}
 				discardReader(candidate)
 				truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 			}
@@ -22349,6 +23314,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 			result.NoString = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -22370,6 +23338,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 			result.PrimaryTSCSet = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -22517,6 +23488,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 				result.AltUnlabeled = &kept
 			} else {
 				failures.Track(err)
+				if runtime.IsLimitError(err) {
+					return result, failures.Keep(r, err)
+				}
 				discardReader(candidate)
 				truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 			}
@@ -22539,6 +23513,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 			result.NoString = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -22560,6 +23537,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 			result.EGPRSPacketDownlinkAckNackType3Support = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -22720,6 +23700,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 				result.AltUnlabeled = &kept
 			} else {
 				failures.Track(err)
+				if runtime.IsLimitError(err) {
+					return result, failures.Keep(r, err)
+				}
 				discardReader(candidate)
 				truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 			}
@@ -22742,6 +23725,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 			result.NoString = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -22763,6 +23749,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 			result.EMSRAdditionalPFCs1 = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -22989,6 +23978,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 				result.AltUnlabeled = &kept
 			} else {
 				failures.Track(err)
+				if runtime.IsLimitError(err) {
+					return result, failures.Keep(r, err)
+				}
 				if runtime.IsReservedAlternative(err) {
 					reservedErr = err
 				}
@@ -23014,6 +24006,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 			result.NoString = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			if runtime.IsReservedAlternative(err) {
 				reservedErr = err
 			}
@@ -23038,6 +24033,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 			result.IndicationOfUpperLayerPDUStartForRLCUM = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			if runtime.IsReservedAlternative(err) {
 				reservedErr = err
 			}
@@ -23630,8 +24628,7 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return PacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceAssignmentInfoEGPRSChannelCodingCommandGroupFallback{Alternative: PacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceAssignmentInfoEGPRSChannelCodingCommandGroupFallbackAlternativeKnown, Known: &known}, nil
 	}
 	failures.Track(err)
-	if !runtime.IsRegionSyntaxError(err) && !runtime.IsReservedAlternative(err) {
-		discardReader(candidate)
+	if runtime.IsLimitError(err) || !runtime.IsRegionSyntaxError(err) && !runtime.IsReservedAlternative(err) {
 		return PacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceAssignmentInfoEGPRSChannelCodingCommandGroupFallback{}, failures.Keep(r, err)
 	}
 	discardReader(candidate)
@@ -23639,7 +24636,6 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	ignored, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceAssignmentInfoEGPRSChannelCodingCommandGroupFallbackIgnoredContent(candidate)
 	if err != nil {
 		failures.Track(err)
-		discardReader(candidate)
 		return PacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceAssignmentInfoEGPRSChannelCodingCommandGroupFallback{}, failures.Keep(r, err)
 	}
 	r.Commit(candidate)
@@ -24023,12 +25019,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -24039,8 +25041,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceUFPSKnownDOWNLINKRLCMODEGroupCarrierForInterferenceMeasurementsValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -24097,12 +25100,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -24113,8 +25122,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceUFPSKnownDOWNLINKRLCMODEGroupPacketExtendedTimingAdvanceValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -24163,12 +25173,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -24179,8 +25195,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceUFPSKnownDOWNLINKRLCMODEGroupPTCCHCARRIERValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -24279,12 +25296,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -24295,8 +25318,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceUFPSKnownDOWNLINKRLCMODEGroupBEPPERIOD2Value(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -24345,12 +25369,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -24361,8 +25391,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceUFPSKnownDOWNLINKRLCMODEGroupPFIOfDownlinkTBFValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -24411,12 +25442,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -24427,8 +25464,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceUFPSKnownDOWNLINKRLCMODEGroupDownlinkNPMTransferTimeValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -24477,12 +25515,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -24493,8 +25537,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceUFPSKnownDOWNLINKRLCMODEGroupEVENTBASEDFANRValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -25076,12 +26121,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -25092,8 +26143,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceUFPSKnownRESEGMENTGroupUPLINKEGPRSWindowSizeValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -25167,12 +26219,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -25183,8 +26241,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceUFPSKnownRESEGMENTGroupPFIOfUplinkTBFValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -25233,12 +26292,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -25249,8 +26314,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceUFPSKnownRESEGMENTGroupUPLINKRLCMODEValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -25299,12 +26365,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -25315,8 +26387,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceUFPSKnownRESEGMENTGroupUplinkNPMTransferTimeValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -25438,12 +26511,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -25454,8 +26533,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceUFPSKnownRESEGMENTGroupREPORTEDTIMESLOTSGroupValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -25479,12 +26559,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -25495,8 +26581,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceUFPSKnownRESEGMENTGroupREPORTEDTIMESLOTSGroupValueSelector(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -25536,12 +26623,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -25552,8 +26645,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceUFPSKnownRESEGMENTGroupPulseFormatValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -25627,12 +26721,18 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -25643,8 +26743,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	v, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceUFPSKnownRESEGMENTGroupUplinkControlTimeslotValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -26055,8 +27156,7 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return PacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceUFPS{Alternative: PacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceUFPSAlternativeKnown, Known: &known}, nil
 	}
 	failures.Track(err)
-	if !runtime.IsRegionSyntaxError(err) && !runtime.IsReservedAlternative(err) {
-		discardReader(candidate)
+	if runtime.IsLimitError(err) || !runtime.IsRegionSyntaxError(err) && !runtime.IsReservedAlternative(err) {
 		return PacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceUFPS{}, failures.Keep(r, err)
 	}
 	discardReader(candidate)
@@ -26064,7 +27164,6 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	ignored, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceUFPSIgnoredContent(candidate)
 	if err != nil {
 		failures.Track(err)
-		discardReader(candidate)
 		return PacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownCHANNELCODINGCOMMANDChoiceCOMPACTReducedMACOMPACTReducedMAChoiceUFPS{}, failures.Keep(r, err)
 	}
 	r.Commit(candidate)
@@ -26144,6 +27243,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 			result.COMPACTReducedMA = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			if runtime.IsReservedAlternative(err) {
 				reservedErr = err
 			}
@@ -26168,6 +27270,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 			result.AssignmentInfo = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			if runtime.IsReservedAlternative(err) {
 				reservedErr = err
 			}
@@ -26192,6 +27297,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 			result.UFPS = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			if runtime.IsReservedAlternative(err) {
 				reservedErr = err
 			}
@@ -26327,6 +27435,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 			result.CHANNELCODINGCOMMAND = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			if runtime.IsReservedAlternative(err) {
 				reservedErr = err
 			}
@@ -26351,6 +27462,9 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 			result.COMPACTReducedMA = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			if runtime.IsReservedAlternative(err) {
 				reservedErr = err
 			}
@@ -26503,8 +27617,7 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 		return PacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallback{Alternative: PacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackAlternativeKnown, Known: &known}, nil
 	}
 	failures.Track(err)
-	if !runtime.IsRegionSyntaxError(err) && !runtime.IsReservedAlternative(err) {
-		discardReader(candidate)
+	if runtime.IsLimitError(err) || !runtime.IsRegionSyntaxError(err) && !runtime.IsReservedAlternative(err) {
 		return PacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallback{}, failures.Keep(r, err)
 	}
 	discardReader(candidate)
@@ -26512,7 +27625,6 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOB
 	ignored, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackIgnoredContent(candidate)
 	if err != nil {
 		failures.Track(err)
-		discardReader(candidate)
 		return PacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallback{}, failures.Keep(r, err)
 	}
 	r.Commit(candidate)
@@ -26661,8 +27773,7 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallback(r *runti
 		return PacketTimeslotReconfigureMessageContentPAGEMODEGroupFallback{Alternative: PacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackAlternativeKnown, Known: &known}, nil
 	}
 	failures.Track(err)
-	if !runtime.IsRegionSyntaxError(err) && !runtime.IsReservedAlternative(err) {
-		discardReader(candidate)
+	if runtime.IsLimitError(err) || !runtime.IsRegionSyntaxError(err) && !runtime.IsReservedAlternative(err) {
 		return PacketTimeslotReconfigureMessageContentPAGEMODEGroupFallback{}, failures.Keep(r, err)
 	}
 	discardReader(candidate)
@@ -26670,7 +27781,6 @@ func decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallback(r *runti
 	ignored, err := decodePacketTimeslotReconfigureMessageContentPAGEMODEGroupFallbackIgnoredContent(candidate)
 	if err != nil {
 		failures.Track(err)
-		discardReader(candidate)
 		return PacketTimeslotReconfigureMessageContentPAGEMODEGroupFallback{}, failures.Keep(r, err)
 	}
 	r.Commit(candidate)
@@ -26839,12 +27949,18 @@ func decodeRLCEntityStructEGPRSWindowSizeSelector(r *runtime.Reader) (*ies.EGPRS
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -26855,8 +27971,9 @@ func decodeRLCEntityStructEGPRSWindowSizeSelector(r *runtime.Reader) (*ies.EGPRS
 	v, err := decodeRLCEntityStructEGPRSWindowSizeValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -27017,12 +28134,18 @@ func decodeUFPSStructDLMCFrequencyParametersChoiceDLMCFrequencyParametersDLMCFre
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -27033,8 +28156,9 @@ func decodeUFPSStructDLMCFrequencyParametersChoiceDLMCFrequencyParametersDLMCFre
 	v, err := decodeUFPSStructDLMCFrequencyParametersChoiceDLMCFrequencyParametersDLMCFrequencyParametersValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -27340,6 +28464,9 @@ func decodeUFPSStructDLMCFrequencyParametersChoice(r *runtime.Reader) (UFPSStruc
 			result.Alt00 = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			if runtime.IsReservedAlternative(err) {
 				reservedErr = err
 			}
@@ -27364,6 +28491,9 @@ func decodeUFPSStructDLMCFrequencyParametersChoice(r *runtime.Reader) (UFPSStruc
 			result.Alt01 = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			if runtime.IsReservedAlternative(err) {
 				reservedErr = err
 			}
@@ -27388,6 +28518,9 @@ func decodeUFPSStructDLMCFrequencyParametersChoice(r *runtime.Reader) (UFPSStruc
 			result.DLMCFrequencyParameters = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			if runtime.IsReservedAlternative(err) {
 				reservedErr = err
 			}
@@ -27412,6 +28545,9 @@ func decodeUFPSStructDLMCFrequencyParametersChoice(r *runtime.Reader) (UFPSStruc
 			result.Alt11 = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			if runtime.IsReservedAlternative(err) {
 				reservedErr = err
 			}
@@ -27560,7 +28696,7 @@ func decodeAssignmentInfoStructBytes(data []byte) (runtime.Decoded[AssignmentInf
 		return runtime.Decoded[AssignmentInfoStruct]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[AssignmentInfoStruct]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -27658,7 +28794,7 @@ func decodeCarrierSpecificInfoStructBytes(data []byte, collector *runtime.Collec
 		return runtime.Decoded[CarrierSpecificInfoStruct]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[CarrierSpecificInfoStruct]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -27756,7 +28892,7 @@ func decodeDLMCULCarrierInfoStructBytes(data []byte, collector *runtime.Collecto
 		return runtime.Decoded[DLMCULCarrierInfoStruct]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[DLMCULCarrierInfoStruct]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -27848,7 +28984,7 @@ func decodeDynamicAllocation2StructBytes(data []byte) (runtime.Decoded[DynamicAl
 		return runtime.Decoded[DynamicAllocation2Struct]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[DynamicAllocation2Struct]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -27940,7 +29076,7 @@ func decodeDynamicAllocationStructBytes(data []byte, collector *runtime.Collecto
 		return runtime.Decoded[DynamicAllocationStruct]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[DynamicAllocationStruct]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -28039,19 +29175,20 @@ func decodePacketTimeslotReconfigureMessageContentBytes(data []byte, collector *
 		return runtime.Decoded[PacketTimeslotReconfigureMessageContent]{}, err
 	}
 	r.SetZeroExtension(false)
-	before := r.Wire()
 	start := r.Fork()
 	v, err := decodePacketTimeslotReconfigureMessageContent(r)
 	if err != nil {
 		return runtime.Decoded[PacketTimeslotReconfigureMessageContent]{}, err
 	}
-	wire, err := valueWire(r, start, before, true)
+	wire, err := valueWire(r, start, runtime.WireInfo{}, false)
 	if err != nil {
 		return runtime.Decoded[PacketTimeslotReconfigureMessageContent]{}, err
 	}
 	consumed := wire.BitsConsumed
 	tail := runtime.TrailingBits(data, consumed)
-	v.Wire = runtime.Seal(v, data, consumed, tail, wire)
+	wire.TransmittedBits = runtime.InputBits(data)
+	wire.Tail = descriptorTail(tail)
+	v.Wire = wire
 	return runtime.Decoded[PacketTimeslotReconfigureMessageContent]{Value: v, BitsConsumed: consumed, Tail: tail}, nil
 }
 
@@ -28161,7 +29298,7 @@ func decodeRLCEntityStructBytes(data []byte, collector *runtime.Collector) (runt
 		return runtime.Decoded[RLCEntityStruct]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[RLCEntityStruct]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -28259,7 +29396,7 @@ func decodeUFPSStructBytes(data []byte, collector *runtime.Collector) (runtime.D
 		return runtime.Decoded[UFPSStruct]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[UFPSStruct]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -28392,7 +29529,7 @@ func descriptorDecodeAssignmentInfoStructFrom(r *runtime.Reader) (any, error) {
 		return runtime.Decoded[AssignmentInfoStruct]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[AssignmentInfoStruct]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[AssignmentInfoStruct]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeAssignmentInfoStruct(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapAssignmentInfoStruct(value)
@@ -28453,7 +29590,7 @@ func descriptorDecodeCarrierSpecificInfoStructFrom(r *runtime.Reader) (any, erro
 		return runtime.Decoded[CarrierSpecificInfoStruct]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[CarrierSpecificInfoStruct]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[CarrierSpecificInfoStruct]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeCarrierSpecificInfoStruct(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapCarrierSpecificInfoStruct(value)
@@ -28514,7 +29651,7 @@ func descriptorDecodeDLMCULCarrierInfoStructFrom(r *runtime.Reader) (any, error)
 		return runtime.Decoded[DLMCULCarrierInfoStruct]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[DLMCULCarrierInfoStruct]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[DLMCULCarrierInfoStruct]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeDLMCULCarrierInfoStruct(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapDLMCULCarrierInfoStruct(value)
@@ -28567,7 +29704,7 @@ func descriptorDecodeDynamicAllocation2StructFrom(r *runtime.Reader) (any, error
 		return runtime.Decoded[DynamicAllocation2Struct]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[DynamicAllocation2Struct]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[DynamicAllocation2Struct]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeDynamicAllocation2Struct(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapDynamicAllocation2Struct(value)
@@ -28628,7 +29765,7 @@ func descriptorDecodeDynamicAllocationStructFrom(r *runtime.Reader) (any, error)
 		return runtime.Decoded[DynamicAllocationStruct]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[DynamicAllocationStruct]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[DynamicAllocationStruct]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeDynamicAllocationStruct(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapDynamicAllocationStruct(value)
@@ -28695,7 +29832,7 @@ func descriptorDecodePacketTimeslotReconfigureMessageContentFrom(r *runtime.Read
 		return runtime.Decoded[PacketTimeslotReconfigureMessageContent]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[PacketTimeslotReconfigureMessageContent]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[PacketTimeslotReconfigureMessageContent]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodePacketTimeslotReconfigureMessageContent(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapPacketTimeslotReconfigureMessageContent(value)
@@ -28750,7 +29887,7 @@ func descriptorDecodeRLCEntityStructFrom(r *runtime.Reader) (any, error) {
 		return runtime.Decoded[RLCEntityStruct]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[RLCEntityStruct]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[RLCEntityStruct]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeRLCEntityStruct(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapRLCEntityStruct(value)
@@ -28805,7 +29942,7 @@ func descriptorDecodeUFPSStructFrom(r *runtime.Reader) (any, error) {
 		return runtime.Decoded[UFPSStruct]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[UFPSStruct]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[UFPSStruct]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeUFPSStruct(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapUFPSStruct(value)
@@ -28827,6 +29964,12 @@ func descriptorCanonicalAtLengthUFPSStruct(value any, octets int) ([]byte, error
 		return nil, descriptorTypeError("canonical", "UFPS struct", descriptorSourceUFPSStruct)
 	}
 	return EncodeUFPSStructCanonicalAtLength(v, octets)
+}
+
+// Decoded.Tail is caller-owned. Replay uses the independent tail in Wire.
+func descriptorTail(tail runtime.BitString) runtime.BitString {
+	tail.Bytes = append([]byte(nil), tail.Bytes...)
+	return tail
 }
 
 //go:noinline

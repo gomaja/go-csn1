@@ -117,7 +117,7 @@ func decodeHandoverAccess8BitMessageBytes(data []byte) (runtime.Decoded[Handover
 		return runtime.Decoded[HandoverAccess8BitMessage]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[HandoverAccess8BitMessage]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -241,7 +241,7 @@ func descriptorDecodeHandoverAccess8BitMessageFrom(r *runtime.Reader) (any, erro
 		return runtime.Decoded[HandoverAccess8BitMessage]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[HandoverAccess8BitMessage]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[HandoverAccess8BitMessage]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeHandoverAccess8BitMessage(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapHandoverAccess8BitMessage(value)
@@ -263,6 +263,12 @@ func descriptorCanonicalAtLengthHandoverAccess8BitMessage(value any, octets int)
 		return nil, descriptorTypeError("canonical", "Handover Access 8 bit message", descriptorSourceHandoverAccess8BitMessage)
 	}
 	return EncodeHandoverAccess8BitMessageCanonicalAtLength(v, octets)
+}
+
+// Decoded.Tail is caller-owned. Replay uses the independent tail in Wire.
+func descriptorTail(tail runtime.BitString) runtime.BitString {
+	tail.Bytes = append([]byte(nil), tail.Bytes...)
+	return tail
 }
 
 //go:noinline

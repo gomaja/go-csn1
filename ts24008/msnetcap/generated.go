@@ -1514,6 +1514,9 @@ func decodeSpareBitsAlternatives(r *runtime.Reader) (SpareBitsAlternatives, erro
 				result.AltUnlabeled = &kept
 			} else {
 				failures.Track(err)
+				if runtime.IsLimitError(err) {
+					return result, failures.Keep(r, err)
+				}
 				discardReader(candidate)
 				truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 			}
@@ -1536,6 +1539,9 @@ func decodeSpareBitsAlternatives(r *runtime.Reader) (SpareBitsAlternatives, erro
 			result.AltUnlabeledVariant2 = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -1674,7 +1680,7 @@ func decodeMSNetworkCapabilityValuePartBytes(data []byte, collector *runtime.Col
 		return runtime.Decoded[MSNetworkCapabilityValuePart]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[MSNetworkCapabilityValuePart]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -1771,7 +1777,9 @@ func decodeGEA1BitsBytes(data []byte) (runtime.Decoded[GEA1Bits], error) {
 		return runtime.Decoded[GEA1Bits]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, func() runtime.WireInfo { wire := r.Wire(); wire.Spare = v.Wire.Spare; return wire }())
+	wire := r.Seal(data, r.Position(), tail)
+	wire.Spare = v.Wire.Spare
+	v.Wire = wire
 	return runtime.Decoded[GEA1Bits]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -1863,7 +1871,7 @@ func decodeExtendedGEABitsBytes(data []byte) (runtime.Decoded[ExtendedGEABits], 
 		return runtime.Decoded[ExtendedGEABits]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[ExtendedGEABits]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -1953,7 +1961,7 @@ func decodeSpareBitsBytes(data []byte) (runtime.Decoded[SpareBits], error) {
 		return runtime.Decoded[SpareBits]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[SpareBits]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -2090,7 +2098,7 @@ func descriptorDecodeMSNetworkCapabilityValuePartFrom(r *runtime.Reader) (any, e
 		return runtime.Decoded[MSNetworkCapabilityValuePart]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[MSNetworkCapabilityValuePart]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[MSNetworkCapabilityValuePart]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeMSNetworkCapabilityValuePart(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapMSNetworkCapabilityValuePart(value)
@@ -2138,7 +2146,7 @@ func descriptorDecodeGEA1BitsFrom(r *runtime.Reader) (any, error) {
 	}
 	wire.Spare = v.Wire.Spare
 	v.Wire = wire
-	return runtime.Decoded[GEA1Bits]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[GEA1Bits]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeGEA1Bits(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapGEA1Bits(value)
@@ -2185,7 +2193,7 @@ func descriptorDecodeExtendedGEABitsFrom(r *runtime.Reader) (any, error) {
 		return runtime.Decoded[ExtendedGEABits]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[ExtendedGEABits]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[ExtendedGEABits]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeExtendedGEABits(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapExtendedGEABits(value)
@@ -2232,7 +2240,7 @@ func descriptorDecodeSpareBitsFrom(r *runtime.Reader) (any, error) {
 		return runtime.Decoded[SpareBits]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[SpareBits]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[SpareBits]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeSpareBits(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapSpareBits(value)
@@ -2254,6 +2262,12 @@ func descriptorCanonicalAtLengthSpareBits(value any, octets int) ([]byte, error)
 		return nil, descriptorTypeError("canonical", "Spare bits", descriptorSourceSpareBits)
 	}
 	return EncodeSpareBitsCanonicalAtLength(v, octets)
+}
+
+// Decoded.Tail is caller-owned. Replay uses the independent tail in Wire.
+func descriptorTail(tail runtime.BitString) runtime.BitString {
+	tail.Bytes = append([]byte(nil), tail.Bytes...)
+	return tail
 }
 
 //go:noinline

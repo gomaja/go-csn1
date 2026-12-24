@@ -353,7 +353,7 @@ func decodeNASContainerForPSHandoverIEBytes(data []byte, collector *runtime.Coll
 		return runtime.Decoded[NASContainerForPSHandoverIE]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[NASContainerForPSHandoverIE]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -447,7 +447,7 @@ func decodeCSHandoverRadioResourcesIEBytes(data []byte, collector *runtime.Colle
 		return runtime.Decoded[CSHandoverRadioResourcesIE]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[CSHandoverRadioResourcesIE]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -581,7 +581,7 @@ func descriptorDecodeNASContainerForPSHandoverIEFrom(r *runtime.Reader) (any, er
 		return runtime.Decoded[NASContainerForPSHandoverIE]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[NASContainerForPSHandoverIE]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[NASContainerForPSHandoverIE]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeNASContainerForPSHandoverIE(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapNASContainerForPSHandoverIE(value)
@@ -642,7 +642,7 @@ func descriptorDecodeCSHandoverRadioResourcesIEFrom(r *runtime.Reader) (any, err
 		return runtime.Decoded[CSHandoverRadioResourcesIE]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[CSHandoverRadioResourcesIE]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[CSHandoverRadioResourcesIE]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeCSHandoverRadioResourcesIE(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapCSHandoverRadioResourcesIE(value)
@@ -664,6 +664,12 @@ func descriptorCanonicalAtLengthCSHandoverRadioResourcesIE(value any, octets int
 		return nil, descriptorTypeError("canonical", "CS Handover Radio Resources IE", descriptorSourceCSHandoverRadioResourcesIE)
 	}
 	return EncodeCSHandoverRadioResourcesIECanonicalAtLength(v, octets)
+}
+
+// Decoded.Tail is caller-owned. Replay uses the independent tail in Wire.
+func descriptorTail(tail runtime.BitString) runtime.BitString {
+	tail.Bytes = append([]byte(nil), tail.Bytes...)
+	return tail
 }
 
 //go:noinline

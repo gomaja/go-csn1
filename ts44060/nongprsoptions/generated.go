@@ -24,7 +24,7 @@ const (
 	NonGPRSCellOptionsIEExtensionLengthGroupExtensionInformationExtensionInformationFallbackAlternativeIgnored
 )
 
-// NonGPRSCellOptionsIEExtensionLengthGroupExtensionInformationExtensionInformationFallback keeps Known when the known arm decodes and Ignored otherwise. Encoding
+// NonGPRSCellOptionsIEExtensionLengthGroupExtensionInformationExtensionInformationFallback keeps Known on success and propagates resource limits. Encoding
 // Ignored returns *runtime.FallbackError when its bits would decode through
 // the known arm.
 type NonGPRSCellOptionsIEExtensionLengthGroupExtensionInformationExtensionInformationFallback struct {
@@ -257,12 +257,18 @@ func decodeNonGPRSCellOptionsIET3212Selector(r *runtime.Reader) (*uint8, error) 
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -273,8 +279,9 @@ func decodeNonGPRSCellOptionsIET3212Selector(r *runtime.Reader) (*uint8, error) 
 	v, err := decodeNonGPRSCellOptionsIET3212Value(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -610,11 +617,17 @@ func decodeNonGPRSCellOptionsIEExtensionLengthGroupExtensionInformationExtension
 		return NonGPRSCellOptionsIEExtensionLengthGroupExtensionInformationExtensionInformationFallback{Alternative: NonGPRSCellOptionsIEExtensionLengthGroupExtensionInformationExtensionInformationFallbackAlternativeKnown, Known: &known}, nil
 	}
 	failures.Track(err)
+	if runtime.IsLimitError(err) {
+		return NonGPRSCellOptionsIEExtensionLengthGroupExtensionInformationExtensionInformationFallback{}, failures.Keep(r, err)
+	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	ignored, err := decodeNonGPRSCellOptionsIEExtensionLengthGroupExtensionInformationExtensionInformationFallbackIgnored(candidate)
 	if err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return NonGPRSCellOptionsIEExtensionLengthGroupExtensionInformationExtensionInformationFallback{}, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		return NonGPRSCellOptionsIEExtensionLengthGroupExtensionInformationExtensionInformationFallback{}, r.Error(runtime.InvalidBranch, "extension fallback has no matching arm")
 	}
@@ -737,12 +750,18 @@ func decodeNonGPRSCellOptionsIEExtensionLengthGroupSelector(r *runtime.Reader) (
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -753,8 +772,9 @@ func decodeNonGPRSCellOptionsIEExtensionLengthGroupSelector(r *runtime.Reader) (
 	v, err := decodeNonGPRSCellOptionsIEExtensionLengthGroup(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1012,7 +1032,7 @@ func decodeExtensionInformationBytes(data []byte) (runtime.Decoded[ExtensionInfo
 		return runtime.Decoded[ExtensionInformation]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[ExtensionInformation]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -1103,7 +1123,7 @@ func decodeNonGPRSCellOptionsIEBytes(data []byte) (runtime.Decoded[NonGPRSCellOp
 		return runtime.Decoded[NonGPRSCellOptionsIE]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[NonGPRSCellOptionsIE]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -1232,7 +1252,7 @@ func descriptorDecodeExtensionInformationFrom(r *runtime.Reader) (any, error) {
 		return runtime.Decoded[ExtensionInformation]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[ExtensionInformation]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[ExtensionInformation]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeExtensionInformation(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapExtensionInformation(value)
@@ -1285,7 +1305,7 @@ func descriptorDecodeNonGPRSCellOptionsIEFrom(r *runtime.Reader) (any, error) {
 		return runtime.Decoded[NonGPRSCellOptionsIE]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[NonGPRSCellOptionsIE]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[NonGPRSCellOptionsIE]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeNonGPRSCellOptionsIE(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapNonGPRSCellOptionsIE(value)
@@ -1307,6 +1327,12 @@ func descriptorCanonicalAtLengthNonGPRSCellOptionsIE(value any, octets int) ([]b
 		return nil, descriptorTypeError("canonical", "Non GPRS Cell Options IE", descriptorSourceNonGPRSCellOptionsIE)
 	}
 	return EncodeNonGPRSCellOptionsIECanonicalAtLength(v, octets)
+}
+
+// Decoded.Tail is caller-owned. Replay uses the independent tail in Wire.
+func descriptorTail(tail runtime.BitString) runtime.BitString {
+	tail.Bytes = append([]byte(nil), tail.Bytes...)
+	return tail
 }
 
 //go:noinline

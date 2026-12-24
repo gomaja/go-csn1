@@ -391,8 +391,7 @@ func decodePacketTBFReleaseMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGrou
 		return PacketTBFReleaseMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownUPLINKRELEASEGroupFallback{Alternative: PacketTBFReleaseMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownUPLINKRELEASEGroupFallbackAlternativeKnown, Known: &known}, nil
 	}
 	failures.Track(err)
-	if !runtime.IsRegionSyntaxError(err) && !runtime.IsReservedAlternative(err) {
-		discardReader(candidate)
+	if runtime.IsLimitError(err) || !runtime.IsRegionSyntaxError(err) && !runtime.IsReservedAlternative(err) {
 		return PacketTBFReleaseMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownUPLINKRELEASEGroupFallback{}, failures.Keep(r, err)
 	}
 	discardReader(candidate)
@@ -400,7 +399,6 @@ func decodePacketTBFReleaseMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGrou
 	ignored, err := decodePacketTBFReleaseMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownUPLINKRELEASEGroupFallbackIgnoredContent(candidate)
 	if err != nil {
 		failures.Track(err)
-		discardReader(candidate)
 		return PacketTBFReleaseMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackKnownUPLINKRELEASEGroupFallback{}, failures.Keep(r, err)
 	}
 	r.Commit(candidate)
@@ -559,8 +557,7 @@ func decodePacketTBFReleaseMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGrou
 		return PacketTBFReleaseMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallback{Alternative: PacketTBFReleaseMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackAlternativeKnown, Known: &known}, nil
 	}
 	failures.Track(err)
-	if !runtime.IsRegionSyntaxError(err) && !runtime.IsReservedAlternative(err) {
-		discardReader(candidate)
+	if runtime.IsLimitError(err) || !runtime.IsRegionSyntaxError(err) && !runtime.IsReservedAlternative(err) {
 		return PacketTBFReleaseMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallback{}, failures.Keep(r, err)
 	}
 	discardReader(candidate)
@@ -568,7 +565,6 @@ func decodePacketTBFReleaseMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGrou
 	ignored, err := decodePacketTBFReleaseMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallbackIgnoredContent(candidate)
 	if err != nil {
 		failures.Track(err)
-		discardReader(candidate)
 		return PacketTBFReleaseMessageContentPAGEMODEGroupFallbackKnownGLOBALTFIGroupFallback{}, failures.Keep(r, err)
 	}
 	r.Commit(candidate)
@@ -717,8 +713,7 @@ func decodePacketTBFReleaseMessageContentPAGEMODEGroupFallback(r *runtime.Reader
 		return PacketTBFReleaseMessageContentPAGEMODEGroupFallback{Alternative: PacketTBFReleaseMessageContentPAGEMODEGroupFallbackAlternativeKnown, Known: &known}, nil
 	}
 	failures.Track(err)
-	if !runtime.IsRegionSyntaxError(err) && !runtime.IsReservedAlternative(err) {
-		discardReader(candidate)
+	if runtime.IsLimitError(err) || !runtime.IsRegionSyntaxError(err) && !runtime.IsReservedAlternative(err) {
 		return PacketTBFReleaseMessageContentPAGEMODEGroupFallback{}, failures.Keep(r, err)
 	}
 	discardReader(candidate)
@@ -726,7 +721,6 @@ func decodePacketTBFReleaseMessageContentPAGEMODEGroupFallback(r *runtime.Reader
 	ignored, err := decodePacketTBFReleaseMessageContentPAGEMODEGroupFallbackIgnoredContent(candidate)
 	if err != nil {
 		failures.Track(err)
-		discardReader(candidate)
 		return PacketTBFReleaseMessageContentPAGEMODEGroupFallback{}, failures.Keep(r, err)
 	}
 	r.Commit(candidate)
@@ -871,19 +865,20 @@ func decodePacketTBFReleaseMessageContentBytes(data []byte, collector *runtime.C
 		return runtime.Decoded[PacketTBFReleaseMessageContent]{}, err
 	}
 	r.SetZeroExtension(false)
-	before := r.Wire()
 	start := r.Fork()
 	v, err := decodePacketTBFReleaseMessageContent(r)
 	if err != nil {
 		return runtime.Decoded[PacketTBFReleaseMessageContent]{}, err
 	}
-	wire, err := valueWire(r, start, before, true)
+	wire, err := valueWire(r, start, runtime.WireInfo{}, false)
 	if err != nil {
 		return runtime.Decoded[PacketTBFReleaseMessageContent]{}, err
 	}
 	consumed := wire.BitsConsumed
 	tail := runtime.TrailingBits(data, consumed)
-	v.Wire = runtime.Seal(v, data, consumed, tail, wire)
+	wire.TransmittedBits = runtime.InputBits(data)
+	wire.Tail = descriptorTail(tail)
+	v.Wire = wire
 	return runtime.Decoded[PacketTBFReleaseMessageContent]{Value: v, BitsConsumed: consumed, Tail: tail}, nil
 }
 
@@ -1034,7 +1029,7 @@ func descriptorDecodePacketTBFReleaseMessageContentFrom(r *runtime.Reader) (any,
 		return runtime.Decoded[PacketTBFReleaseMessageContent]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[PacketTBFReleaseMessageContent]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[PacketTBFReleaseMessageContent]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodePacketTBFReleaseMessageContent(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapPacketTBFReleaseMessageContent(value)
@@ -1056,6 +1051,12 @@ func descriptorCanonicalAtLengthPacketTBFReleaseMessageContent(value any, octets
 		return nil, descriptorTypeError("canonical", "Packet TBF Release message content", descriptorSourcePacketTBFReleaseMessageContent)
 	}
 	return EncodePacketTBFReleaseMessageContentCanonicalAtLength(v, octets)
+}
+
+// Decoded.Tail is caller-owned. Replay uses the independent tail in Wire.
+func descriptorTail(tail runtime.BitString) runtime.BitString {
+	tail.Bytes = append([]byte(nil), tail.Bytes...)
+	return tail
 }
 
 //go:noinline

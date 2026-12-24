@@ -255,6 +255,9 @@ func decodeVBSVGCSRECONFIGURE2Alternatives(r *runtime.Reader) (VBSVGCSRECONFIGUR
 				result.AltUnlabeled = &kept
 			} else {
 				failures.Track(err)
+				if runtime.IsLimitError(err) {
+					return result, failures.Keep(r, err)
+				}
 				discardReader(candidate)
 				truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 			}
@@ -277,6 +280,9 @@ func decodeVBSVGCSRECONFIGURE2Alternatives(r *runtime.Reader) (VBSVGCSRECONFIGUR
 			result.NoString = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -461,7 +467,7 @@ func decodeVBSVGCSRECONFIGURE2Bytes(data []byte) (runtime.Decoded[VBSVGCSRECONFI
 		return runtime.Decoded[VBSVGCSRECONFIGURE2]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[VBSVGCSRECONFIGURE2]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -602,7 +608,7 @@ func descriptorDecodeVBSVGCSRECONFIGURE2From(r *runtime.Reader) (any, error) {
 		return runtime.Decoded[VBSVGCSRECONFIGURE2]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[VBSVGCSRECONFIGURE2]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[VBSVGCSRECONFIGURE2]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeVBSVGCSRECONFIGURE2(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapVBSVGCSRECONFIGURE2(value)
@@ -643,6 +649,12 @@ func descriptorCanonicalAtLengthVBSVGCSRECONFIGURE2Unacknowledged(value any, oct
 		return nil, descriptorTypeError("canonical", "VBS/VGCS RECONFIGURE2", descriptorSourceVBSVGCSRECONFIGURE2)
 	}
 	return EncodeVBSVGCSRECONFIGURE2CanonicalAtLengthUnacknowledged(v, octets)
+}
+
+// Decoded.Tail is caller-owned. Replay uses the independent tail in Wire.
+func descriptorTail(tail runtime.BitString) runtime.BitString {
+	tail.Bytes = append([]byte(nil), tail.Bytes...)
+	return tail
 }
 
 //go:noinline

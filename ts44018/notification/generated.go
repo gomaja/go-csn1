@@ -324,6 +324,9 @@ func decodeNOTIFICATIONFACCHGroupCallInformationChoice(r *runtime.Reader) (NOTIF
 			result.GroupCallInformation = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -345,6 +348,9 @@ func decodeNOTIFICATIONFACCHGroupCallInformationChoice(r *runtime.Reader) (NOTIF
 			result.PagingInformation = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -518,12 +524,18 @@ func decodeNOTIFICATIONFACCHCELLGLOBALCOUNTChoiceCELLGLOBALCOUNTCELLGLOBALCOUNTG
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -534,8 +546,9 @@ func decodeNOTIFICATIONFACCHCELLGLOBALCOUNTChoiceCELLGLOBALCOUNTCELLGLOBALCOUNTG
 	v, err := decodeNOTIFICATIONFACCHCELLGLOBALCOUNTChoiceCELLGLOBALCOUNTCELLGLOBALCOUNTGroup(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -584,12 +597,18 @@ func decodeNOTIFICATIONFACCHCELLGLOBALCOUNTChoiceCELLGLOBALCOUNTVSTKRANDSelector
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -600,8 +619,9 @@ func decodeNOTIFICATIONFACCHCELLGLOBALCOUNTChoiceCELLGLOBALCOUNTVSTKRANDSelector
 	v, err := decodeNOTIFICATIONFACCHCELLGLOBALCOUNTChoiceCELLGLOBALCOUNTVSTKRANDValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -698,6 +718,9 @@ func decodeNOTIFICATIONFACCHCELLGLOBALCOUNTChoice(r *runtime.Reader) (NOTIFICATI
 				result.AltUnlabeled = &kept
 			} else {
 				failures.Track(err)
+				if runtime.IsLimitError(err) {
+					return result, failures.Keep(r, err)
+				}
 				discardReader(candidate)
 				truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 			}
@@ -720,6 +743,9 @@ func decodeNOTIFICATIONFACCHCELLGLOBALCOUNTChoice(r *runtime.Reader) (NOTIFICATI
 			result.AltL = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -741,6 +767,9 @@ func decodeNOTIFICATIONFACCHCELLGLOBALCOUNTChoice(r *runtime.Reader) (NOTIFICATI
 			result.CELLGLOBALCOUNT = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -908,12 +937,18 @@ func decodeNOTIFICATIONFACCHPriorityUplinkAccessChoicePriorityUplinkAccessAMRCon
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -924,8 +959,9 @@ func decodeNOTIFICATIONFACCHPriorityUplinkAccessChoicePriorityUplinkAccessAMRCon
 	v, err := decodeNOTIFICATIONFACCHPriorityUplinkAccessChoicePriorityUplinkAccessAMRConfigValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -974,12 +1010,18 @@ func decodeNOTIFICATIONFACCHPriorityUplinkAccessChoicePriorityUplinkAccessPaging
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -990,8 +1032,9 @@ func decodeNOTIFICATIONFACCHPriorityUplinkAccessChoicePriorityUplinkAccessPaging
 	v, err := decodeNOTIFICATIONFACCHPriorityUplinkAccessChoicePriorityUplinkAccessPagingCauseValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1113,12 +1156,18 @@ func decodeNOTIFICATIONFACCHPriorityUplinkAccessChoicePriorityUplinkAccessSMSDat
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1129,8 +1178,9 @@ func decodeNOTIFICATIONFACCHPriorityUplinkAccessChoicePriorityUplinkAccessSMSDat
 	v, err := decodeNOTIFICATIONFACCHPriorityUplinkAccessChoicePriorityUplinkAccessSMSDataConfidentialityIndGroup(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1266,6 +1316,9 @@ func decodeNOTIFICATIONFACCHPriorityUplinkAccessChoice(r *runtime.Reader) (NOTIF
 				result.AltUnlabeled = &kept
 			} else {
 				failures.Track(err)
+				if runtime.IsLimitError(err) {
+					return result, failures.Keep(r, err)
+				}
 				discardReader(candidate)
 				truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 			}
@@ -1288,6 +1341,9 @@ func decodeNOTIFICATIONFACCHPriorityUplinkAccessChoice(r *runtime.Reader) (NOTIF
 			result.AltL = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -1309,6 +1365,9 @@ func decodeNOTIFICATIONFACCHPriorityUplinkAccessChoice(r *runtime.Reader) (NOTIF
 			result.PriorityUplinkAccess = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -1549,12 +1608,18 @@ func decodePagingInformationEMLPPPrioritySelector(r *runtime.Reader) (*uint8, er
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1565,8 +1630,9 @@ func decodePagingInformationEMLPPPrioritySelector(r *runtime.Reader) (*uint8, er
 	v, err := decodePagingInformationEMLPPPriorityValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1681,7 +1747,7 @@ func decodeNOTIFICATIONFACCHBytes(data []byte, collector *runtime.Collector) (ru
 		return runtime.Decoded[NOTIFICATIONFACCH]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[NOTIFICATIONFACCH]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -1772,7 +1838,7 @@ func decodePagingInformationBytes(data []byte, collector *runtime.Collector) (ru
 		return runtime.Decoded[PagingInformation]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[PagingInformation]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -1901,7 +1967,7 @@ func descriptorDecodeNOTIFICATIONFACCHFrom(r *runtime.Reader) (any, error) {
 		return runtime.Decoded[NOTIFICATIONFACCH]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[NOTIFICATIONFACCH]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[NOTIFICATIONFACCH]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeNOTIFICATIONFACCH(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapNOTIFICATIONFACCH(value)
@@ -1958,7 +2024,7 @@ func descriptorDecodePagingInformationFrom(r *runtime.Reader) (any, error) {
 		return runtime.Decoded[PagingInformation]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[PagingInformation]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[PagingInformation]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodePagingInformation(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapPagingInformation(value)
@@ -1980,6 +2046,12 @@ func descriptorCanonicalAtLengthPagingInformation(value any, octets int) ([]byte
 		return nil, descriptorTypeError("canonical", "Paging Information", descriptorSourcePagingInformation)
 	}
 	return EncodePagingInformationCanonicalAtLength(v, octets)
+}
+
+// Decoded.Tail is caller-owned. Replay uses the independent tail in Wire.
+func descriptorTail(tail runtime.BitString) runtime.BitString {
+	tail.Bytes = append([]byte(nil), tail.Bytes...)
+	return tail
 }
 
 //go:noinline

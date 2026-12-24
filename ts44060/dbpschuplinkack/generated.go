@@ -184,12 +184,18 @@ func decodePacketDBPSCHUplinkAckNackMessageContentMESSAGETYPEGroupFallbackKnownC
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -200,8 +206,9 @@ func decodePacketDBPSCHUplinkAckNackMessageContentMESSAGETYPEGroupFallbackKnownC
 	v, err := decodePacketDBPSCHUplinkAckNackMessageContentMESSAGETYPEGroupFallbackKnownCONTENTIONRESOLUTIONTLLIGroupGRNTIExtensionValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -273,12 +280,18 @@ func decodePacketDBPSCHUplinkAckNackMessageContentMESSAGETYPEGroupFallbackKnownC
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -289,8 +302,9 @@ func decodePacketDBPSCHUplinkAckNackMessageContentMESSAGETYPEGroupFallbackKnownC
 	v, err := decodePacketDBPSCHUplinkAckNackMessageContentMESSAGETYPEGroupFallbackKnownCONTENTIONRESOLUTIONTLLIGroup(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -420,12 +434,18 @@ func decodePacketDBPSCHUplinkAckNackMessageContentMESSAGETYPEGroupFallbackKnownS
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -436,8 +456,9 @@ func decodePacketDBPSCHUplinkAckNackMessageContentMESSAGETYPEGroupFallbackKnownS
 	v, err := decodePacketDBPSCHUplinkAckNackMessageContentMESSAGETYPEGroupFallbackKnownSTARTINGSEQUENCENUMBERChoiceRECEIVEDBLOCKBITMAPSTARTINGSEQUENCENUMBERGroup(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -614,12 +635,18 @@ func decodePacketDBPSCHUplinkAckNackMessageContentMESSAGETYPEGroupFallbackKnownS
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -630,8 +657,9 @@ func decodePacketDBPSCHUplinkAckNackMessageContentMESSAGETYPEGroupFallbackKnownS
 	v, err := decodePacketDBPSCHUplinkAckNackMessageContentMESSAGETYPEGroupFallbackKnownSTARTINGSEQUENCENUMBERChoiceSTARTINGSEQUENCENUMBERSTARTINGSEQUENCENUMBERGroup(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -714,6 +742,9 @@ func decodePacketDBPSCHUplinkAckNackMessageContentMESSAGETYPEGroupFallbackKnownS
 			result.RECEIVEDBLOCKBITMAP = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -735,6 +766,9 @@ func decodePacketDBPSCHUplinkAckNackMessageContentMESSAGETYPEGroupFallbackKnownS
 			result.STARTINGSEQUENCENUMBER = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -921,8 +955,7 @@ func decodePacketDBPSCHUplinkAckNackMessageContentMESSAGETYPEGroupFallback(r *ru
 		return PacketDBPSCHUplinkAckNackMessageContentMESSAGETYPEGroupFallback{Alternative: PacketDBPSCHUplinkAckNackMessageContentMESSAGETYPEGroupFallbackAlternativeKnown, Known: &known}, nil
 	}
 	failures.Track(err)
-	if !runtime.IsRegionSyntaxError(err) && !runtime.IsReservedAlternative(err) {
-		discardReader(candidate)
+	if runtime.IsLimitError(err) || !runtime.IsRegionSyntaxError(err) && !runtime.IsReservedAlternative(err) {
 		return PacketDBPSCHUplinkAckNackMessageContentMESSAGETYPEGroupFallback{}, failures.Keep(r, err)
 	}
 	discardReader(candidate)
@@ -930,7 +963,6 @@ func decodePacketDBPSCHUplinkAckNackMessageContentMESSAGETYPEGroupFallback(r *ru
 	ignored, err := decodePacketDBPSCHUplinkAckNackMessageContentMESSAGETYPEGroupFallbackIgnoredContent(candidate)
 	if err != nil {
 		failures.Track(err)
-		discardReader(candidate)
 		return PacketDBPSCHUplinkAckNackMessageContentMESSAGETYPEGroupFallback{}, failures.Keep(r, err)
 	}
 	r.Commit(candidate)
@@ -1074,7 +1106,7 @@ func decodePacketDBPSCHUplinkAckNackMessageContentBytes(data []byte, collector *
 		return runtime.Decoded[PacketDBPSCHUplinkAckNackMessageContent]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[PacketDBPSCHUplinkAckNackMessageContent]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -1205,7 +1237,7 @@ func descriptorDecodePacketDBPSCHUplinkAckNackMessageContentFrom(r *runtime.Read
 		return runtime.Decoded[PacketDBPSCHUplinkAckNackMessageContent]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[PacketDBPSCHUplinkAckNackMessageContent]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[PacketDBPSCHUplinkAckNackMessageContent]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodePacketDBPSCHUplinkAckNackMessageContent(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapPacketDBPSCHUplinkAckNackMessageContent(value)
@@ -1227,6 +1259,12 @@ func descriptorCanonicalAtLengthPacketDBPSCHUplinkAckNackMessageContent(value an
 		return nil, descriptorTypeError("canonical", "Packet DBPSCH Uplink Ack/Nack message content", descriptorSourcePacketDBPSCHUplinkAckNackMessageContent)
 	}
 	return EncodePacketDBPSCHUplinkAckNackMessageContentCanonicalAtLength(v, octets)
+}
+
+// Decoded.Tail is caller-owned. Replay uses the independent tail in Wire.
+func descriptorTail(tail runtime.BitString) runtime.BitString {
+	tail.Bytes = append([]byte(nil), tail.Bytes...)
+	return tail
 }
 
 //go:noinline

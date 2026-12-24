@@ -757,6 +757,9 @@ func decodeMSRACapabilityValuePartStructElementAccessTechnologyTypeChoice(r *run
 			result.AccessCapabilities = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -778,6 +781,9 @@ func decodeMSRACapabilityValuePartStructElementAccessTechnologyTypeChoice(r *run
 			result.Length = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -890,7 +896,16 @@ func encodeMSRACapabilityValuePartStruct(w *runtime.Writer, v MSRACapabilityValu
 	if len(v.Entries) == 0 {
 		return w.ComponentError(runtime.InvalidValue, "MSRACapabilityValuePartStruct", 0, fmt.Errorf("recursive list requires an element"))
 	}
+	var previous *MultislotCapabilityStructDTMGPRSMultiSlotClassGroup
 	for i, element := range v.Entries {
+		if arm := element.AccessTechnologyTypeChoice.AccessCapabilities; arm != nil && w.Canonical() {
+			content := &arm.AccessCapabilities.Content.AccessCapabilities
+			if content.MultislotCapability != nil {
+				previous = content.MultislotCapability.DTMGPRSMultiSlotClassGroup
+			} else if err := validateDTM(previous, content.ExtendedDTMGPRSMultiSlotClassGroup, content.DTMGPRSHighMultiSlotClassGroup); err != nil {
+				return locateIndex(w.ComponentError(runtime.InvalidValue, "MSRACapabilityValuePartStruct", 0, err), "MSRACapabilityValuePartStruct", i)
+			}
+		}
 		if err := encodeMSRACapabilityValuePartStructElement(w, element); err != nil {
 			return locateIndex(w.ComponentError(runtime.InvalidValue, "MSRACapabilityValuePartStruct", 0, err), "MSRACapabilityValuePartStruct", i)
 		}
@@ -1273,12 +1288,18 @@ func decodeContentA5BitsSelector(r *runtime.Reader) (*A5Bits, error) {
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1289,8 +1310,9 @@ func decodeContentA5BitsSelector(r *runtime.Reader) (*A5Bits, error) {
 	v, err := decodeContentA5BitsValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1420,12 +1442,18 @@ func decodeContentMultislotCapabilitySelector(r *runtime.Reader) (*MultislotCapa
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1436,8 +1464,9 @@ func decodeContentMultislotCapabilitySelector(r *runtime.Reader) (*MultislotCapa
 	v, err := decodeContentMultislotCapabilityValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1500,12 +1529,18 @@ func decodeContentN8PSKPowerCapabilitySelector(r *runtime.Reader) (*uint8, error
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1516,8 +1551,9 @@ func decodeContentN8PSKPowerCapabilitySelector(r *runtime.Reader) (*uint8, error
 	v, err := decodeContentN8PSKPowerCapabilityValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1814,12 +1850,18 @@ func decodeContentExtendedDTMGPRSMultiSlotClassGroupSelector(r *runtime.Reader) 
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1830,8 +1872,9 @@ func decodeContentExtendedDTMGPRSMultiSlotClassGroupSelector(r *runtime.Reader) 
 	v, err := decodeContentExtendedDTMGPRSMultiSlotClassGroup(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1905,12 +1948,18 @@ func decodeContentHighMultislotCapabilitySelector(r *runtime.Reader) (*uint8, er
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1921,8 +1970,9 @@ func decodeContentHighMultislotCapabilitySelector(r *runtime.Reader) (*uint8, er
 	v, err := decodeContentHighMultislotCapabilityValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -2154,12 +2204,18 @@ func decodeContentDTMGPRSHighMultiSlotClassGroupDTMEGPRSHighMultiSlotClassSelect
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -2170,8 +2226,9 @@ func decodeContentDTMGPRSHighMultiSlotClassGroupDTMEGPRSHighMultiSlotClassSelect
 	v, err := decodeContentDTMGPRSHighMultiSlotClassGroupDTMEGPRSHighMultiSlotClassValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -2243,12 +2300,18 @@ func decodeContentDTMGPRSHighMultiSlotClassGroupSelector(r *runtime.Reader) (*Co
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -2259,8 +2322,9 @@ func decodeContentDTMGPRSHighMultiSlotClassGroupSelector(r *runtime.Reader) (*Co
 	v, err := decodeContentDTMGPRSHighMultiSlotClassGroup(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -2446,12 +2510,18 @@ func decodeContentMultislotCapabilityReductionForDownlinkDualCarrierGroupSelecto
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -2462,8 +2532,9 @@ func decodeContentMultislotCapabilityReductionForDownlinkDualCarrierGroupSelecto
 	v, err := decodeContentMultislotCapabilityReductionForDownlinkDualCarrierGroup(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -3124,12 +3195,18 @@ func decodeContentDLMCCapabilitySelector(r *runtime.Reader) (*DLMCCapabilityStru
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -3140,8 +3217,9 @@ func decodeContentDLMCCapabilitySelector(r *runtime.Reader) (*DLMCCapabilityStru
 	v, err := decodeContentDLMCCapabilityValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -3279,12 +3357,18 @@ func decodeContentMSSyncAccuracySelector(r *runtime.Reader) (*uint8, error) {
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -3295,8 +3379,9 @@ func decodeContentMSSyncAccuracySelector(r *runtime.Reader) (*uint8, error) {
 	v, err := decodeContentMSSyncAccuracyValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -3708,6 +3793,57 @@ func decodeContent(r *runtime.Reader) (Content, error) {
 	v.ECPagingIndicationChannelMonitoringSupport = x62
 	return v, nil
 }
+
+// TS 24.008 V20.2.0 §§10.5.1.7, 10.5.5.12a: DTM GPRS and EGPRS
+// Multi Slot Class, Extended and High Multi Slot Class, Single Slot DTM.
+// The network's interpretations of unused codes apply only on reception.
+func validateDTM(base *MultislotCapabilityStructDTMGPRSMultiSlotClassGroup, extended *ContentExtendedDTMGPRSMultiSlotClassGroup, high *ContentDTMGPRSHighMultiSlotClassGroup) error {
+	if high == nil && extended == nil {
+		return nil
+	}
+	if base == nil {
+		return fmt.Errorf("DTM multislot class requires a base class")
+	}
+	var extGPRS, extEGPRS, highGPRS, highEGPRS *uint8
+	if extended != nil {
+		if base.SingleSlotDTM != 1 {
+			return fmt.Errorf("extended DTM multislot class requires Single Slot DTM")
+		}
+		extGPRS = &extended.ExtendedDTMGPRSMultiSlotClass
+		extEGPRS = &extended.ExtendedDTMEGPRSMultiSlotClass
+	}
+	if high != nil {
+		highGPRS = &high.DTMGPRSHighMultiSlotClass
+		highEGPRS = high.DTMEGPRSHighMultiSlotClass
+	}
+	if !validDTMClass(base.DTMGPRSMultiSlotClass, extGPRS, highGPRS) {
+		return fmt.Errorf("incompatible DTM GPRS multislot classes")
+	}
+	// Extended EGPRS is ignored when the EGPRS base is absent.
+	if base.DTMEGPRSMultiSlotClass == nil {
+		if highEGPRS != nil {
+			return fmt.Errorf("DTM EGPRS high multislot class requires a base class")
+		}
+	} else if !validDTMClass(*base.DTMEGPRSMultiSlotClass, extEGPRS, highEGPRS) {
+		return fmt.Errorf("incompatible DTM EGPRS multislot classes")
+	}
+	return nil
+}
+
+func validDTMClass(base uint8, extended, high *uint8) bool {
+	if high == nil {
+		// Extended classes 5/6, 9/10 and 11. Other pairs are unused.
+		return extended == nil || (base == 1 || base == 2) && *extended <= 1 || base == 3 && *extended == 0
+	}
+	switch *high {
+	case 1, 4: // Classes 31/36 and 41 require class 9, extended to 10.
+		return base == 2 && (extended == nil || *extended == 1)
+	case 2, 3, 5, 6, 7: // Classes 32/37, 33/38 and 42–44 require class 11.
+		return base == 3 && (extended == nil || *extended == 0)
+	default:
+		return false
+	}
+}
 func encodeContent(w *runtime.Writer, v Content) error {
 	if err := w.Enter("Content"); err != nil {
 		return err
@@ -3719,6 +3855,11 @@ func encodeContent(w *runtime.Writer, v Content) error {
 			return w.ComponentError(runtime.InvalidValue, "Content", 0, fmt.Errorf("invalid truncation point"))
 		}
 		limit = n
+	}
+	if w.Canonical() && v.MultislotCapability != nil {
+		if err := validateDTM(v.MultislotCapability.DTMGPRSMultiSlotClassGroup, v.ExtendedDTMGPRSMultiSlotClassGroup, v.DTMGPRSHighMultiSlotClassGroup); err != nil {
+			return err
+		}
 	}
 	if limit <= 0 && !runtime.IsZero(v.RFPowerCapability) {
 		return w.OmittedFieldError("RFPowerCapability")
@@ -4275,12 +4416,18 @@ func decodeMultislotCapabilityStructHSCSDMultislotClassSelector(r *runtime.Reade
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -4291,8 +4438,9 @@ func decodeMultislotCapabilityStructHSCSDMultislotClassSelector(r *runtime.Reade
 	v, err := decodeMultislotCapabilityStructHSCSDMultislotClassValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -4414,12 +4562,18 @@ func decodeMultislotCapabilityStructGPRSMultislotClassGroupSelector(r *runtime.R
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -4430,8 +4584,9 @@ func decodeMultislotCapabilityStructGPRSMultislotClassGroupSelector(r *runtime.R
 	v, err := decodeMultislotCapabilityStructGPRSMultislotClassGroup(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -4553,12 +4708,18 @@ func decodeMultislotCapabilityStructSMSVALUEGroupSelector(r *runtime.Reader) (*M
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -4569,8 +4730,9 @@ func decodeMultislotCapabilityStructSMSVALUEGroupSelector(r *runtime.Reader) (*M
 	v, err := decodeMultislotCapabilityStructSMSVALUEGroup(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -4636,12 +4798,18 @@ func decodeMultislotCapabilityStructECSDMultislotClassSelector(r *runtime.Reader
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -4652,8 +4820,9 @@ func decodeMultislotCapabilityStructECSDMultislotClassSelector(r *runtime.Reader
 	v, err := decodeMultislotCapabilityStructECSDMultislotClassValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -4775,12 +4944,18 @@ func decodeMultislotCapabilityStructEGPRSMultislotClassGroupSelector(r *runtime.
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -4791,8 +4966,9 @@ func decodeMultislotCapabilityStructEGPRSMultislotClassGroupSelector(r *runtime.
 	v, err := decodeMultislotCapabilityStructEGPRSMultislotClassGroup(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -4891,12 +5067,18 @@ func decodeMultislotCapabilityStructDTMGPRSMultiSlotClassGroupDTMEGPRSMultiSlotC
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -4907,8 +5089,9 @@ func decodeMultislotCapabilityStructDTMGPRSMultiSlotClassGroupDTMEGPRSMultiSlotC
 	v, err := decodeMultislotCapabilityStructDTMGPRSMultiSlotClassGroupDTMEGPRSMultiSlotClassValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -4993,12 +5176,18 @@ func decodeMultislotCapabilityStructDTMGPRSMultiSlotClassGroupSelector(r *runtim
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -5009,8 +5198,9 @@ func decodeMultislotCapabilityStructDTMGPRSMultiSlotClassGroupSelector(r *runtim
 	v, err := decodeMultislotCapabilityStructDTMGPRSMultiSlotClassGroup(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -5516,12 +5706,18 @@ func decodeEnhancedFlexibleTimeslotAssignmentStructAlternativeEFTAMultislotClass
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -5532,8 +5728,9 @@ func decodeEnhancedFlexibleTimeslotAssignmentStructAlternativeEFTAMultislotClass
 	v, err := decodeEnhancedFlexibleTimeslotAssignmentStructAlternativeEFTAMultislotClassGroup(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -5690,12 +5887,18 @@ func decodeDLMCCapabilityStructDLMCNonContiguousIntraBandReceptionGroupSelector(
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -5706,8 +5909,9 @@ func decodeDLMCCapabilityStructDLMCNonContiguousIntraBandReceptionGroupSelector(
 	v, err := decodeDLMCCapabilityStructDLMCNonContiguousIntraBandReceptionGroup(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -5940,7 +6144,7 @@ func decodeMSRACapabilityValuePartBytes(data []byte, collector *runtime.Collecto
 		return runtime.Decoded[MSRACapabilityValuePart]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[MSRACapabilityValuePart]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -6045,7 +6249,7 @@ func decodeMSRACapabilityValuePartStructBytes(data []byte, collector *runtime.Co
 		return runtime.Decoded[MSRACapabilityValuePartStruct]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[MSRACapabilityValuePartStruct]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -6145,7 +6349,7 @@ func decodeAdditionalAccessTechnologiesStructBytes(data []byte) (runtime.Decoded
 		return runtime.Decoded[AdditionalAccessTechnologiesStruct]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[AdditionalAccessTechnologiesStruct]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -6237,7 +6441,7 @@ func decodeAccessCapabilitiesStructBytes(data []byte, collector *runtime.Collect
 		return runtime.Decoded[AccessCapabilitiesStruct]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[AccessCapabilitiesStruct]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -6335,7 +6539,7 @@ func decodeContentBytes(data []byte, collector *runtime.Collector) (runtime.Deco
 		return runtime.Decoded[Content]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[Content]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -6428,7 +6632,7 @@ func decodeMultislotCapabilityStructBytes(data []byte, collector *runtime.Collec
 		return runtime.Decoded[MultislotCapabilityStruct]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[MultislotCapabilityStruct]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -6520,7 +6724,9 @@ func decodeA5BitsBytes(data []byte) (runtime.Decoded[A5Bits], error) {
 		return runtime.Decoded[A5Bits]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, func() runtime.WireInfo { wire := r.Wire(); wire.Spare = v.Wire.Spare; return wire }())
+	wire := r.Seal(data, r.Position(), tail)
+	wire.Spare = v.Wire.Spare
+	v.Wire = wire
 	return runtime.Decoded[A5Bits]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -6612,7 +6818,7 @@ func decodeEnhancedFlexibleTimeslotAssignmentStructBytes(data []byte, collector 
 		return runtime.Decoded[EnhancedFlexibleTimeslotAssignmentStruct]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[EnhancedFlexibleTimeslotAssignmentStruct]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -6704,7 +6910,7 @@ func decodeDLMCCapabilityStructBytes(data []byte, collector *runtime.Collector) 
 		return runtime.Decoded[DLMCCapabilityStruct]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[DLMCCapabilityStruct]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -6846,7 +7052,7 @@ func descriptorDecodeMSRACapabilityValuePartFrom(r *runtime.Reader) (any, error)
 		return runtime.Decoded[MSRACapabilityValuePart]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[MSRACapabilityValuePart]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[MSRACapabilityValuePart]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeMSRACapabilityValuePart(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapMSRACapabilityValuePart(value)
@@ -6907,7 +7113,7 @@ func descriptorDecodeMSRACapabilityValuePartStructFrom(r *runtime.Reader) (any, 
 		return runtime.Decoded[MSRACapabilityValuePartStruct]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[MSRACapabilityValuePartStruct]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[MSRACapabilityValuePartStruct]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeMSRACapabilityValuePartStruct(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapMSRACapabilityValuePartStruct(value)
@@ -6960,7 +7166,7 @@ func descriptorDecodeAdditionalAccessTechnologiesStructFrom(r *runtime.Reader) (
 		return runtime.Decoded[AdditionalAccessTechnologiesStruct]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[AdditionalAccessTechnologiesStruct]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[AdditionalAccessTechnologiesStruct]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeAdditionalAccessTechnologiesStruct(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapAdditionalAccessTechnologiesStruct(value)
@@ -7021,7 +7227,7 @@ func descriptorDecodeAccessCapabilitiesStructFrom(r *runtime.Reader) (any, error
 		return runtime.Decoded[AccessCapabilitiesStruct]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[AccessCapabilitiesStruct]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[AccessCapabilitiesStruct]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeAccessCapabilitiesStruct(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapAccessCapabilitiesStruct(value)
@@ -7076,7 +7282,7 @@ func descriptorDecodeContentFrom(r *runtime.Reader) (any, error) {
 		return runtime.Decoded[Content]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[Content]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[Content]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeContent(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapContent(value)
@@ -7137,7 +7343,7 @@ func descriptorDecodeMultislotCapabilityStructFrom(r *runtime.Reader) (any, erro
 		return runtime.Decoded[MultislotCapabilityStruct]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[MultislotCapabilityStruct]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[MultislotCapabilityStruct]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeMultislotCapabilityStruct(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapMultislotCapabilityStruct(value)
@@ -7185,7 +7391,7 @@ func descriptorDecodeA5BitsFrom(r *runtime.Reader) (any, error) {
 	}
 	wire.Spare = v.Wire.Spare
 	v.Wire = wire
-	return runtime.Decoded[A5Bits]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[A5Bits]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeA5Bits(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapA5Bits(value)
@@ -7246,7 +7452,7 @@ func descriptorDecodeEnhancedFlexibleTimeslotAssignmentStructFrom(r *runtime.Rea
 		return runtime.Decoded[EnhancedFlexibleTimeslotAssignmentStruct]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[EnhancedFlexibleTimeslotAssignmentStruct]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[EnhancedFlexibleTimeslotAssignmentStruct]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeEnhancedFlexibleTimeslotAssignmentStruct(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapEnhancedFlexibleTimeslotAssignmentStruct(value)
@@ -7307,7 +7513,7 @@ func descriptorDecodeDLMCCapabilityStructFrom(r *runtime.Reader) (any, error) {
 		return runtime.Decoded[DLMCCapabilityStruct]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[DLMCCapabilityStruct]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[DLMCCapabilityStruct]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeDLMCCapabilityStruct(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapDLMCCapabilityStruct(value)
@@ -7329,6 +7535,12 @@ func descriptorCanonicalAtLengthDLMCCapabilityStruct(value any, octets int) ([]b
 		return nil, descriptorTypeError("canonical", "DLMC Capability struct", descriptorSourceDLMCCapabilityStruct)
 	}
 	return EncodeDLMCCapabilityStructCanonicalAtLength(v, octets)
+}
+
+// Decoded.Tail is caller-owned. Replay uses the independent tail in Wire.
+func descriptorTail(tail runtime.BitString) runtime.BitString {
+	tail.Bytes = append([]byte(nil), tail.Bytes...)
+	return tail
 }
 
 //go:noinline

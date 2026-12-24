@@ -143,12 +143,18 @@ func decodeMBMSServiceRequestMessageContentMBMSSessionIdentitySelector(r *runtim
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -159,8 +165,9 @@ func decodeMBMSServiceRequestMessageContentMBMSSessionIdentitySelector(r *runtim
 	v, err := decodeMBMSServiceRequestMessageContentMBMSSessionIdentityValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -355,19 +362,20 @@ func decodeMBMSServiceRequestMessageContentBytes(data []byte, collector *runtime
 		return runtime.Decoded[MBMSServiceRequestMessageContent]{}, err
 	}
 	r.SetZeroExtension(false)
-	before := r.Wire()
 	start := r.Fork()
 	v, err := decodeMBMSServiceRequestMessageContent(r)
 	if err != nil {
 		return runtime.Decoded[MBMSServiceRequestMessageContent]{}, err
 	}
-	wire, err := valueWire(r, start, before, true)
+	wire, err := valueWire(r, start, runtime.WireInfo{}, false)
 	if err != nil {
 		return runtime.Decoded[MBMSServiceRequestMessageContent]{}, err
 	}
 	consumed := wire.BitsConsumed
 	tail := runtime.TrailingBits(data, consumed)
-	v.Wire = runtime.Seal(v, data, consumed, tail, wire)
+	wire.TransmittedBits = runtime.InputBits(data)
+	wire.Tail = descriptorTail(tail)
+	v.Wire = wire
 	return runtime.Decoded[MBMSServiceRequestMessageContent]{Value: v, BitsConsumed: consumed, Tail: tail}, nil
 }
 
@@ -518,7 +526,7 @@ func descriptorDecodeMBMSServiceRequestMessageContentFrom(r *runtime.Reader) (an
 		return runtime.Decoded[MBMSServiceRequestMessageContent]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[MBMSServiceRequestMessageContent]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[MBMSServiceRequestMessageContent]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeMBMSServiceRequestMessageContent(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapMBMSServiceRequestMessageContent(value)
@@ -540,6 +548,12 @@ func descriptorCanonicalAtLengthMBMSServiceRequestMessageContent(value any, octe
 		return nil, descriptorTypeError("canonical", "MBMS service request message content", descriptorSourceMBMSServiceRequestMessageContent)
 	}
 	return EncodeMBMSServiceRequestMessageContentCanonicalAtLength(v, octets)
+}
+
+// Decoded.Tail is caller-owned. Replay uses the independent tail in Wire.
+func descriptorTail(tail runtime.BitString) runtime.BitString {
+	tail.Bytes = append([]byte(nil), tail.Bytes...)
+	return tail
 }
 
 //go:noinline

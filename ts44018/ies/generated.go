@@ -599,12 +599,18 @@ func decodeDTMInformationDetailsValuePartDEDICATEDMODEMBMSNOTIFICATIONSUPPORTCho
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -615,8 +621,9 @@ func decodeDTMInformationDetailsValuePartDEDICATEDMODEMBMSNOTIFICATIONSUPPORTCho
 	v, err := decodeDTMInformationDetailsValuePartDEDICATEDMODEMBMSNOTIFICATIONSUPPORTChoiceDEDICATEDMODEMBMSNOTIFICATIONSUPPORTDEDICATEDMODEMBMSNOTIFICATIONSUPPORTGroup(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -745,6 +752,9 @@ func decodeDTMInformationDetailsValuePartDEDICATEDMODEMBMSNOTIFICATIONSUPPORTCho
 				result.AltUnlabeled = &kept
 			} else {
 				failures.Track(err)
+				if runtime.IsLimitError(err) {
+					return result, failures.Keep(r, err)
+				}
 				discardReader(candidate)
 				truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 			}
@@ -767,6 +777,9 @@ func decodeDTMInformationDetailsValuePartDEDICATEDMODEMBMSNOTIFICATIONSUPPORTCho
 			result.AltL = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -788,6 +801,9 @@ func decodeDTMInformationDetailsValuePartDEDICATEDMODEMBMSNOTIFICATIONSUPPORTCho
 			result.DEDICATEDMODEMBMSNOTIFICATIONSUPPORT = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -2633,6 +2649,9 @@ func decodePacketChannelDescriptionARFCNChoiceARFCNARFCNChoiceMAIOSpareBitsChoic
 			result.SpareBits = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -2654,6 +2673,9 @@ func decodePacketChannelDescriptionARFCNChoiceARFCNARFCNChoiceMAIOSpareBitsChoic
 			result.CHANGEMARK1 = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -2798,6 +2820,9 @@ func decodePacketChannelDescriptionARFCNChoiceARFCNARFCNChoice(r *runtime.Reader
 			result.ARFCN = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -2819,6 +2844,9 @@ func decodePacketChannelDescriptionARFCNChoiceARFCNARFCNChoice(r *runtime.Reader
 			result.MAIO = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -3045,6 +3073,9 @@ func decodePacketChannelDescriptionARFCNChoice(r *runtime.Reader) (PacketChannel
 			result.ARFCN = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -3066,6 +3097,9 @@ func decodePacketChannelDescriptionARFCNChoice(r *runtime.Reader) (PacketChannel
 			result.HSN = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -3688,12 +3722,18 @@ func decodeN3GIndividualPriorityParametersDescriptionStructDEFAULTUTRANPRIORITYS
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -3704,8 +3744,9 @@ func decodeN3GIndividualPriorityParametersDescriptionStructDEFAULTUTRANPRIORITYS
 	v, err := decodeN3GIndividualPriorityParametersDescriptionStructDEFAULTUTRANPRIORITYValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -3901,12 +3942,18 @@ func decodeEUTRANIndividualPriorityParametersDescriptionStructDEFAULTEUTRANPRIOR
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -3917,8 +3964,9 @@ func decodeEUTRANIndividualPriorityParametersDescriptionStructDEFAULTEUTRANPRIOR
 	v, err := decodeEUTRANIndividualPriorityParametersDescriptionStructDEFAULTEUTRANPRIORITYValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -4114,12 +4162,18 @@ func decodeEUTRANIPPWithExtendedEARFCNsDescriptionStructDEFAULTEUTRANPRIORITYSel
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -4130,8 +4184,9 @@ func decodeEUTRANIPPWithExtendedEARFCNsDescriptionStructDEFAULTEUTRANPRIORITYSel
 	v, err := decodeEUTRANIPPWithExtendedEARFCNsDescriptionStructDEFAULTEUTRANPRIORITYValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -4333,12 +4388,18 @@ func decodeIndividualPrioritiesGERANPRIORITYGroupN3GIndividualPriorityParameters
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -4349,8 +4410,9 @@ func decodeIndividualPrioritiesGERANPRIORITYGroupN3GIndividualPriorityParameters
 	v, err := decodeIndividualPrioritiesGERANPRIORITYGroupN3GIndividualPriorityParametersDescriptionValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -4380,12 +4442,18 @@ func decodeIndividualPrioritiesGERANPRIORITYGroupEUTRANIndividualPriorityParamet
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -4396,8 +4464,9 @@ func decodeIndividualPrioritiesGERANPRIORITYGroupEUTRANIndividualPriorityParamet
 	v, err := decodeIndividualPrioritiesGERANPRIORITYGroupEUTRANIndividualPriorityParametersDescriptionValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -4446,12 +4515,18 @@ func decodeIndividualPrioritiesGERANPRIORITYGroupT3230TimeoutValueSelector(r *ru
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -4462,8 +4537,9 @@ func decodeIndividualPrioritiesGERANPRIORITYGroupT3230TimeoutValueSelector(r *ru
 	v, err := decodeIndividualPrioritiesGERANPRIORITYGroupT3230TimeoutValueValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -4519,12 +4595,18 @@ func decodeIndividualPrioritiesGERANPRIORITYGroupEUTRANIPPWithExtendedEARFCNsDes
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -4535,8 +4617,9 @@ func decodeIndividualPrioritiesGERANPRIORITYGroupEUTRANIPPWithExtendedEARFCNsDes
 	v, err := decodeIndividualPrioritiesGERANPRIORITYGroupEUTRANIPPWithExtendedEARFCNsDescriptionChoiceEUTRANIPPWithExtendedEARFCNsDescriptionEUTRANIPPWithExtendedEARFCNsDescriptionValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -4620,6 +4703,9 @@ func decodeIndividualPrioritiesGERANPRIORITYGroupEUTRANIPPWithExtendedEARFCNsDes
 				result.AltUnlabeled = &kept
 			} else {
 				failures.Track(err)
+				if runtime.IsLimitError(err) {
+					return result, failures.Keep(r, err)
+				}
 				discardReader(candidate)
 				truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 			}
@@ -4642,6 +4728,9 @@ func decodeIndividualPrioritiesGERANPRIORITYGroupEUTRANIPPWithExtendedEARFCNsDes
 			result.AltL = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -4663,6 +4752,9 @@ func decodeIndividualPrioritiesGERANPRIORITYGroupEUTRANIPPWithExtendedEARFCNsDes
 			result.EUTRANIPPWithExtendedEARFCNsDescription = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -4816,12 +4908,18 @@ func decodeIndividualPrioritiesGERANPRIORITYGroupSelector(r *runtime.Reader) (*I
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -4832,8 +4930,9 @@ func decodeIndividualPrioritiesGERANPRIORITYGroupSelector(r *runtime.Reader) (*I
 	v, err := decodeIndividualPrioritiesGERANPRIORITYGroup(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -5634,6 +5733,9 @@ func decodeRepeatedIndividualUTRANPriorityParametersStructFDDARFCNChoice(r *runt
 			result.FDDARFCN = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -5655,6 +5757,9 @@ func decodeRepeatedIndividualUTRANPriorityParametersStructFDDARFCNChoice(r *runt
 			result.TDDARFCN = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -6721,12 +6826,18 @@ func decodeChannelRequestDescription2ValuePartPFISelector(r *runtime.Reader) (*u
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -6737,8 +6848,9 @@ func decodeChannelRequestDescription2ValuePartPFISelector(r *runtime.Reader) (*u
 	v, err := decodeChannelRequestDescription2ValuePartPFIValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -7200,6 +7312,9 @@ func decodeChannelRequestDescription2ValuePartRLCNonPersistentModeCapabilityChoi
 				result.AltUnlabeled = &kept
 			} else {
 				failures.Track(err)
+				if runtime.IsLimitError(err) {
+					return result, failures.Keep(r, err)
+				}
 				discardReader(candidate)
 				truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 			}
@@ -7222,6 +7337,9 @@ func decodeChannelRequestDescription2ValuePartRLCNonPersistentModeCapabilityChoi
 			result.AltL = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -7243,6 +7361,9 @@ func decodeChannelRequestDescription2ValuePartRLCNonPersistentModeCapabilityChoi
 			result.FANRCapability = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -7382,6 +7503,9 @@ func decodeChannelRequestDescription2ValuePartRLCNonPersistentModeCapabilityChoi
 				result.AltUnlabeled = &kept
 			} else {
 				failures.Track(err)
+				if runtime.IsLimitError(err) {
+					return result, failures.Keep(r, err)
+				}
 				discardReader(candidate)
 				truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 			}
@@ -7404,6 +7528,9 @@ func decodeChannelRequestDescription2ValuePartRLCNonPersistentModeCapabilityChoi
 			result.AltL = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -7425,6 +7552,9 @@ func decodeChannelRequestDescription2ValuePartRLCNonPersistentModeCapabilityChoi
 			result.EMSRMSCapability = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -7564,6 +7694,9 @@ func decodeChannelRequestDescription2ValuePartRLCNonPersistentModeCapabilityChoi
 				result.AltUnlabeled = &kept
 			} else {
 				failures.Track(err)
+				if runtime.IsLimitError(err) {
+					return result, failures.Keep(r, err)
+				}
 				discardReader(candidate)
 				truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 			}
@@ -7586,6 +7719,9 @@ func decodeChannelRequestDescription2ValuePartRLCNonPersistentModeCapabilityChoi
 			result.AltL = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -7607,6 +7743,9 @@ func decodeChannelRequestDescription2ValuePartRLCNonPersistentModeCapabilityChoi
 			result.EMSTMSCapability = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -7746,6 +7885,9 @@ func decodeChannelRequestDescription2ValuePartRLCNonPersistentModeCapabilityChoi
 				result.AltUnlabeled = &kept
 			} else {
 				failures.Track(err)
+				if runtime.IsLimitError(err) {
+					return result, failures.Keep(r, err)
+				}
 				discardReader(candidate)
 				truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 			}
@@ -7768,6 +7910,9 @@ func decodeChannelRequestDescription2ValuePartRLCNonPersistentModeCapabilityChoi
 			result.AltL = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -7789,6 +7934,9 @@ func decodeChannelRequestDescription2ValuePartRLCNonPersistentModeCapabilityChoi
 			result.RLCNonPersistentModeCapability = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -7988,7 +8136,7 @@ func decodeDTMInformationDetailsValuePartBytes(data []byte) (runtime.Decoded[DTM
 		return runtime.Decoded[DTMInformationDetailsValuePart]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[DTMInformationDetailsValuePart]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -8083,7 +8231,7 @@ func decodeDynamicARFCNMappingBytes(data []byte) (runtime.Decoded[DynamicARFCNMa
 		return runtime.Decoded[DynamicARFCNMapping]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[DynamicARFCNMapping]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -8180,7 +8328,7 @@ func decodeDynamicARFCNMappingEntryBytes(data []byte) (runtime.Decoded[DynamicAR
 		return runtime.Decoded[DynamicARFCNMappingEntry]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[DynamicARFCNMappingEntry]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -8272,7 +8420,7 @@ func decodeGPRSBroadcastInformationValuePartBytes(data []byte, collector *runtim
 		return runtime.Decoded[GPRSBroadcastInformationValuePart]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[GPRSBroadcastInformationValuePart]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -8367,7 +8515,7 @@ func decodeBAListPrefBytes(data []byte) (runtime.Decoded[BAListPref], error) {
 		return runtime.Decoded[BAListPref]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[BAListPref]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -8456,7 +8604,7 @@ func decodeRANGELIMITSBytes(data []byte) (runtime.Decoded[RANGELIMITS], error) {
 		return runtime.Decoded[RANGELIMITS]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[RANGELIMITS]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -8548,7 +8696,7 @@ func decodeUTRANFreqListBytes(data []byte) (runtime.Decoded[UTRANFreqList], erro
 		return runtime.Decoded[UTRANFreqList]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[UTRANFreqList]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -8639,7 +8787,7 @@ func decodePacketChannelDescriptionBytes(data []byte) (runtime.Decoded[PacketCha
 		return runtime.Decoded[PacketChannelDescription]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[PacketChannelDescription]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -8731,7 +8879,7 @@ func decodeMBMSPTMChannelDescriptionValuePartBytes(data []byte, collector *runti
 		return runtime.Decoded[MBMSPTMChannelDescriptionValuePart]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[MBMSPTMChannelDescriptionValuePart]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -8825,7 +8973,7 @@ func decodeMBMSSessionParametersListValuePartBytes(data []byte, collector *runti
 		return runtime.Decoded[MBMSSessionParametersListValuePart]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[MBMSSessionParametersListValuePart]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -8922,7 +9070,7 @@ func decodeMPRACHDescriptionValuePartBytes(data []byte, collector *runtime.Colle
 		return runtime.Decoded[MPRACHDescriptionValuePart]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[MPRACHDescriptionValuePart]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -9013,7 +9161,7 @@ func decodeRestrictionTimerValuePartBytes(data []byte) (runtime.Decoded[Restrict
 		return runtime.Decoded[RestrictionTimerValuePart]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[RestrictionTimerValuePart]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -9104,7 +9252,7 @@ func decodeMBMSSessionIdentityValuePartBytes(data []byte) (runtime.Decoded[MBMSS
 		return runtime.Decoded[MBMSSessionIdentityValuePart]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[MBMSSessionIdentityValuePart]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -9195,7 +9343,7 @@ func decodeN3GIndividualPriorityParametersDescriptionStructBytes(data []byte) (r
 		return runtime.Decoded[N3GIndividualPriorityParametersDescriptionStruct]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[N3GIndividualPriorityParametersDescriptionStruct]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -9287,7 +9435,7 @@ func decodeEUTRANIndividualPriorityParametersDescriptionStructBytes(data []byte)
 		return runtime.Decoded[EUTRANIndividualPriorityParametersDescriptionStruct]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[EUTRANIndividualPriorityParametersDescriptionStruct]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -9379,7 +9527,7 @@ func decodeEUTRANIPPWithExtendedEARFCNsDescriptionStructBytes(data []byte) (runt
 		return runtime.Decoded[EUTRANIPPWithExtendedEARFCNsDescriptionStruct]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[EUTRANIPPWithExtendedEARFCNsDescriptionStruct]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -9471,7 +9619,7 @@ func decodeIndividualPrioritiesBytes(data []byte) (runtime.Decoded[IndividualPri
 		return runtime.Decoded[IndividualPriorities]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[IndividualPriorities]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -9563,7 +9711,7 @@ func decodeRepeatedIndividualEUTRANPPWithExtendedEARFCNsDescriptionStructBytes(d
 		return runtime.Decoded[RepeatedIndividualEUTRANPPWithExtendedEARFCNsDescriptionStruct]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[RepeatedIndividualEUTRANPPWithExtendedEARFCNsDescriptionStruct]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -9655,7 +9803,7 @@ func decodeRepeatedIndividualEUTRANPriorityParametersDescriptionStructBytes(data
 		return runtime.Decoded[RepeatedIndividualEUTRANPriorityParametersDescriptionStruct]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[RepeatedIndividualEUTRANPriorityParametersDescriptionStruct]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -9747,7 +9895,7 @@ func decodeRepeatedIndividualUTRANPriorityParametersStructBytes(data []byte) (ru
 		return runtime.Decoded[RepeatedIndividualUTRANPriorityParametersStruct]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[RepeatedIndividualUTRANPriorityParametersStruct]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -9839,7 +9987,7 @@ func decodeECRequestReferenceDescriptionBytes(data []byte) (runtime.Decoded[ECRe
 		return runtime.Decoded[ECRequestReferenceDescription]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[ECRequestReferenceDescription]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -9931,7 +10079,7 @@ func decodeECPacketChannelDescriptionType1Bytes(data []byte) (runtime.Decoded[EC
 		return runtime.Decoded[ECPacketChannelDescriptionType1]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[ECPacketChannelDescriptionType1]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -10023,7 +10171,7 @@ func decodeECPacketChannelDescriptionType2Bytes(data []byte) (runtime.Decoded[EC
 		return runtime.Decoded[ECPacketChannelDescriptionType2]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[ECPacketChannelDescriptionType2]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -10115,7 +10263,7 @@ func decodeECPacketChannelDescriptionType3Bytes(data []byte) (runtime.Decoded[EC
 		return runtime.Decoded[ECPacketChannelDescriptionType3]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[ECPacketChannelDescriptionType3]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -10207,7 +10355,7 @@ func decodeChannelRequestDescription2ValuePartBytes(data []byte, collector *runt
 		return runtime.Decoded[ChannelRequestDescription2ValuePart]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[ChannelRequestDescription2ValuePart]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -10356,7 +10504,7 @@ func descriptorDecodeDTMInformationDetailsValuePartFrom(r *runtime.Reader) (any,
 		return runtime.Decoded[DTMInformationDetailsValuePart]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[DTMInformationDetailsValuePart]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[DTMInformationDetailsValuePart]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeDTMInformationDetailsValuePart(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapDTMInformationDetailsValuePart(value)
@@ -10405,7 +10553,7 @@ func descriptorDecodeDynamicARFCNMappingFrom(r *runtime.Reader) (any, error) {
 		return runtime.Decoded[DynamicARFCNMapping]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[DynamicARFCNMapping]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[DynamicARFCNMapping]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeDynamicARFCNMapping(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapDynamicARFCNMapping(value)
@@ -10458,7 +10606,7 @@ func descriptorDecodeDynamicARFCNMappingEntryFrom(r *runtime.Reader) (any, error
 		return runtime.Decoded[DynamicARFCNMappingEntry]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[DynamicARFCNMappingEntry]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[DynamicARFCNMappingEntry]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeDynamicARFCNMappingEntry(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapDynamicARFCNMappingEntry(value)
@@ -10519,7 +10667,7 @@ func descriptorDecodeGPRSBroadcastInformationValuePartFrom(r *runtime.Reader) (a
 		return runtime.Decoded[GPRSBroadcastInformationValuePart]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[GPRSBroadcastInformationValuePart]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[GPRSBroadcastInformationValuePart]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeGPRSBroadcastInformationValuePart(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapGPRSBroadcastInformationValuePart(value)
@@ -10566,7 +10714,7 @@ func descriptorDecodeBAListPrefFrom(r *runtime.Reader) (any, error) {
 		return runtime.Decoded[BAListPref]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[BAListPref]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[BAListPref]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeBAListPref(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapBAListPref(value)
@@ -10613,7 +10761,7 @@ func descriptorDecodeRANGELIMITSFrom(r *runtime.Reader) (any, error) {
 		return runtime.Decoded[RANGELIMITS]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[RANGELIMITS]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[RANGELIMITS]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeRANGELIMITS(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapRANGELIMITS(value)
@@ -10660,7 +10808,7 @@ func descriptorDecodeUTRANFreqListFrom(r *runtime.Reader) (any, error) {
 		return runtime.Decoded[UTRANFreqList]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[UTRANFreqList]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[UTRANFreqList]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeUTRANFreqList(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapUTRANFreqList(value)
@@ -10713,7 +10861,7 @@ func descriptorDecodePacketChannelDescriptionFrom(r *runtime.Reader) (any, error
 		return runtime.Decoded[PacketChannelDescription]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[PacketChannelDescription]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[PacketChannelDescription]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodePacketChannelDescription(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapPacketChannelDescription(value)
@@ -10774,7 +10922,7 @@ func descriptorDecodeMBMSPTMChannelDescriptionValuePartFrom(r *runtime.Reader) (
 		return runtime.Decoded[MBMSPTMChannelDescriptionValuePart]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[MBMSPTMChannelDescriptionValuePart]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[MBMSPTMChannelDescriptionValuePart]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeMBMSPTMChannelDescriptionValuePart(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapMBMSPTMChannelDescriptionValuePart(value)
@@ -10835,7 +10983,7 @@ func descriptorDecodeMBMSSessionParametersListValuePartFrom(r *runtime.Reader) (
 		return runtime.Decoded[MBMSSessionParametersListValuePart]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[MBMSSessionParametersListValuePart]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[MBMSSessionParametersListValuePart]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeMBMSSessionParametersListValuePart(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapMBMSSessionParametersListValuePart(value)
@@ -10896,7 +11044,7 @@ func descriptorDecodeMPRACHDescriptionValuePartFrom(r *runtime.Reader) (any, err
 		return runtime.Decoded[MPRACHDescriptionValuePart]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[MPRACHDescriptionValuePart]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[MPRACHDescriptionValuePart]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeMPRACHDescriptionValuePart(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapMPRACHDescriptionValuePart(value)
@@ -10949,7 +11097,7 @@ func descriptorDecodeRestrictionTimerValuePartFrom(r *runtime.Reader) (any, erro
 		return runtime.Decoded[RestrictionTimerValuePart]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[RestrictionTimerValuePart]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[RestrictionTimerValuePart]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeRestrictionTimerValuePart(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapRestrictionTimerValuePart(value)
@@ -11002,7 +11150,7 @@ func descriptorDecodeMBMSSessionIdentityValuePartFrom(r *runtime.Reader) (any, e
 		return runtime.Decoded[MBMSSessionIdentityValuePart]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[MBMSSessionIdentityValuePart]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[MBMSSessionIdentityValuePart]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeMBMSSessionIdentityValuePart(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapMBMSSessionIdentityValuePart(value)
@@ -11055,7 +11203,7 @@ func descriptorDecodeN3GIndividualPriorityParametersDescriptionStructFrom(r *run
 		return runtime.Decoded[N3GIndividualPriorityParametersDescriptionStruct]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[N3GIndividualPriorityParametersDescriptionStruct]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[N3GIndividualPriorityParametersDescriptionStruct]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeN3GIndividualPriorityParametersDescriptionStruct(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapN3GIndividualPriorityParametersDescriptionStruct(value)
@@ -11108,7 +11256,7 @@ func descriptorDecodeEUTRANIndividualPriorityParametersDescriptionStructFrom(r *
 		return runtime.Decoded[EUTRANIndividualPriorityParametersDescriptionStruct]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[EUTRANIndividualPriorityParametersDescriptionStruct]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[EUTRANIndividualPriorityParametersDescriptionStruct]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeEUTRANIndividualPriorityParametersDescriptionStruct(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapEUTRANIndividualPriorityParametersDescriptionStruct(value)
@@ -11161,7 +11309,7 @@ func descriptorDecodeEUTRANIPPWithExtendedEARFCNsDescriptionStructFrom(r *runtim
 		return runtime.Decoded[EUTRANIPPWithExtendedEARFCNsDescriptionStruct]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[EUTRANIPPWithExtendedEARFCNsDescriptionStruct]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[EUTRANIPPWithExtendedEARFCNsDescriptionStruct]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeEUTRANIPPWithExtendedEARFCNsDescriptionStruct(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapEUTRANIPPWithExtendedEARFCNsDescriptionStruct(value)
@@ -11214,7 +11362,7 @@ func descriptorDecodeIndividualPrioritiesFrom(r *runtime.Reader) (any, error) {
 		return runtime.Decoded[IndividualPriorities]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[IndividualPriorities]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[IndividualPriorities]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeIndividualPriorities(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapIndividualPriorities(value)
@@ -11267,7 +11415,7 @@ func descriptorDecodeRepeatedIndividualEUTRANPPWithExtendedEARFCNsDescriptionStr
 		return runtime.Decoded[RepeatedIndividualEUTRANPPWithExtendedEARFCNsDescriptionStruct]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[RepeatedIndividualEUTRANPPWithExtendedEARFCNsDescriptionStruct]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[RepeatedIndividualEUTRANPPWithExtendedEARFCNsDescriptionStruct]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeRepeatedIndividualEUTRANPPWithExtendedEARFCNsDescriptionStruct(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapRepeatedIndividualEUTRANPPWithExtendedEARFCNsDescriptionStruct(value)
@@ -11320,7 +11468,7 @@ func descriptorDecodeRepeatedIndividualEUTRANPriorityParametersDescriptionStruct
 		return runtime.Decoded[RepeatedIndividualEUTRANPriorityParametersDescriptionStruct]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[RepeatedIndividualEUTRANPriorityParametersDescriptionStruct]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[RepeatedIndividualEUTRANPriorityParametersDescriptionStruct]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeRepeatedIndividualEUTRANPriorityParametersDescriptionStruct(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapRepeatedIndividualEUTRANPriorityParametersDescriptionStruct(value)
@@ -11373,7 +11521,7 @@ func descriptorDecodeRepeatedIndividualUTRANPriorityParametersStructFrom(r *runt
 		return runtime.Decoded[RepeatedIndividualUTRANPriorityParametersStruct]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[RepeatedIndividualUTRANPriorityParametersStruct]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[RepeatedIndividualUTRANPriorityParametersStruct]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeRepeatedIndividualUTRANPriorityParametersStruct(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapRepeatedIndividualUTRANPriorityParametersStruct(value)
@@ -11426,7 +11574,7 @@ func descriptorDecodeECRequestReferenceDescriptionFrom(r *runtime.Reader) (any, 
 		return runtime.Decoded[ECRequestReferenceDescription]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[ECRequestReferenceDescription]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[ECRequestReferenceDescription]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeECRequestReferenceDescription(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapECRequestReferenceDescription(value)
@@ -11479,7 +11627,7 @@ func descriptorDecodeECPacketChannelDescriptionType1From(r *runtime.Reader) (any
 		return runtime.Decoded[ECPacketChannelDescriptionType1]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[ECPacketChannelDescriptionType1]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[ECPacketChannelDescriptionType1]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeECPacketChannelDescriptionType1(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapECPacketChannelDescriptionType1(value)
@@ -11532,7 +11680,7 @@ func descriptorDecodeECPacketChannelDescriptionType2From(r *runtime.Reader) (any
 		return runtime.Decoded[ECPacketChannelDescriptionType2]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[ECPacketChannelDescriptionType2]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[ECPacketChannelDescriptionType2]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeECPacketChannelDescriptionType2(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapECPacketChannelDescriptionType2(value)
@@ -11585,7 +11733,7 @@ func descriptorDecodeECPacketChannelDescriptionType3From(r *runtime.Reader) (any
 		return runtime.Decoded[ECPacketChannelDescriptionType3]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[ECPacketChannelDescriptionType3]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[ECPacketChannelDescriptionType3]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeECPacketChannelDescriptionType3(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapECPacketChannelDescriptionType3(value)
@@ -11646,7 +11794,7 @@ func descriptorDecodeChannelRequestDescription2ValuePartFrom(r *runtime.Reader) 
 		return runtime.Decoded[ChannelRequestDescription2ValuePart]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[ChannelRequestDescription2ValuePart]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[ChannelRequestDescription2ValuePart]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeChannelRequestDescription2ValuePart(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapChannelRequestDescription2ValuePart(value)
@@ -11668,6 +11816,12 @@ func descriptorCanonicalAtLengthChannelRequestDescription2ValuePart(value any, o
 		return nil, descriptorTypeError("canonical", "Channel Request Description 2 value part", descriptorSourceChannelRequestDescription2ValuePart)
 	}
 	return EncodeChannelRequestDescription2ValuePartCanonicalAtLength(v, octets)
+}
+
+// Decoded.Tail is caller-owned. Replay uses the independent tail in Wire.
+func descriptorTail(tail runtime.BitString) runtime.BitString {
+	tail.Bytes = append([]byte(nil), tail.Bytes...)
+	return tail
 }
 
 //go:noinline

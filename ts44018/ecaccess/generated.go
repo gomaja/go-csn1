@@ -2658,7 +2658,7 @@ func decodeTable9_1_65_2TrainingSequenceN4Cc1PrefixN01SuffixSpareECMULTILATERATI
 		return runtime.Decoded[Table9_1_65_2TrainingSequenceN4Cc1PrefixN01SuffixSpareECMULTILATERATIONREQUESTMessageContentAccessBurstMethod]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[Table9_1_65_2TrainingSequenceN4Cc1PrefixN01SuffixSpareECMULTILATERATIONREQUESTMessageContentAccessBurstMethod]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -2752,7 +2752,7 @@ func decodeTable9_1_65_2TrainingSequenceN5Cc2PrefixN01SuffixN1ECMULTILATERATIONR
 		return runtime.Decoded[Table9_1_65_2TrainingSequenceN5Cc2PrefixN01SuffixN1ECMULTILATERATIONREQUESTMessageContentAccessBurstMethod]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[Table9_1_65_2TrainingSequenceN5Cc2PrefixN01SuffixN1ECMULTILATERATIONREQUESTMessageContentAccessBurstMethod]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -2846,7 +2846,7 @@ func decodeTable9_1_65_2TrainingSequenceN6Cc3PrefixN01SuffixN1ECMULTILATERATIONR
 		return runtime.Decoded[Table9_1_65_2TrainingSequenceN6Cc3PrefixN01SuffixN1ECMULTILATERATIONREQUESTMessageContentAccessBurstMethod]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[Table9_1_65_2TrainingSequenceN6Cc3PrefixN01SuffixN1ECMULTILATERATIONREQUESTMessageContentAccessBurstMethod]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -2940,7 +2940,7 @@ func decodeTable9_1_65_2TrainingSequenceN7Cc4Or8Cc5PrefixN01SuffixN1ECMULTILATER
 		return runtime.Decoded[Table9_1_65_2TrainingSequenceN7Cc4Or8Cc5PrefixN01SuffixN1ECMULTILATERATIONREQUESTMessageContentAccessBurstMethod]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[Table9_1_65_2TrainingSequenceN7Cc4Or8Cc5PrefixN01SuffixN1ECMULTILATERATIONREQUESTMessageContentAccessBurstMethod]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -3034,7 +3034,7 @@ func decodeTable9_1_65_2TrainingSequenceN4Cc1PrefixN10SuffixN0ECMULTILATERATIONR
 		return runtime.Decoded[Table9_1_65_2TrainingSequenceN4Cc1PrefixN10SuffixN0ECMULTILATERATIONREQUESTMessageContentExtendedAccessBurstMethodPart1]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[Table9_1_65_2TrainingSequenceN4Cc1PrefixN10SuffixN0ECMULTILATERATIONREQUESTMessageContentExtendedAccessBurstMethodPart1]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -3128,7 +3128,7 @@ func decodeTable9_1_65_2TrainingSequenceN4Cc1Note1PrefixN10SuffixN1ECMULTILATERA
 		return runtime.Decoded[Table9_1_65_2TrainingSequenceN4Cc1Note1PrefixN10SuffixN1ECMULTILATERATIONREQUESTMessageContentExtendedAccessBurstMethodPart2]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[Table9_1_65_2TrainingSequenceN4Cc1Note1PrefixN10SuffixN1ECMULTILATERATIONREQUESTMessageContentExtendedAccessBurstMethodPart2]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -3222,7 +3222,7 @@ func decodeTable9_1_65_2TrainingSequenceN4Cc1PrefixN00SuffixEgprsCapabilityECMUL
 		return runtime.Decoded[Table9_1_65_2TrainingSequenceN4Cc1PrefixN00SuffixEgprsCapabilityECMULTILATERATIONREQUESTMessageContentRLCDataBlockMethodOrPageResponseForPositioningEvent]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[Table9_1_65_2TrainingSequenceN4Cc1PrefixN00SuffixEgprsCapabilityECMULTILATERATIONREQUESTMessageContentRLCDataBlockMethodOrPageResponseForPositioningEvent]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -3316,7 +3316,7 @@ func decodeTable9_1_65_2TrainingSequenceN5Cc2PrefixN00SuffixN1ECMULTILATERATIONR
 		return runtime.Decoded[Table9_1_65_2TrainingSequenceN5Cc2PrefixN00SuffixN1ECMULTILATERATIONREQUESTMessageContentRLCDataBlockMethodOrPageResponseForPositioningEvent]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[Table9_1_65_2TrainingSequenceN5Cc2PrefixN00SuffixN1ECMULTILATERATIONREQUESTMessageContentRLCDataBlockMethodOrPageResponseForPositioningEvent]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -3410,7 +3410,7 @@ func decodeTable9_1_65_2TrainingSequenceN6Cc3PrefixN00SuffixN1ECMULTILATERATIONR
 		return runtime.Decoded[Table9_1_65_2TrainingSequenceN6Cc3PrefixN00SuffixN1ECMULTILATERATIONREQUESTMessageContentRLCDataBlockMethodOrPageResponseForPositioningEvent]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[Table9_1_65_2TrainingSequenceN6Cc3PrefixN00SuffixN1ECMULTILATERATIONREQUESTMessageContentRLCDataBlockMethodOrPageResponseForPositioningEvent]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -3504,7 +3504,7 @@ func decodeTable9_1_65_2TrainingSequenceN7Cc4Or8Cc5PrefixN00SuffixN1ECMULTILATER
 		return runtime.Decoded[Table9_1_65_2TrainingSequenceN7Cc4Or8Cc5PrefixN00SuffixN1ECMULTILATERATIONREQUESTMessageContentRLCDataBlockMethodOrPageResponseForPositioningEvent]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[Table9_1_65_2TrainingSequenceN7Cc4Or8Cc5PrefixN00SuffixN1ECMULTILATERATIONREQUESTMessageContentRLCDataBlockMethodOrPageResponseForPositioningEvent]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -3598,7 +3598,7 @@ func decodeTable9_1_65_2TrainingSequenceN3Cc1PrefixNSuffixEgprsCapabilityECPACKE
 		return runtime.Decoded[Table9_1_65_2TrainingSequenceN3Cc1PrefixNSuffixEgprsCapabilityECPACKETCHANNELREQUESTMessageContent]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[Table9_1_65_2TrainingSequenceN3Cc1PrefixNSuffixEgprsCapabilityECPACKETCHANNELREQUESTMessageContent]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -3692,7 +3692,7 @@ func decodeTable9_1_65_2TrainingSequenceN5Cc2PrefixNSuffixN0ECPACKETCHANNELREQUE
 		return runtime.Decoded[Table9_1_65_2TrainingSequenceN5Cc2PrefixNSuffixN0ECPACKETCHANNELREQUESTMessageContent]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[Table9_1_65_2TrainingSequenceN5Cc2PrefixNSuffixN0ECPACKETCHANNELREQUESTMessageContent]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -3786,7 +3786,7 @@ func decodeTable9_1_65_2TrainingSequenceN6Cc3PrefixNSuffixN0ECPACKETCHANNELREQUE
 		return runtime.Decoded[Table9_1_65_2TrainingSequenceN6Cc3PrefixNSuffixN0ECPACKETCHANNELREQUESTMessageContent]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[Table9_1_65_2TrainingSequenceN6Cc3PrefixNSuffixN0ECPACKETCHANNELREQUESTMessageContent]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -3880,7 +3880,7 @@ func decodeTable9_1_65_2TrainingSequenceN7Cc4Or8Cc5PrefixNSuffixN0ECPACKETCHANNE
 		return runtime.Decoded[Table9_1_65_2TrainingSequenceN7Cc4Or8Cc5PrefixNSuffixN0ECPACKETCHANNELREQUESTMessageContent]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[Table9_1_65_2TrainingSequenceN7Cc4Or8Cc5PrefixNSuffixN0ECPACKETCHANNELREQUESTMessageContent]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -4045,7 +4045,7 @@ func descriptorDecodeTable9_1_65_2TrainingSequenceN4Cc1PrefixN01SuffixSpareECMUL
 		return runtime.Decoded[Table9_1_65_2TrainingSequenceN4Cc1PrefixN01SuffixSpareECMULTILATERATIONREQUESTMessageContentAccessBurstMethod]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[Table9_1_65_2TrainingSequenceN4Cc1PrefixN01SuffixSpareECMULTILATERATIONREQUESTMessageContentAccessBurstMethod]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[Table9_1_65_2TrainingSequenceN4Cc1PrefixN01SuffixSpareECMULTILATERATIONREQUESTMessageContentAccessBurstMethod]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeTable9_1_65_2TrainingSequenceN4Cc1PrefixN01SuffixSpareECMULTILATERATIONREQUESTMessageContentAccessBurstMethod(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapTable9_1_65_2TrainingSequenceN4Cc1PrefixN01SuffixSpareECMULTILATERATIONREQUESTMessageContentAccessBurstMethod(value)
@@ -4098,7 +4098,7 @@ func descriptorDecodeTable9_1_65_2TrainingSequenceN5Cc2PrefixN01SuffixN1ECMULTIL
 		return runtime.Decoded[Table9_1_65_2TrainingSequenceN5Cc2PrefixN01SuffixN1ECMULTILATERATIONREQUESTMessageContentAccessBurstMethod]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[Table9_1_65_2TrainingSequenceN5Cc2PrefixN01SuffixN1ECMULTILATERATIONREQUESTMessageContentAccessBurstMethod]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[Table9_1_65_2TrainingSequenceN5Cc2PrefixN01SuffixN1ECMULTILATERATIONREQUESTMessageContentAccessBurstMethod]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeTable9_1_65_2TrainingSequenceN5Cc2PrefixN01SuffixN1ECMULTILATERATIONREQUESTMessageContentAccessBurstMethod(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapTable9_1_65_2TrainingSequenceN5Cc2PrefixN01SuffixN1ECMULTILATERATIONREQUESTMessageContentAccessBurstMethod(value)
@@ -4151,7 +4151,7 @@ func descriptorDecodeTable9_1_65_2TrainingSequenceN6Cc3PrefixN01SuffixN1ECMULTIL
 		return runtime.Decoded[Table9_1_65_2TrainingSequenceN6Cc3PrefixN01SuffixN1ECMULTILATERATIONREQUESTMessageContentAccessBurstMethod]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[Table9_1_65_2TrainingSequenceN6Cc3PrefixN01SuffixN1ECMULTILATERATIONREQUESTMessageContentAccessBurstMethod]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[Table9_1_65_2TrainingSequenceN6Cc3PrefixN01SuffixN1ECMULTILATERATIONREQUESTMessageContentAccessBurstMethod]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeTable9_1_65_2TrainingSequenceN6Cc3PrefixN01SuffixN1ECMULTILATERATIONREQUESTMessageContentAccessBurstMethod(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapTable9_1_65_2TrainingSequenceN6Cc3PrefixN01SuffixN1ECMULTILATERATIONREQUESTMessageContentAccessBurstMethod(value)
@@ -4204,7 +4204,7 @@ func descriptorDecodeTable9_1_65_2TrainingSequenceN7Cc4Or8Cc5PrefixN01SuffixN1EC
 		return runtime.Decoded[Table9_1_65_2TrainingSequenceN7Cc4Or8Cc5PrefixN01SuffixN1ECMULTILATERATIONREQUESTMessageContentAccessBurstMethod]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[Table9_1_65_2TrainingSequenceN7Cc4Or8Cc5PrefixN01SuffixN1ECMULTILATERATIONREQUESTMessageContentAccessBurstMethod]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[Table9_1_65_2TrainingSequenceN7Cc4Or8Cc5PrefixN01SuffixN1ECMULTILATERATIONREQUESTMessageContentAccessBurstMethod]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeTable9_1_65_2TrainingSequenceN7Cc4Or8Cc5PrefixN01SuffixN1ECMULTILATERATIONREQUESTMessageContentAccessBurstMethod(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapTable9_1_65_2TrainingSequenceN7Cc4Or8Cc5PrefixN01SuffixN1ECMULTILATERATIONREQUESTMessageContentAccessBurstMethod(value)
@@ -4257,7 +4257,7 @@ func descriptorDecodeTable9_1_65_2TrainingSequenceN4Cc1PrefixN10SuffixN0ECMULTIL
 		return runtime.Decoded[Table9_1_65_2TrainingSequenceN4Cc1PrefixN10SuffixN0ECMULTILATERATIONREQUESTMessageContentExtendedAccessBurstMethodPart1]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[Table9_1_65_2TrainingSequenceN4Cc1PrefixN10SuffixN0ECMULTILATERATIONREQUESTMessageContentExtendedAccessBurstMethodPart1]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[Table9_1_65_2TrainingSequenceN4Cc1PrefixN10SuffixN0ECMULTILATERATIONREQUESTMessageContentExtendedAccessBurstMethodPart1]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeTable9_1_65_2TrainingSequenceN4Cc1PrefixN10SuffixN0ECMULTILATERATIONREQUESTMessageContentExtendedAccessBurstMethodPart1(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapTable9_1_65_2TrainingSequenceN4Cc1PrefixN10SuffixN0ECMULTILATERATIONREQUESTMessageContentExtendedAccessBurstMethodPart1(value)
@@ -4310,7 +4310,7 @@ func descriptorDecodeTable9_1_65_2TrainingSequenceN4Cc1Note1PrefixN10SuffixN1ECM
 		return runtime.Decoded[Table9_1_65_2TrainingSequenceN4Cc1Note1PrefixN10SuffixN1ECMULTILATERATIONREQUESTMessageContentExtendedAccessBurstMethodPart2]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[Table9_1_65_2TrainingSequenceN4Cc1Note1PrefixN10SuffixN1ECMULTILATERATIONREQUESTMessageContentExtendedAccessBurstMethodPart2]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[Table9_1_65_2TrainingSequenceN4Cc1Note1PrefixN10SuffixN1ECMULTILATERATIONREQUESTMessageContentExtendedAccessBurstMethodPart2]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeTable9_1_65_2TrainingSequenceN4Cc1Note1PrefixN10SuffixN1ECMULTILATERATIONREQUESTMessageContentExtendedAccessBurstMethodPart2(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapTable9_1_65_2TrainingSequenceN4Cc1Note1PrefixN10SuffixN1ECMULTILATERATIONREQUESTMessageContentExtendedAccessBurstMethodPart2(value)
@@ -4363,7 +4363,7 @@ func descriptorDecodeTable9_1_65_2TrainingSequenceN4Cc1PrefixN00SuffixEgprsCapab
 		return runtime.Decoded[Table9_1_65_2TrainingSequenceN4Cc1PrefixN00SuffixEgprsCapabilityECMULTILATERATIONREQUESTMessageContentRLCDataBlockMethodOrPageResponseForPositioningEvent]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[Table9_1_65_2TrainingSequenceN4Cc1PrefixN00SuffixEgprsCapabilityECMULTILATERATIONREQUESTMessageContentRLCDataBlockMethodOrPageResponseForPositioningEvent]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[Table9_1_65_2TrainingSequenceN4Cc1PrefixN00SuffixEgprsCapabilityECMULTILATERATIONREQUESTMessageContentRLCDataBlockMethodOrPageResponseForPositioningEvent]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeTable9_1_65_2TrainingSequenceN4Cc1PrefixN00SuffixEgprsCapabilityECMULTILATERATIONREQUESTMessageContentRLCDataBlockMethodOrPageResponseForPositioningEvent(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapTable9_1_65_2TrainingSequenceN4Cc1PrefixN00SuffixEgprsCapabilityECMULTILATERATIONREQUESTMessageContentRLCDataBlockMethodOrPageResponseForPositioningEvent(value)
@@ -4416,7 +4416,7 @@ func descriptorDecodeTable9_1_65_2TrainingSequenceN5Cc2PrefixN00SuffixN1ECMULTIL
 		return runtime.Decoded[Table9_1_65_2TrainingSequenceN5Cc2PrefixN00SuffixN1ECMULTILATERATIONREQUESTMessageContentRLCDataBlockMethodOrPageResponseForPositioningEvent]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[Table9_1_65_2TrainingSequenceN5Cc2PrefixN00SuffixN1ECMULTILATERATIONREQUESTMessageContentRLCDataBlockMethodOrPageResponseForPositioningEvent]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[Table9_1_65_2TrainingSequenceN5Cc2PrefixN00SuffixN1ECMULTILATERATIONREQUESTMessageContentRLCDataBlockMethodOrPageResponseForPositioningEvent]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeTable9_1_65_2TrainingSequenceN5Cc2PrefixN00SuffixN1ECMULTILATERATIONREQUESTMessageContentRLCDataBlockMethodOrPageResponseForPositioningEvent(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapTable9_1_65_2TrainingSequenceN5Cc2PrefixN00SuffixN1ECMULTILATERATIONREQUESTMessageContentRLCDataBlockMethodOrPageResponseForPositioningEvent(value)
@@ -4469,7 +4469,7 @@ func descriptorDecodeTable9_1_65_2TrainingSequenceN6Cc3PrefixN00SuffixN1ECMULTIL
 		return runtime.Decoded[Table9_1_65_2TrainingSequenceN6Cc3PrefixN00SuffixN1ECMULTILATERATIONREQUESTMessageContentRLCDataBlockMethodOrPageResponseForPositioningEvent]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[Table9_1_65_2TrainingSequenceN6Cc3PrefixN00SuffixN1ECMULTILATERATIONREQUESTMessageContentRLCDataBlockMethodOrPageResponseForPositioningEvent]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[Table9_1_65_2TrainingSequenceN6Cc3PrefixN00SuffixN1ECMULTILATERATIONREQUESTMessageContentRLCDataBlockMethodOrPageResponseForPositioningEvent]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeTable9_1_65_2TrainingSequenceN6Cc3PrefixN00SuffixN1ECMULTILATERATIONREQUESTMessageContentRLCDataBlockMethodOrPageResponseForPositioningEvent(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapTable9_1_65_2TrainingSequenceN6Cc3PrefixN00SuffixN1ECMULTILATERATIONREQUESTMessageContentRLCDataBlockMethodOrPageResponseForPositioningEvent(value)
@@ -4522,7 +4522,7 @@ func descriptorDecodeTable9_1_65_2TrainingSequenceN7Cc4Or8Cc5PrefixN00SuffixN1EC
 		return runtime.Decoded[Table9_1_65_2TrainingSequenceN7Cc4Or8Cc5PrefixN00SuffixN1ECMULTILATERATIONREQUESTMessageContentRLCDataBlockMethodOrPageResponseForPositioningEvent]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[Table9_1_65_2TrainingSequenceN7Cc4Or8Cc5PrefixN00SuffixN1ECMULTILATERATIONREQUESTMessageContentRLCDataBlockMethodOrPageResponseForPositioningEvent]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[Table9_1_65_2TrainingSequenceN7Cc4Or8Cc5PrefixN00SuffixN1ECMULTILATERATIONREQUESTMessageContentRLCDataBlockMethodOrPageResponseForPositioningEvent]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeTable9_1_65_2TrainingSequenceN7Cc4Or8Cc5PrefixN00SuffixN1ECMULTILATERATIONREQUESTMessageContentRLCDataBlockMethodOrPageResponseForPositioningEvent(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapTable9_1_65_2TrainingSequenceN7Cc4Or8Cc5PrefixN00SuffixN1ECMULTILATERATIONREQUESTMessageContentRLCDataBlockMethodOrPageResponseForPositioningEvent(value)
@@ -4575,7 +4575,7 @@ func descriptorDecodeTable9_1_65_2TrainingSequenceN3Cc1PrefixNSuffixEgprsCapabil
 		return runtime.Decoded[Table9_1_65_2TrainingSequenceN3Cc1PrefixNSuffixEgprsCapabilityECPACKETCHANNELREQUESTMessageContent]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[Table9_1_65_2TrainingSequenceN3Cc1PrefixNSuffixEgprsCapabilityECPACKETCHANNELREQUESTMessageContent]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[Table9_1_65_2TrainingSequenceN3Cc1PrefixNSuffixEgprsCapabilityECPACKETCHANNELREQUESTMessageContent]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeTable9_1_65_2TrainingSequenceN3Cc1PrefixNSuffixEgprsCapabilityECPACKETCHANNELREQUESTMessageContent(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapTable9_1_65_2TrainingSequenceN3Cc1PrefixNSuffixEgprsCapabilityECPACKETCHANNELREQUESTMessageContent(value)
@@ -4628,7 +4628,7 @@ func descriptorDecodeTable9_1_65_2TrainingSequenceN5Cc2PrefixNSuffixN0ECPACKETCH
 		return runtime.Decoded[Table9_1_65_2TrainingSequenceN5Cc2PrefixNSuffixN0ECPACKETCHANNELREQUESTMessageContent]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[Table9_1_65_2TrainingSequenceN5Cc2PrefixNSuffixN0ECPACKETCHANNELREQUESTMessageContent]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[Table9_1_65_2TrainingSequenceN5Cc2PrefixNSuffixN0ECPACKETCHANNELREQUESTMessageContent]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeTable9_1_65_2TrainingSequenceN5Cc2PrefixNSuffixN0ECPACKETCHANNELREQUESTMessageContent(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapTable9_1_65_2TrainingSequenceN5Cc2PrefixNSuffixN0ECPACKETCHANNELREQUESTMessageContent(value)
@@ -4681,7 +4681,7 @@ func descriptorDecodeTable9_1_65_2TrainingSequenceN6Cc3PrefixNSuffixN0ECPACKETCH
 		return runtime.Decoded[Table9_1_65_2TrainingSequenceN6Cc3PrefixNSuffixN0ECPACKETCHANNELREQUESTMessageContent]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[Table9_1_65_2TrainingSequenceN6Cc3PrefixNSuffixN0ECPACKETCHANNELREQUESTMessageContent]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[Table9_1_65_2TrainingSequenceN6Cc3PrefixNSuffixN0ECPACKETCHANNELREQUESTMessageContent]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeTable9_1_65_2TrainingSequenceN6Cc3PrefixNSuffixN0ECPACKETCHANNELREQUESTMessageContent(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapTable9_1_65_2TrainingSequenceN6Cc3PrefixNSuffixN0ECPACKETCHANNELREQUESTMessageContent(value)
@@ -4734,7 +4734,7 @@ func descriptorDecodeTable9_1_65_2TrainingSequenceN7Cc4Or8Cc5PrefixNSuffixN0ECPA
 		return runtime.Decoded[Table9_1_65_2TrainingSequenceN7Cc4Or8Cc5PrefixNSuffixN0ECPACKETCHANNELREQUESTMessageContent]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[Table9_1_65_2TrainingSequenceN7Cc4Or8Cc5PrefixNSuffixN0ECPACKETCHANNELREQUESTMessageContent]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[Table9_1_65_2TrainingSequenceN7Cc4Or8Cc5PrefixNSuffixN0ECPACKETCHANNELREQUESTMessageContent]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeTable9_1_65_2TrainingSequenceN7Cc4Or8Cc5PrefixNSuffixN0ECPACKETCHANNELREQUESTMessageContent(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapTable9_1_65_2TrainingSequenceN7Cc4Or8Cc5PrefixNSuffixN0ECPACKETCHANNELREQUESTMessageContent(value)
@@ -4756,6 +4756,12 @@ func descriptorCanonicalAtLengthTable9_1_65_2TrainingSequenceN7Cc4Or8Cc5PrefixNS
 		return nil, descriptorTypeError("canonical", "EC PACKET CHANNEL REQUEST message content", descriptorSourceTable9_1_65_2TrainingSequenceN7Cc4Or8Cc5PrefixNSuffixN0ECPACKETCHANNELREQUESTMessageContent)
 	}
 	return EncodeTable9_1_65_2TrainingSequenceN7Cc4Or8Cc5PrefixNSuffixN0ECPACKETCHANNELREQUESTMessageContentCanonicalAtLength(v, octets)
+}
+
+// Decoded.Tail is caller-owned. Replay uses the independent tail in Wire.
+func descriptorTail(tail runtime.BitString) runtime.BitString {
+	tail.Bytes = append([]byte(nil), tail.Bytes...)
+	return tail
 }
 
 //go:noinline

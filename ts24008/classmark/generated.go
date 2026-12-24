@@ -331,6 +331,9 @@ func decodeClassmark3ValuePartMultibandSupportedChoiceAssociatedRadioCapability2
 			result.Alt101 = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -352,6 +355,9 @@ func decodeClassmark3ValuePartMultibandSupportedChoiceAssociatedRadioCapability2
 			result.Alt110 = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -575,6 +581,9 @@ func decodeClassmark3ValuePartMultibandSupportedChoiceAssociatedRadioCapability1
 			result.Alt001 = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -596,6 +605,9 @@ func decodeClassmark3ValuePartMultibandSupportedChoiceAssociatedRadioCapability1
 			result.Alt010 = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -617,6 +629,9 @@ func decodeClassmark3ValuePartMultibandSupportedChoiceAssociatedRadioCapability1
 			result.Alt100 = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -828,6 +843,9 @@ func decodeClassmark3ValuePartMultibandSupportedChoice(r *runtime.Reader) (Class
 			result.A5Bits = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -849,6 +867,9 @@ func decodeClassmark3ValuePartMultibandSupportedChoice(r *runtime.Reader) (Class
 			result.AssociatedRadioCapability2 = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -870,6 +891,9 @@ func decodeClassmark3ValuePartMultibandSupportedChoice(r *runtime.Reader) (Class
 			result.AssociatedRadioCapability1 = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -933,12 +957,18 @@ func decodeClassmark3ValuePartRSupportSelector(r *runtime.Reader) (*RSupport, er
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -949,8 +979,9 @@ func decodeClassmark3ValuePartRSupportSelector(r *runtime.Reader) (*RSupport, er
 	v, err := decodeClassmark3ValuePartRSupportValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -980,12 +1011,18 @@ func decodeClassmark3ValuePartHSCSDMultiSlotCapabilitySelector(r *runtime.Reader
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -996,8 +1033,9 @@ func decodeClassmark3ValuePartHSCSDMultiSlotCapabilitySelector(r *runtime.Reader
 	v, err := decodeClassmark3ValuePartHSCSDMultiSlotCapabilityValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1077,12 +1115,18 @@ func decodeClassmark3ValuePartMSMeasurementCapabilitySelector(r *runtime.Reader)
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1093,8 +1137,9 @@ func decodeClassmark3ValuePartMSMeasurementCapabilitySelector(r *runtime.Reader)
 	v, err := decodeClassmark3ValuePartMSMeasurementCapabilityValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1124,12 +1169,18 @@ func decodeClassmark3ValuePartMSPositioningMethodCapabilitySelector(r *runtime.R
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1140,8 +1191,9 @@ func decodeClassmark3ValuePartMSPositioningMethodCapabilitySelector(r *runtime.R
 	v, err := decodeClassmark3ValuePartMSPositioningMethodCapabilityValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1171,12 +1223,18 @@ func decodeClassmark3ValuePartECSDMultiSlotCapabilitySelector(r *runtime.Reader)
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1187,8 +1245,9 @@ func decodeClassmark3ValuePartECSDMultiSlotCapabilitySelector(r *runtime.Reader)
 	v, err := decodeClassmark3ValuePartECSDMultiSlotCapabilityValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1218,12 +1277,18 @@ func decodeClassmark3ValuePartN8PSKStructSelector(r *runtime.Reader) (*N8PSKStru
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1234,8 +1299,9 @@ func decodeClassmark3ValuePartN8PSKStructSelector(r *runtime.Reader) (*N8PSKStru
 	v, err := decodeClassmark3ValuePartN8PSKStructValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1303,6 +1369,9 @@ func decodeClassmark3ValuePartGSM400BandsSupportedGroupGSM400BandsSupported(r *r
 			result.Alt01 = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -1324,6 +1393,9 @@ func decodeClassmark3ValuePartGSM400BandsSupportedGroupGSM400BandsSupported(r *r
 			result.Alt10 = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -1345,6 +1417,9 @@ func decodeClassmark3ValuePartGSM400BandsSupportedGroupGSM400BandsSupported(r *r
 			result.Alt11 = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -1475,12 +1550,18 @@ func decodeClassmark3ValuePartGSM400BandsSupportedGroupSelector(r *runtime.Reade
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1491,8 +1572,9 @@ func decodeClassmark3ValuePartGSM400BandsSupportedGroupSelector(r *runtime.Reade
 	v, err := decodeClassmark3ValuePartGSM400BandsSupportedGroup(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1541,12 +1623,18 @@ func decodeClassmark3ValuePartGSM850AssociatedRadioCapabilitySelector(r *runtime
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1557,8 +1645,9 @@ func decodeClassmark3ValuePartGSM850AssociatedRadioCapabilitySelector(r *runtime
 	v, err := decodeClassmark3ValuePartGSM850AssociatedRadioCapabilityValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1607,12 +1696,18 @@ func decodeClassmark3ValuePartGSM1900AssociatedRadioCapabilitySelector(r *runtim
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1623,8 +1718,9 @@ func decodeClassmark3ValuePartGSM1900AssociatedRadioCapabilitySelector(r *runtim
 	v, err := decodeClassmark3ValuePartGSM1900AssociatedRadioCapabilityValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1798,12 +1894,18 @@ func decodeClassmark3ValuePartDTMGPRSMultiSlotClassGroupDTMEGPRSMultiSlotClassSe
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1814,8 +1916,9 @@ func decodeClassmark3ValuePartDTMGPRSMultiSlotClassGroupDTMEGPRSMultiSlotClassSe
 	v, err := decodeClassmark3ValuePartDTMGPRSMultiSlotClassGroupDTMEGPRSMultiSlotClassValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1900,12 +2003,18 @@ func decodeClassmark3ValuePartDTMGPRSMultiSlotClassGroupSelector(r *runtime.Read
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1916,8 +2025,9 @@ func decodeClassmark3ValuePartDTMGPRSMultiSlotClassGroupSelector(r *runtime.Read
 	v, err := decodeClassmark3ValuePartDTMGPRSMultiSlotClassGroup(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1947,12 +2057,18 @@ func decodeClassmark3ValuePartSingleBandSupportSelector(r *runtime.Reader) (*Sin
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1963,8 +2079,9 @@ func decodeClassmark3ValuePartSingleBandSupportSelector(r *runtime.Reader) (*Sin
 	v, err := decodeClassmark3ValuePartSingleBandSupportValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -2013,12 +2130,18 @@ func decodeClassmark3ValuePartGSM750AssociatedRadioCapabilitySelector(r *runtime
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -2029,8 +2152,9 @@ func decodeClassmark3ValuePartGSM750AssociatedRadioCapabilitySelector(r *runtime
 	v, err := decodeClassmark3ValuePartGSM750AssociatedRadioCapabilityValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -2202,12 +2326,18 @@ func decodeClassmark3ValuePartExtendedDTMGPRSMultiSlotClassGroupSelector(r *runt
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -2218,8 +2348,9 @@ func decodeClassmark3ValuePartExtendedDTMGPRSMultiSlotClassGroupSelector(r *runt
 	v, err := decodeClassmark3ValuePartExtendedDTMGPRSMultiSlotClassGroup(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -2268,12 +2399,18 @@ func decodeClassmark3ValuePartHighMultislotCapabilitySelector(r *runtime.Reader)
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -2284,8 +2421,9 @@ func decodeClassmark3ValuePartHighMultislotCapabilitySelector(r *runtime.Reader)
 	v, err := decodeClassmark3ValuePartHighMultislotCapabilityValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -2436,6 +2574,9 @@ func decodeClassmark3ValuePartTGSM400BandsSupportedGroupTGSM400BandsSupported(r 
 			result.Alt01 = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -2457,6 +2598,9 @@ func decodeClassmark3ValuePartTGSM400BandsSupportedGroupTGSM400BandsSupported(r 
 			result.Alt10 = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -2478,6 +2622,9 @@ func decodeClassmark3ValuePartTGSM400BandsSupportedGroupTGSM400BandsSupported(r 
 			result.Alt11 = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -2608,12 +2755,18 @@ func decodeClassmark3ValuePartTGSM400BandsSupportedGroupSelector(r *runtime.Read
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -2624,8 +2777,9 @@ func decodeClassmark3ValuePartTGSM400BandsSupportedGroupSelector(r *runtime.Read
 	v, err := decodeClassmark3ValuePartTGSM400BandsSupportedGroup(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -2784,12 +2938,18 @@ func decodeClassmark3ValuePartDTMGPRSHighMultiSlotClassGroupDTMEGPRSHighMultiSlo
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -2800,8 +2960,9 @@ func decodeClassmark3ValuePartDTMGPRSHighMultiSlotClassGroupDTMEGPRSHighMultiSlo
 	v, err := decodeClassmark3ValuePartDTMGPRSHighMultiSlotClassGroupDTMEGPRSHighMultiSlotClassValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -2886,12 +3047,18 @@ func decodeClassmark3ValuePartDTMGPRSHighMultiSlotClassGroupSelector(r *runtime.
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -2902,8 +3069,9 @@ func decodeClassmark3ValuePartDTMGPRSHighMultiSlotClassGroupSelector(r *runtime.
 	v, err := decodeClassmark3ValuePartDTMGPRSHighMultiSlotClassGroup(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -2977,12 +3145,18 @@ func decodeClassmark3ValuePartGSM710AssociatedRadioCapabilitySelector(r *runtime
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -2993,8 +3167,9 @@ func decodeClassmark3ValuePartGSM710AssociatedRadioCapabilitySelector(r *runtime
 	v, err := decodeClassmark3ValuePartGSM710AssociatedRadioCapabilityValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -3043,12 +3218,18 @@ func decodeClassmark3ValuePartTGSM810AssociatedRadioCapabilitySelector(r *runtim
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -3059,8 +3240,9 @@ func decodeClassmark3ValuePartTGSM810AssociatedRadioCapabilitySelector(r *runtim
 	v, err := decodeClassmark3ValuePartTGSM810AssociatedRadioCapabilityValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -3867,6 +4049,57 @@ func decodeClassmark3ValuePart(r *runtime.Reader) (Classmark3ValuePart, error) {
 	_ = x54
 	return v, nil
 }
+
+// TS 24.008 V20.2.0 §§10.5.1.7, 10.5.5.12a: DTM GPRS and EGPRS
+// Multi Slot Class, Extended and High Multi Slot Class, Single Slot DTM.
+// The network's interpretations of unused codes apply only on reception.
+func validateDTM(base *Classmark3ValuePartDTMGPRSMultiSlotClassGroup, extended *Classmark3ValuePartExtendedDTMGPRSMultiSlotClassGroup, high *Classmark3ValuePartDTMGPRSHighMultiSlotClassGroup) error {
+	if high == nil && extended == nil {
+		return nil
+	}
+	if base == nil {
+		return fmt.Errorf("DTM multislot class requires a base class")
+	}
+	var extGPRS, extEGPRS, highGPRS, highEGPRS *uint8
+	if extended != nil {
+		if base.SingleSlotDTM != 1 {
+			return fmt.Errorf("extended DTM multislot class requires Single Slot DTM")
+		}
+		extGPRS = &extended.ExtendedDTMGPRSMultiSlotClass
+		extEGPRS = &extended.ExtendedDTMEGPRSMultiSlotClass
+	}
+	if high != nil {
+		highGPRS = &high.DTMGPRSHighMultiSlotClass
+		highEGPRS = high.DTMEGPRSHighMultiSlotClass
+	}
+	if !validDTMClass(base.DTMGPRSMultiSlotClass, extGPRS, highGPRS) {
+		return fmt.Errorf("incompatible DTM GPRS multislot classes")
+	}
+	// Extended EGPRS is ignored when the EGPRS base is absent.
+	if base.DTMEGPRSMultiSlotClass == nil {
+		if highEGPRS != nil {
+			return fmt.Errorf("DTM EGPRS high multislot class requires a base class")
+		}
+	} else if !validDTMClass(*base.DTMEGPRSMultiSlotClass, extEGPRS, highEGPRS) {
+		return fmt.Errorf("incompatible DTM EGPRS multislot classes")
+	}
+	return nil
+}
+
+func validDTMClass(base uint8, extended, high *uint8) bool {
+	if high == nil {
+		// Extended classes 5/6, 9/10 and 11. Other pairs are unused.
+		return extended == nil || (base == 1 || base == 2) && *extended <= 1 || base == 3 && *extended == 0
+	}
+	switch *high {
+	case 1, 4: // Classes 31/36 and 41 require class 9, extended to 10.
+		return base == 2 && (extended == nil || *extended == 1)
+	case 2, 3, 5, 6, 7: // Classes 32/37, 33/38 and 42–44 require class 11.
+		return base == 3 && (extended == nil || *extended == 0)
+	default:
+		return false
+	}
+}
 func encodeClassmark3ValuePart(w *runtime.Writer, v Classmark3ValuePart) error {
 	if err := w.Enter("Classmark3ValuePart"); err != nil {
 		return err
@@ -3878,6 +4111,11 @@ func encodeClassmark3ValuePart(w *runtime.Writer, v Classmark3ValuePart) error {
 			return w.ComponentError(runtime.InvalidValue, "Classmark3ValuePart", 0, fmt.Errorf("invalid truncation point"))
 		}
 		limit = n
+	}
+	if w.Canonical() {
+		if err := validateDTM(v.DTMGPRSMultiSlotClassGroup, v.ExtendedDTMGPRSMultiSlotClassGroup, v.DTMGPRSHighMultiSlotClassGroup); err != nil {
+			return err
+		}
 	}
 	if limit > 0 {
 		if err := encodeClassmark3ValuePartSpareBit(w, runtime.BitString{}); err != nil {
@@ -4912,12 +5150,18 @@ func decodeN8PSKStructN8PSKRFPowerCapability1Selector(r *runtime.Reader) (*uint8
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -4928,8 +5172,9 @@ func decodeN8PSKStructN8PSKRFPowerCapability1Selector(r *runtime.Reader) (*uint8
 	v, err := decodeN8PSKStructN8PSKRFPowerCapability1Value(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -4992,12 +5237,18 @@ func decodeN8PSKStructN8PSKRFPowerCapability2Selector(r *runtime.Reader) (*uint8
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -5008,8 +5259,9 @@ func decodeN8PSKStructN8PSKRFPowerCapability2Selector(r *runtime.Reader) (*uint8
 	v, err := decodeN8PSKStructN8PSKRFPowerCapability2Value(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -5217,7 +5469,7 @@ func decodeClassmark3ValuePartBytes(data []byte, collector *runtime.Collector) (
 		return runtime.Decoded[Classmark3ValuePart]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[Classmark3ValuePart]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -5313,7 +5565,7 @@ func decodeA5BitsBytes(data []byte) (runtime.Decoded[A5Bits], error) {
 		return runtime.Decoded[A5Bits]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[A5Bits]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -5403,7 +5655,7 @@ func decodeRSupportBytes(data []byte) (runtime.Decoded[RSupport], error) {
 		return runtime.Decoded[RSupport]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[RSupport]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -5495,7 +5747,7 @@ func decodeHSCSDMultiSlotCapabilityBytes(data []byte, collector *runtime.Collect
 		return runtime.Decoded[HSCSDMultiSlotCapability]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[HSCSDMultiSlotCapability]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -5587,7 +5839,7 @@ func decodeMSMeasurementCapabilityBytes(data []byte) (runtime.Decoded[MSMeasurem
 		return runtime.Decoded[MSMeasurementCapability]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[MSMeasurementCapability]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -5679,7 +5931,7 @@ func decodeMSPositioningMethodCapabilityBytes(data []byte) (runtime.Decoded[MSPo
 		return runtime.Decoded[MSPositioningMethodCapability]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[MSPositioningMethodCapability]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -5771,7 +6023,7 @@ func decodeECSDMultiSlotCapabilityBytes(data []byte) (runtime.Decoded[ECSDMultiS
 		return runtime.Decoded[ECSDMultiSlotCapability]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[ECSDMultiSlotCapability]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -5861,7 +6113,7 @@ func decodeN8PSKStructBytes(data []byte, collector *runtime.Collector) (runtime.
 		return runtime.Decoded[N8PSKStruct]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[N8PSKStruct]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -5953,7 +6205,7 @@ func decodeSingleBandSupportBytes(data []byte, collector *runtime.Collector) (ru
 		return runtime.Decoded[SingleBandSupport]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[SingleBandSupport]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -6094,7 +6346,7 @@ func descriptorDecodeClassmark3ValuePartFrom(r *runtime.Reader) (any, error) {
 		return runtime.Decoded[Classmark3ValuePart]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[Classmark3ValuePart]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[Classmark3ValuePart]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeClassmark3ValuePart(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapClassmark3ValuePart(value)
@@ -6141,7 +6393,7 @@ func descriptorDecodeA5BitsFrom(r *runtime.Reader) (any, error) {
 		return runtime.Decoded[A5Bits]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[A5Bits]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[A5Bits]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeA5Bits(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapA5Bits(value)
@@ -6188,7 +6440,7 @@ func descriptorDecodeRSupportFrom(r *runtime.Reader) (any, error) {
 		return runtime.Decoded[RSupport]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[RSupport]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[RSupport]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeRSupport(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapRSupport(value)
@@ -6249,7 +6501,7 @@ func descriptorDecodeHSCSDMultiSlotCapabilityFrom(r *runtime.Reader) (any, error
 		return runtime.Decoded[HSCSDMultiSlotCapability]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[HSCSDMultiSlotCapability]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[HSCSDMultiSlotCapability]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeHSCSDMultiSlotCapability(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapHSCSDMultiSlotCapability(value)
@@ -6302,7 +6554,7 @@ func descriptorDecodeMSMeasurementCapabilityFrom(r *runtime.Reader) (any, error)
 		return runtime.Decoded[MSMeasurementCapability]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[MSMeasurementCapability]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[MSMeasurementCapability]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeMSMeasurementCapability(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapMSMeasurementCapability(value)
@@ -6355,7 +6607,7 @@ func descriptorDecodeMSPositioningMethodCapabilityFrom(r *runtime.Reader) (any, 
 		return runtime.Decoded[MSPositioningMethodCapability]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[MSPositioningMethodCapability]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[MSPositioningMethodCapability]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeMSPositioningMethodCapability(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapMSPositioningMethodCapability(value)
@@ -6408,7 +6660,7 @@ func descriptorDecodeECSDMultiSlotCapabilityFrom(r *runtime.Reader) (any, error)
 		return runtime.Decoded[ECSDMultiSlotCapability]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[ECSDMultiSlotCapability]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[ECSDMultiSlotCapability]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeECSDMultiSlotCapability(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapECSDMultiSlotCapability(value)
@@ -6463,7 +6715,7 @@ func descriptorDecodeN8PSKStructFrom(r *runtime.Reader) (any, error) {
 		return runtime.Decoded[N8PSKStruct]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[N8PSKStruct]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[N8PSKStruct]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeN8PSKStruct(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapN8PSKStruct(value)
@@ -6520,7 +6772,7 @@ func descriptorDecodeSingleBandSupportFrom(r *runtime.Reader) (any, error) {
 		return runtime.Decoded[SingleBandSupport]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[SingleBandSupport]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[SingleBandSupport]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeSingleBandSupport(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapSingleBandSupport(value)
@@ -6542,6 +6794,12 @@ func descriptorCanonicalAtLengthSingleBandSupport(value any, octets int) ([]byte
 		return nil, descriptorTypeError("canonical", "Single Band Support", descriptorSourceSingleBandSupport)
 	}
 	return EncodeSingleBandSupportCanonicalAtLength(v, octets)
+}
+
+// Decoded.Tail is caller-owned. Replay uses the independent tail in Wire.
+func descriptorTail(tail runtime.BitString) runtime.BitString {
+	tail.Bytes = append([]byte(nil), tail.Bytes...)
+	return tail
 }
 
 //go:noinline
@@ -7075,7 +7333,7 @@ func decodeClassmark2ValuePartBytes(data []byte) (runtime.Decoded[Classmark2Valu
 		return runtime.Decoded[Classmark2ValuePart]{}, readErr
 	}
 	tail := runtime.BitString{Bytes: append([]byte(nil), data[3:]...), BitLength: (len(data) - 3) * 8}
-	v.Wire = runtime.Seal(v, data, 24, tail, r.Wire())
+	v.Wire = r.Seal(data, 24, tail)
 	return runtime.Decoded[Classmark2ValuePart]{Value: v, BitsConsumed: 24, Tail: tail}, nil
 }
 func encodeClassmark2ValuePartBytes(v Classmark2ValuePart) ([]byte, error) {
@@ -7381,24 +7639,19 @@ func descriptorDecodeClassmark2ValuePartFrom(r *runtime.Reader) (any, error) {
 		return runtime.Decoded[Classmark2ValuePart]{}, err
 	}
 	start := r.Position()
-	before := r.Wire()
-	origin := r.Fork()
+	extent := r.BoundedRemaining()
 	v, err := DecodeClassmark2ValuePartFrom(r)
 	if err != nil {
 		return runtime.Decoded[Classmark2ValuePart]{}, err
 	}
-	// The typed reader stops after the three octets, so a containing value can
-	// continue; the descriptor keeps the rest of a bounded reader in Tail and in
-	// the value's received form, as its byte entry point does.
-	wire, err := r.ValueWire(origin, before, true)
-	if err != nil {
-		return runtime.Decoded[Classmark2ValuePart]{}, err
+	// TS 24.008 §10.5.1.6 fixes the component at three octets. Only a
+	// bounded descriptor owns the remaining bits. Reuse the component's
+	// independent wire records and extend its transmitted boundary.
+	if extent >= 0 {
+		v.Wire.TransmittedBits = extent
+		v.Wire.Tail = r.Tail()
 	}
-	// TS 24.008 V20.1.0 §10.5.1.6 fixes the value at three octets.
-	// Extend only its received tail; keep the typed reader's wire conventions.
-	v.Wire.Tail = wire.Tail
-	v.Wire.TransmittedBits = wire.TransmittedBits
-	return runtime.Decoded[Classmark2ValuePart]{Value: v, BitsConsumed: r.Position() - start, Tail: wire.Tail}, nil
+	return runtime.Decoded[Classmark2ValuePart]{Value: v, BitsConsumed: r.Position() - start, Tail: descriptorTail(v.Wire.Tail)}, nil
 }
 func finiteUnwrapClassmark2ValuePart(value any) (Classmark2ValuePart, bool) {
 	switch v := value.(type) {

@@ -75,7 +75,7 @@ const (
 	N3GMEASUREMENTPARAMETERSDescriptionStructAlt1FallbackAlternativeIgnored
 )
 
-// N3GMEASUREMENTPARAMETERSDescriptionStructAlt1Fallback keeps Known when the known arm decodes and Ignored otherwise. Encoding
+// N3GMEASUREMENTPARAMETERSDescriptionStructAlt1Fallback keeps Known on success and propagates resource limits. Encoding
 // Ignored returns *runtime.FallbackError when its bits would decode through
 // the known arm.
 type N3GMEASUREMENTPARAMETERSDescriptionStructAlt1Fallback struct {
@@ -505,12 +505,18 @@ func decodeN3GInitialDedicatedModeReportingDescriptionStructFDDQoffsetGroupSelec
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -521,8 +527,9 @@ func decodeN3GInitialDedicatedModeReportingDescriptionStructFDDQoffsetGroupSelec
 	v, err := decodeN3GInitialDedicatedModeReportingDescriptionStructFDDQoffsetGroup(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -644,12 +651,18 @@ func decodeN3GInitialDedicatedModeReportingDescriptionStructTDDQoffsetGroupSelec
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -660,8 +673,9 @@ func decodeN3GInitialDedicatedModeReportingDescriptionStructTDDQoffsetGroupSelec
 	v, err := decodeN3GInitialDedicatedModeReportingDescriptionStructTDDQoffsetGroup(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -813,11 +827,17 @@ func decodeN3GMEASUREMENTPARAMETERSDescriptionStructAlt1Fallback(r *runtime.Read
 		return N3GMEASUREMENTPARAMETERSDescriptionStructAlt1Fallback{Alternative: N3GMEASUREMENTPARAMETERSDescriptionStructAlt1FallbackAlternativeKnown, Known: &known}, nil
 	}
 	failures.Track(err)
+	if runtime.IsLimitError(err) {
+		return N3GMEASUREMENTPARAMETERSDescriptionStructAlt1Fallback{}, failures.Keep(r, err)
+	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	ignored, err := decodeN3GMEASUREMENTPARAMETERSDescriptionStructAlt1FallbackIgnored(candidate)
 	if err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return N3GMEASUREMENTPARAMETERSDescriptionStructAlt1Fallback{}, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		return N3GMEASUREMENTPARAMETERSDescriptionStructAlt1Fallback{}, r.Error(runtime.InvalidBranch, "extension fallback has no matching arm")
 	}
@@ -958,12 +978,18 @@ func decodeN3GMEASUREMENTPARAMETERSDescriptionStructFDDGPRSQoffsetGroupSelector(
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -974,8 +1000,9 @@ func decodeN3GMEASUREMENTPARAMETERSDescriptionStructFDDGPRSQoffsetGroupSelector(
 	v, err := decodeN3GMEASUREMENTPARAMETERSDescriptionStructFDDGPRSQoffsetGroup(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1024,12 +1051,18 @@ func decodeN3GMEASUREMENTPARAMETERSDescriptionStructTDDGPRSQoffsetSelector(r *ru
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1040,8 +1073,9 @@ func decodeN3GMEASUREMENTPARAMETERSDescriptionStructTDDGPRSQoffsetSelector(r *ru
 	v, err := decodeN3GMEASUREMENTPARAMETERSDescriptionStructTDDGPRSQoffsetValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1164,12 +1198,18 @@ func decodeN3GNeighbourCellDescriptionStructIndexStart3GSelector(r *runtime.Read
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1180,8 +1220,9 @@ func decodeN3GNeighbourCellDescriptionStructIndexStart3GSelector(r *runtime.Read
 	v, err := decodeN3GNeighbourCellDescriptionStructIndexStart3GValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1230,12 +1271,18 @@ func decodeN3GNeighbourCellDescriptionStructAbsoluteIndexStartEMRSelector(r *run
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1246,8 +1293,9 @@ func decodeN3GNeighbourCellDescriptionStructAbsoluteIndexStartEMRSelector(r *run
 	v, err := decodeN3GNeighbourCellDescriptionStructAbsoluteIndexStartEMRValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1277,12 +1325,18 @@ func decodeN3GNeighbourCellDescriptionStructUTRANFDDDescriptionSelector(r *runti
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1293,8 +1347,9 @@ func decodeN3GNeighbourCellDescriptionStructUTRANFDDDescriptionSelector(r *runti
 	v, err := decodeN3GNeighbourCellDescriptionStructUTRANFDDDescriptionValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1324,12 +1379,18 @@ func decodeN3GNeighbourCellDescriptionStructUTRANTDDDescriptionSelector(r *runti
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1340,8 +1401,9 @@ func decodeN3GNeighbourCellDescriptionStructUTRANTDDDescriptionSelector(r *runti
 	v, err := decodeN3GNeighbourCellDescriptionStructUTRANTDDDescriptionValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1464,12 +1526,18 @@ func decodeGPRS3GAdditionalMeasurementParametersDescription2StructFDDREPORTINGTH
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1480,8 +1548,9 @@ func decodeGPRS3GAdditionalMeasurementParametersDescription2StructFDDREPORTINGTH
 	v, err := decodeGPRS3GAdditionalMeasurementParametersDescription2StructFDDREPORTINGTHRESHOLD2Value(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1885,12 +1954,18 @@ func decodePSI3QuaterMessageContentPAGEMODEGroupFallbackKnownGPRSREPPRIORITYDesc
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1901,8 +1976,9 @@ func decodePSI3QuaterMessageContentPAGEMODEGroupFallbackKnownGPRSREPPRIORITYDesc
 	v, err := decodePSI3QuaterMessageContentPAGEMODEGroupFallbackKnownGPRSREPPRIORITYDescriptionGroupGPRSREPPRIORITYDescriptionValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1932,12 +2008,18 @@ func decodePSI3QuaterMessageContentPAGEMODEGroupFallbackKnownGPRSREPPRIORITYDesc
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1948,8 +2030,9 @@ func decodePSI3QuaterMessageContentPAGEMODEGroupFallbackKnownGPRSREPPRIORITYDesc
 	v, err := decodePSI3QuaterMessageContentPAGEMODEGroupFallbackKnownGPRSREPPRIORITYDescriptionGroupN3GNeighbourCellsDescriptionValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1979,12 +2062,18 @@ func decodePSI3QuaterMessageContentPAGEMODEGroupFallbackKnownGPRSREPPRIORITYDesc
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1995,8 +2084,9 @@ func decodePSI3QuaterMessageContentPAGEMODEGroupFallbackKnownGPRSREPPRIORITYDesc
 	v, err := decodePSI3QuaterMessageContentPAGEMODEGroupFallbackKnownGPRSREPPRIORITYDescriptionGroupN3GMEASUREMENTParametersDescriptionValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -2026,12 +2116,18 @@ func decodePSI3QuaterMessageContentPAGEMODEGroupFallbackKnownGPRSREPPRIORITYDesc
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -2042,8 +2138,9 @@ func decodePSI3QuaterMessageContentPAGEMODEGroupFallbackKnownGPRSREPPRIORITYDesc
 	v, err := decodePSI3QuaterMessageContentPAGEMODEGroupFallbackKnownGPRSREPPRIORITYDescriptionGroupN3GInitialDedicatedModeReportingDescriptionValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -2147,12 +2244,18 @@ func decodePSI3QuaterMessageContentPAGEMODEGroupFallbackKnownGPRSREPPRIORITYDesc
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -2163,8 +2266,9 @@ func decodePSI3QuaterMessageContentPAGEMODEGroupFallbackKnownGPRSREPPRIORITYDesc
 	v, err := decodePSI3QuaterMessageContentPAGEMODEGroupFallbackKnownGPRSREPPRIORITYDescriptionGroupGPRS3GAdditionalMeasurementParametersDescriptionChoiceGPRS3GAdditionalMeasurementParametersDescriptionGPRS3GAdditionalMeasurementParametersDescriptionValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -2194,12 +2298,18 @@ func decodePSI3QuaterMessageContentPAGEMODEGroupFallbackKnownGPRSREPPRIORITYDesc
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -2210,8 +2320,9 @@ func decodePSI3QuaterMessageContentPAGEMODEGroupFallbackKnownGPRSREPPRIORITYDesc
 	v, err := decodePSI3QuaterMessageContentPAGEMODEGroupFallbackKnownGPRSREPPRIORITYDescriptionGroupGPRS3GAdditionalMeasurementParametersDescriptionChoiceGPRS3GAdditionalMeasurementParametersDescriptionGPRS3GAdditionalMeasurementParametersDescription2Value(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -2430,6 +2541,9 @@ func decodePSI3QuaterMessageContentPAGEMODEGroupFallbackKnownGPRSREPPRIORITYDesc
 				result.AltUnlabeled = &kept
 			} else {
 				failures.Track(err)
+				if runtime.IsLimitError(err) {
+					return result, failures.Keep(r, err)
+				}
 				discardReader(candidate)
 				truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 			}
@@ -2452,6 +2566,9 @@ func decodePSI3QuaterMessageContentPAGEMODEGroupFallbackKnownGPRSREPPRIORITYDesc
 			result.NoString = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -2473,6 +2590,9 @@ func decodePSI3QuaterMessageContentPAGEMODEGroupFallbackKnownGPRSREPPRIORITYDesc
 			result.N3GCCNACTIVE = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -2633,6 +2753,9 @@ func decodePSI3QuaterMessageContentPAGEMODEGroupFallbackKnownGPRSREPPRIORITYDesc
 				result.AltUnlabeled = &kept
 			} else {
 				failures.Track(err)
+				if runtime.IsLimitError(err) {
+					return result, failures.Keep(r, err)
+				}
 				discardReader(candidate)
 				truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 			}
@@ -2655,6 +2778,9 @@ func decodePSI3QuaterMessageContentPAGEMODEGroupFallbackKnownGPRSREPPRIORITYDesc
 			result.NoString = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -2676,6 +2802,9 @@ func decodePSI3QuaterMessageContentPAGEMODEGroupFallbackKnownGPRSREPPRIORITYDesc
 			result.GPRS3GAdditionalMeasurementParametersDescription = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -2996,8 +3125,7 @@ func decodePSI3QuaterMessageContentPAGEMODEGroupFallback(r *runtime.Reader) (PSI
 		return PSI3QuaterMessageContentPAGEMODEGroupFallback{Alternative: PSI3QuaterMessageContentPAGEMODEGroupFallbackAlternativeKnown, Known: &known}, nil
 	}
 	failures.Track(err)
-	if !runtime.IsRegionSyntaxError(err) && !runtime.IsReservedAlternative(err) {
-		discardReader(candidate)
+	if runtime.IsLimitError(err) || !runtime.IsRegionSyntaxError(err) && !runtime.IsReservedAlternative(err) {
 		return PSI3QuaterMessageContentPAGEMODEGroupFallback{}, failures.Keep(r, err)
 	}
 	discardReader(candidate)
@@ -3005,7 +3133,6 @@ func decodePSI3QuaterMessageContentPAGEMODEGroupFallback(r *runtime.Reader) (PSI
 	ignored, err := decodePSI3QuaterMessageContentPAGEMODEGroupFallbackIgnoredContent(candidate)
 	if err != nil {
 		failures.Track(err)
-		discardReader(candidate)
 		return PSI3QuaterMessageContentPAGEMODEGroupFallback{}, failures.Keep(r, err)
 	}
 	r.Commit(candidate)
@@ -3537,12 +3664,18 @@ func decodeUTRANFDDDescriptionStructBandwidthFDDSelector(r *runtime.Reader) (*ui
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -3553,8 +3686,9 @@ func decodeUTRANFDDDescriptionStructBandwidthFDDSelector(r *runtime.Reader) (*ui
 	v, err := decodeUTRANFDDDescriptionStructBandwidthFDDValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -3750,12 +3884,18 @@ func decodeUTRANTDDDescriptionStructBandwidthTDDSelector(r *runtime.Reader) (*ui
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -3766,8 +3906,9 @@ func decodeUTRANTDDDescriptionStructBandwidthTDDSelector(r *runtime.Reader) (*ui
 	v, err := decodeUTRANTDDDescriptionStructBandwidthTDDValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -3968,7 +4109,7 @@ func decodeN3GInitialDedicatedModeReportingDescriptionStructBytes(data []byte) (
 		return runtime.Decoded[N3GInitialDedicatedModeReportingDescriptionStruct]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[N3GInitialDedicatedModeReportingDescriptionStruct]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -4061,7 +4202,7 @@ func decodeN3GMEASUREMENTPARAMETERSDescriptionStructBytes(data []byte) (runtime.
 		return runtime.Decoded[N3GMEASUREMENTPARAMETERSDescriptionStruct]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[N3GMEASUREMENTPARAMETERSDescriptionStruct]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -4154,7 +4295,7 @@ func decodeN3GNeighbourCellDescriptionStructBytes(data []byte) (runtime.Decoded[
 		return runtime.Decoded[N3GNeighbourCellDescriptionStruct]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[N3GNeighbourCellDescriptionStruct]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -4246,7 +4387,7 @@ func decodeGPRS3GAdditionalMeasurementParametersDescription2StructBytes(data []b
 		return runtime.Decoded[GPRS3GAdditionalMeasurementParametersDescription2Struct]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[GPRS3GAdditionalMeasurementParametersDescription2Struct]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -4338,7 +4479,7 @@ func decodeGPRS3GAdditionalMeasurementParametersDescriptionStructBytes(data []by
 		return runtime.Decoded[GPRS3GAdditionalMeasurementParametersDescriptionStruct]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[GPRS3GAdditionalMeasurementParametersDescriptionStruct]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -4430,7 +4571,7 @@ func decodeGPRSREPPRIORITYDescriptionStructBytes(data []byte) (runtime.Decoded[G
 		return runtime.Decoded[GPRSREPPRIORITYDescriptionStruct]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[GPRSREPPRIORITYDescriptionStruct]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -4526,19 +4667,20 @@ func decodePSI3QuaterMessageContentBytes(data []byte, collector *runtime.Collect
 		return runtime.Decoded[PSI3QuaterMessageContent]{}, err
 	}
 	r.SetZeroExtension(false)
-	before := r.Wire()
 	start := r.Fork()
 	v, err := decodePSI3QuaterMessageContent(r)
 	if err != nil {
 		return runtime.Decoded[PSI3QuaterMessageContent]{}, err
 	}
-	wire, err := valueWire(r, start, before, true)
+	wire, err := valueWire(r, start, runtime.WireInfo{}, false)
 	if err != nil {
 		return runtime.Decoded[PSI3QuaterMessageContent]{}, err
 	}
 	consumed := wire.BitsConsumed
 	tail := runtime.TrailingBits(data, consumed)
-	v.Wire = runtime.Seal(v, data, consumed, tail, wire)
+	wire.TransmittedBits = runtime.InputBits(data)
+	wire.Tail = descriptorTail(tail)
+	v.Wire = wire
 	return runtime.Decoded[PSI3QuaterMessageContent]{Value: v, BitsConsumed: consumed, Tail: tail}, nil
 }
 
@@ -4644,7 +4786,7 @@ func decodeRepeatedUTRANFDDNeighbourCellsStructBytes(data []byte) (runtime.Decod
 		return runtime.Decoded[RepeatedUTRANFDDNeighbourCellsStruct]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[RepeatedUTRANFDDNeighbourCellsStruct]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -4736,7 +4878,7 @@ func decodeRepeatedUTRANTDDNeighbourCellsStructBytes(data []byte) (runtime.Decod
 		return runtime.Decoded[RepeatedUTRANTDDNeighbourCellsStruct]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[RepeatedUTRANTDDNeighbourCellsStruct]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -4828,7 +4970,7 @@ func decodeUTRANFDDDescriptionStructBytes(data []byte) (runtime.Decoded[UTRANFDD
 		return runtime.Decoded[UTRANFDDDescriptionStruct]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[UTRANFDDDescriptionStruct]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -4920,7 +5062,7 @@ func decodeUTRANTDDDescriptionStructBytes(data []byte) (runtime.Decoded[UTRANTDD
 		return runtime.Decoded[UTRANTDDDescriptionStruct]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[UTRANTDDDescriptionStruct]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -5056,7 +5198,7 @@ func descriptorDecodeN3GInitialDedicatedModeReportingDescriptionStructFrom(r *ru
 		return runtime.Decoded[N3GInitialDedicatedModeReportingDescriptionStruct]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[N3GInitialDedicatedModeReportingDescriptionStruct]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[N3GInitialDedicatedModeReportingDescriptionStruct]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeN3GInitialDedicatedModeReportingDescriptionStruct(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapN3GInitialDedicatedModeReportingDescriptionStruct(value)
@@ -5109,7 +5251,7 @@ func descriptorDecodeN3GMEASUREMENTPARAMETERSDescriptionStructFrom(r *runtime.Re
 		return runtime.Decoded[N3GMEASUREMENTPARAMETERSDescriptionStruct]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[N3GMEASUREMENTPARAMETERSDescriptionStruct]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[N3GMEASUREMENTPARAMETERSDescriptionStruct]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeN3GMEASUREMENTPARAMETERSDescriptionStruct(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapN3GMEASUREMENTPARAMETERSDescriptionStruct(value)
@@ -5162,7 +5304,7 @@ func descriptorDecodeN3GNeighbourCellDescriptionStructFrom(r *runtime.Reader) (a
 		return runtime.Decoded[N3GNeighbourCellDescriptionStruct]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[N3GNeighbourCellDescriptionStruct]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[N3GNeighbourCellDescriptionStruct]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeN3GNeighbourCellDescriptionStruct(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapN3GNeighbourCellDescriptionStruct(value)
@@ -5215,7 +5357,7 @@ func descriptorDecodeGPRS3GAdditionalMeasurementParametersDescription2StructFrom
 		return runtime.Decoded[GPRS3GAdditionalMeasurementParametersDescription2Struct]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[GPRS3GAdditionalMeasurementParametersDescription2Struct]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[GPRS3GAdditionalMeasurementParametersDescription2Struct]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeGPRS3GAdditionalMeasurementParametersDescription2Struct(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapGPRS3GAdditionalMeasurementParametersDescription2Struct(value)
@@ -5268,7 +5410,7 @@ func descriptorDecodeGPRS3GAdditionalMeasurementParametersDescriptionStructFrom(
 		return runtime.Decoded[GPRS3GAdditionalMeasurementParametersDescriptionStruct]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[GPRS3GAdditionalMeasurementParametersDescriptionStruct]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[GPRS3GAdditionalMeasurementParametersDescriptionStruct]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeGPRS3GAdditionalMeasurementParametersDescriptionStruct(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapGPRS3GAdditionalMeasurementParametersDescriptionStruct(value)
@@ -5321,7 +5463,7 @@ func descriptorDecodeGPRSREPPRIORITYDescriptionStructFrom(r *runtime.Reader) (an
 		return runtime.Decoded[GPRSREPPRIORITYDescriptionStruct]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[GPRSREPPRIORITYDescriptionStruct]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[GPRSREPPRIORITYDescriptionStruct]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeGPRSREPPRIORITYDescriptionStruct(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapGPRSREPPRIORITYDescriptionStruct(value)
@@ -5388,7 +5530,7 @@ func descriptorDecodePSI3QuaterMessageContentFrom(r *runtime.Reader) (any, error
 		return runtime.Decoded[PSI3QuaterMessageContent]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[PSI3QuaterMessageContent]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[PSI3QuaterMessageContent]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodePSI3QuaterMessageContent(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapPSI3QuaterMessageContent(value)
@@ -5441,7 +5583,7 @@ func descriptorDecodeRepeatedUTRANFDDNeighbourCellsStructFrom(r *runtime.Reader)
 		return runtime.Decoded[RepeatedUTRANFDDNeighbourCellsStruct]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[RepeatedUTRANFDDNeighbourCellsStruct]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[RepeatedUTRANFDDNeighbourCellsStruct]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeRepeatedUTRANFDDNeighbourCellsStruct(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapRepeatedUTRANFDDNeighbourCellsStruct(value)
@@ -5494,7 +5636,7 @@ func descriptorDecodeRepeatedUTRANTDDNeighbourCellsStructFrom(r *runtime.Reader)
 		return runtime.Decoded[RepeatedUTRANTDDNeighbourCellsStruct]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[RepeatedUTRANTDDNeighbourCellsStruct]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[RepeatedUTRANTDDNeighbourCellsStruct]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeRepeatedUTRANTDDNeighbourCellsStruct(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapRepeatedUTRANTDDNeighbourCellsStruct(value)
@@ -5547,7 +5689,7 @@ func descriptorDecodeUTRANFDDDescriptionStructFrom(r *runtime.Reader) (any, erro
 		return runtime.Decoded[UTRANFDDDescriptionStruct]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[UTRANFDDDescriptionStruct]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[UTRANFDDDescriptionStruct]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeUTRANFDDDescriptionStruct(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapUTRANFDDDescriptionStruct(value)
@@ -5600,7 +5742,7 @@ func descriptorDecodeUTRANTDDDescriptionStructFrom(r *runtime.Reader) (any, erro
 		return runtime.Decoded[UTRANTDDDescriptionStruct]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[UTRANTDDDescriptionStruct]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[UTRANTDDDescriptionStruct]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeUTRANTDDDescriptionStruct(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapUTRANTDDDescriptionStruct(value)
@@ -5622,6 +5764,12 @@ func descriptorCanonicalAtLengthUTRANTDDDescriptionStruct(value any, octets int)
 		return nil, descriptorTypeError("canonical", "UTRAN TDD Description struct", descriptorSourceUTRANTDDDescriptionStruct)
 	}
 	return EncodeUTRANTDDDescriptionStructCanonicalAtLength(v, octets)
+}
+
+// Decoded.Tail is caller-owned. Replay uses the independent tail in Wire.
+func descriptorTail(tail runtime.BitString) runtime.BitString {
+	tail.Bytes = append([]byte(nil), tail.Bytes...)
+	return tail
 }
 
 //go:noinline

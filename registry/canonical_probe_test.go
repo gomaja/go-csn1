@@ -247,8 +247,8 @@ func canonicalCapabilityDefinition(definition runtime.Descriptor) bool {
 	return false
 }
 
-// Sender constraints retain their exact cause through the located operation
-// wrapper; only the authenticated capability reservation markers qualify.
+// Match exact sender refusals through the located operation wrapper,
+// including DTM class constraints (TS 24.008 V20.2.0 §§10.5.1.7, 10.5.5.12a).
 func canonicalCapabilityReservation(err error) bool {
 	var operation *runtime.OperationError
 	if errors.As(err, &operation) {
@@ -266,6 +266,12 @@ func canonicalCapabilityReservation(err error) bool {
 	}
 	switch err.Error() {
 	case "value reserved by source table", "value reserved by source table: TS 24.008 table 10.5.6a Revision level", "value reserved by source table: TS 24.008 table 10.5.6a RF Power Capability":
+		return true
+	case "DTM multislot class requires a base class",
+		"extended DTM multislot class requires Single Slot DTM",
+		"incompatible DTM GPRS multislot classes",
+		"DTM EGPRS high multislot class requires a base class",
+		"incompatible DTM EGPRS multislot classes":
 		return true
 	}
 	return false
@@ -365,6 +371,9 @@ func FuzzCanonicalAllDefinitions(f *testing.F) {
 	}{
 		{0, []byte{0}}, {12, []byte{0}}, {27, []byte{0x10, 0x02}},
 		{100, bytes.Repeat([]byte{0x2b}, 20)}, {200, []byte{0xff, 0xff}},
+		// TS 24.008 §§10.5.1.7, 10.5.5.12a: missing and reset DTM bases.
+		{0, []byte{0, 0, 0, 8, 0, 0x28}},
+		{9, []byte{0x02, 0x60, 0x10, 0x7a, 0x23, 0xc0, 0x20, 0x4d, 0x28, 0, 0, 0x80, 5, 0}},
 	} {
 		f.Add(seed.index, seed.wire)
 	}

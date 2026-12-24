@@ -182,7 +182,7 @@ func decodeMSRadioAccessCapability2IEBytes(data []byte, collector *runtime.Colle
 		return runtime.Decoded[MSRadioAccessCapability2IE]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[MSRadioAccessCapability2IE]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -322,7 +322,7 @@ func descriptorDecodeMSRadioAccessCapability2IEFrom(r *runtime.Reader) (any, err
 		return runtime.Decoded[MSRadioAccessCapability2IE]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[MSRadioAccessCapability2IE]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[MSRadioAccessCapability2IE]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeMSRadioAccessCapability2IE(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapMSRadioAccessCapability2IE(value)
@@ -344,6 +344,12 @@ func descriptorCanonicalAtLengthMSRadioAccessCapability2IE(value any, octets int
 		return nil, descriptorTypeError("canonical", "MS Radio Access Capability 2 IE", descriptorSourceMSRadioAccessCapability2IE)
 	}
 	return EncodeMSRadioAccessCapability2IECanonicalAtLength(v, octets)
+}
+
+// Decoded.Tail is caller-owned. Replay uses the independent tail in Wire.
+func descriptorTail(tail runtime.BitString) runtime.BitString {
+	tail.Bytes = append([]byte(nil), tail.Bytes...)
+	return tail
 }
 
 //go:noinline

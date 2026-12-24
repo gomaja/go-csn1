@@ -90,12 +90,18 @@ func decodeSingleUplinkAssignment2IEUplinkEGPRSWindowSizeSelector(r *runtime.Rea
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -106,8 +112,9 @@ func decodeSingleUplinkAssignment2IEUplinkEGPRSWindowSizeSelector(r *runtime.Rea
 	v, err := decodeSingleUplinkAssignment2IEUplinkEGPRSWindowSizeValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -189,12 +196,18 @@ func decodeSingleUplinkAssignment2IEREPORTEDTIMESLOTSC1GroupValueREPORTEDTIMESLO
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -205,8 +218,9 @@ func decodeSingleUplinkAssignment2IEREPORTEDTIMESLOTSC1GroupValueREPORTEDTIMESLO
 	v, err := decodeSingleUplinkAssignment2IEREPORTEDTIMESLOTSC1GroupValueREPORTEDTIMESLOTSC2Value(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -316,12 +330,18 @@ func decodeSingleUplinkAssignment2IEREPORTEDTIMESLOTSC1GroupValueSelector(r *run
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -332,8 +352,9 @@ func decodeSingleUplinkAssignment2IEREPORTEDTIMESLOTSC1GroupValueSelector(r *run
 	v, err := decodeSingleUplinkAssignment2IEREPORTEDTIMESLOTSC1GroupValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -357,12 +378,18 @@ func decodeSingleUplinkAssignment2IEREPORTEDTIMESLOTSC1GroupSelector(r *runtime.
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -373,8 +400,9 @@ func decodeSingleUplinkAssignment2IEREPORTEDTIMESLOTSC1GroupSelector(r *runtime.
 	v, err := decodeSingleUplinkAssignment2IEREPORTEDTIMESLOTSC1GroupValueSelector(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -437,12 +465,18 @@ func decodeSingleUplinkAssignment2IERTTIUSFMODEGroupUplinkAssignmentPDCHPairsDes
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -453,8 +487,9 @@ func decodeSingleUplinkAssignment2IERTTIUSFMODEGroupUplinkAssignmentPDCHPairsDes
 	v, err := decodeSingleUplinkAssignment2IERTTIUSFMODEGroupUplinkAssignmentPDCHPairsDescriptionValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -538,12 +573,18 @@ func decodeSingleUplinkAssignment2IERTTIUSFMODEGroupSelector(r *runtime.Reader) 
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -554,8 +595,9 @@ func decodeSingleUplinkAssignment2IERTTIUSFMODEGroupSelector(r *runtime.Reader) 
 	v, err := decodeSingleUplinkAssignment2IERTTIUSFMODEGroup(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -612,12 +654,18 @@ func decodeSingleUplinkAssignment2IEPFISelector(r *runtime.Reader) (*uint8, erro
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -628,8 +676,9 @@ func decodeSingleUplinkAssignment2IEPFISelector(r *runtime.Reader) (*uint8, erro
 	v, err := decodeSingleUplinkAssignment2IEPFIValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -703,12 +752,18 @@ func decodeSingleUplinkAssignment2IENPMTransferTimeSelector(r *runtime.Reader) (
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -719,8 +774,9 @@ func decodeSingleUplinkAssignment2IENPMTransferTimeSelector(r *runtime.Reader) (
 	v, err := decodeSingleUplinkAssignment2IENPMTransferTimeValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -752,12 +808,18 @@ func decodeSingleUplinkAssignment2IEPulseFormatSelector(r *runtime.Reader) (*pul
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -768,8 +830,9 @@ func decodeSingleUplinkAssignment2IEPulseFormatSelector(r *runtime.Reader) (*pul
 	v, err := decodeSingleUplinkAssignment2IEPulseFormatValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1023,7 +1086,7 @@ func decodeSingleUplinkAssignment2IEBytes(data []byte, collector *runtime.Collec
 		return runtime.Decoded[SingleUplinkAssignment2IE]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[SingleUplinkAssignment2IE]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -1159,7 +1222,7 @@ func descriptorDecodeSingleUplinkAssignment2IEFrom(r *runtime.Reader) (any, erro
 		return runtime.Decoded[SingleUplinkAssignment2IE]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[SingleUplinkAssignment2IE]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[SingleUplinkAssignment2IE]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeSingleUplinkAssignment2IE(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapSingleUplinkAssignment2IE(value)
@@ -1181,6 +1244,12 @@ func descriptorCanonicalAtLengthSingleUplinkAssignment2IE(value any, octets int)
 		return nil, descriptorTypeError("canonical", "Single Uplink Assignment 2 IE", descriptorSourceSingleUplinkAssignment2IE)
 	}
 	return EncodeSingleUplinkAssignment2IECanonicalAtLength(v, octets)
+}
+
+// Decoded.Tail is caller-owned. Replay uses the independent tail in Wire.
+func descriptorTail(tail runtime.BitString) runtime.BitString {
+	tail.Bytes = append([]byte(nil), tail.Bytes...)
+	return tail
 }
 
 //go:noinline
