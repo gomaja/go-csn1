@@ -460,12 +460,18 @@ func decodeDynamicARFCNMappingDescriptionStructDMCHANGEMARKSelector(r *runtime.R
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -476,8 +482,9 @@ func decodeDynamicARFCNMappingDescriptionStructDMCHANGEMARKSelector(r *runtime.R
 	v, err := decodeDynamicARFCNMappingDescriptionStructDMCHANGEMARKValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -754,12 +761,18 @@ func decodePSI8MessageContentPAGEMODEGroupFallbackKnownCBCHChannelDescriptionSel
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -770,8 +783,9 @@ func decodePSI8MessageContentPAGEMODEGroupFallbackKnownCBCHChannelDescriptionSel
 	v, err := decodePSI8MessageContentPAGEMODEGroupFallbackKnownCBCHChannelDescriptionValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -875,12 +889,18 @@ func decodePSI8MessageContentPAGEMODEGroupFallbackKnownDynamicARFCNMappingDescri
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -891,8 +911,9 @@ func decodePSI8MessageContentPAGEMODEGroupFallbackKnownDynamicARFCNMappingDescri
 	v, err := decodePSI8MessageContentPAGEMODEGroupFallbackKnownDynamicARFCNMappingDescriptionChoiceDynamicARFCNMappingDescriptionDynamicARFCNMappingDescriptionValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1012,6 +1033,9 @@ func decodePSI8MessageContentPAGEMODEGroupFallbackKnownDynamicARFCNMappingDescri
 				result.AltUnlabeled = &kept
 			} else {
 				failures.Track(err)
+				if runtime.IsLimitError(err) {
+					return result, failures.Keep(r, err)
+				}
 				discardReader(candidate)
 				truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 			}
@@ -1034,6 +1058,9 @@ func decodePSI8MessageContentPAGEMODEGroupFallbackKnownDynamicARFCNMappingDescri
 			result.NoString = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -1055,6 +1082,9 @@ func decodePSI8MessageContentPAGEMODEGroupFallbackKnownDynamicARFCNMappingDescri
 			result.DynamicARFCNMappingDescription = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -1256,8 +1286,7 @@ func decodePSI8MessageContentPAGEMODEGroupFallback(r *runtime.Reader) (PSI8Messa
 		return PSI8MessageContentPAGEMODEGroupFallback{Alternative: PSI8MessageContentPAGEMODEGroupFallbackAlternativeKnown, Known: &known}, nil
 	}
 	failures.Track(err)
-	if !runtime.IsRegionSyntaxError(err) && !runtime.IsReservedAlternative(err) {
-		discardReader(candidate)
+	if runtime.IsLimitError(err) || !runtime.IsRegionSyntaxError(err) && !runtime.IsReservedAlternative(err) {
 		return PSI8MessageContentPAGEMODEGroupFallback{}, failures.Keep(r, err)
 	}
 	discardReader(candidate)
@@ -1265,7 +1294,6 @@ func decodePSI8MessageContentPAGEMODEGroupFallback(r *runtime.Reader) (PSI8Messa
 	ignored, err := decodePSI8MessageContentPAGEMODEGroupFallbackIgnoredContent(candidate)
 	if err != nil {
 		failures.Track(err)
-		discardReader(candidate)
 		return PSI8MessageContentPAGEMODEGroupFallback{}, failures.Keep(r, err)
 	}
 	r.Commit(candidate)
@@ -1404,7 +1432,7 @@ func decodeCBCHChannelDescriptionStructBytes(data []byte, collector *runtime.Col
 		return runtime.Decoded[CBCHChannelDescriptionStruct]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[CBCHChannelDescriptionStruct]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -1496,7 +1524,7 @@ func decodeDYNAMICARFCNMAPPINGBytes(data []byte) (runtime.Decoded[DYNAMICARFCNMA
 		return runtime.Decoded[DYNAMICARFCNMAPPING]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[DYNAMICARFCNMAPPING]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -1588,7 +1616,7 @@ func decodeDynamicARFCNMappingDescriptionStructBytes(data []byte) (runtime.Decod
 		return runtime.Decoded[DynamicARFCNMappingDescriptionStruct]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[DynamicARFCNMappingDescriptionStruct]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -1684,19 +1712,20 @@ func decodePSI8MessageContentBytes(data []byte, collector *runtime.Collector) (r
 		return runtime.Decoded[PSI8MessageContent]{}, err
 	}
 	r.SetZeroExtension(false)
-	before := r.Wire()
 	start := r.Fork()
 	v, err := decodePSI8MessageContent(r)
 	if err != nil {
 		return runtime.Decoded[PSI8MessageContent]{}, err
 	}
-	wire, err := valueWire(r, start, before, true)
+	wire, err := valueWire(r, start, runtime.WireInfo{}, false)
 	if err != nil {
 		return runtime.Decoded[PSI8MessageContent]{}, err
 	}
 	consumed := wire.BitsConsumed
 	tail := runtime.TrailingBits(data, consumed)
-	v.Wire = runtime.Seal(v, data, consumed, tail, wire)
+	wire.TransmittedBits = runtime.InputBits(data)
+	wire.Tail = descriptorTail(tail)
+	v.Wire = wire
 	return runtime.Decoded[PSI8MessageContent]{Value: v, BitsConsumed: consumed, Tail: tail}, nil
 }
 
@@ -1847,7 +1876,7 @@ func descriptorDecodeCBCHChannelDescriptionStructFrom(r *runtime.Reader) (any, e
 		return runtime.Decoded[CBCHChannelDescriptionStruct]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[CBCHChannelDescriptionStruct]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[CBCHChannelDescriptionStruct]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeCBCHChannelDescriptionStruct(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapCBCHChannelDescriptionStruct(value)
@@ -1896,7 +1925,7 @@ func descriptorDecodeDYNAMICARFCNMAPPINGFrom(r *runtime.Reader) (any, error) {
 		return runtime.Decoded[DYNAMICARFCNMAPPING]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[DYNAMICARFCNMAPPING]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[DYNAMICARFCNMAPPING]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeDYNAMICARFCNMAPPING(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapDYNAMICARFCNMAPPING(value)
@@ -1949,7 +1978,7 @@ func descriptorDecodeDynamicARFCNMappingDescriptionStructFrom(r *runtime.Reader)
 		return runtime.Decoded[DynamicARFCNMappingDescriptionStruct]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[DynamicARFCNMappingDescriptionStruct]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[DynamicARFCNMappingDescriptionStruct]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeDynamicARFCNMappingDescriptionStruct(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapDynamicARFCNMappingDescriptionStruct(value)
@@ -2012,7 +2041,7 @@ func descriptorDecodePSI8MessageContentFrom(r *runtime.Reader) (any, error) {
 		return runtime.Decoded[PSI8MessageContent]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[PSI8MessageContent]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[PSI8MessageContent]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodePSI8MessageContent(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapPSI8MessageContent(value)
@@ -2034,6 +2063,12 @@ func descriptorCanonicalAtLengthPSI8MessageContent(value any, octets int) ([]byt
 		return nil, descriptorTypeError("canonical", "PSI8 message content", descriptorSourcePSI8MessageContent)
 	}
 	return EncodePSI8MessageContentCanonicalAtLength(v, octets)
+}
+
+// Decoded.Tail is caller-owned. Replay uses the independent tail in Wire.
+func descriptorTail(tail runtime.BitString) runtime.BitString {
+	tail.Bytes = append([]byte(nil), tail.Bytes...)
+	return tail
 }
 
 //go:noinline

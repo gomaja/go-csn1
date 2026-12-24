@@ -119,12 +119,18 @@ func decodeECFixedUplinkAllocationStructTimingAdvanceSelector(r *runtime.Reader)
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -135,8 +141,9 @@ func decodeECFixedUplinkAllocationStructTimingAdvanceSelector(r *runtime.Reader)
 	v, err := decodeECFixedUplinkAllocationStructTimingAdvanceValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -285,12 +292,18 @@ func decodeECFixedUplinkAllocationStructAssignedMCSSelector(r *runtime.Reader) (
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -301,8 +314,9 @@ func decodeECFixedUplinkAllocationStructAssignedMCSSelector(r *runtime.Reader) (
 	v, err := decodeECFixedUplinkAllocationStructAssignedMCSValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -474,12 +488,18 @@ func decodeECFixedUplinkAllocationStructP0GroupSelector(r *runtime.Reader) (*ECF
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -490,8 +510,9 @@ func decodeECFixedUplinkAllocationStructP0GroupSelector(r *runtime.Reader) (*ECF
 	v, err := decodeECFixedUplinkAllocationStructP0Group(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -654,6 +675,9 @@ func decodeECFixedUplinkAllocationStructStartFNNextDataBlockListEntryStartFNNext
 			result.StartFNNextDataBlock = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -675,6 +699,9 @@ func decodeECFixedUplinkAllocationStructStartFNNextDataBlockListEntryStartFNNext
 			result.Alt1 = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -1067,12 +1094,18 @@ func decodeECImmediateAssignmentType2MessageContentECPageExtensionSelector(r *ru
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1083,8 +1116,9 @@ func decodeECImmediateAssignmentType2MessageContentECPageExtensionSelector(r *ru
 	v, err := decodeECImmediateAssignmentType2MessageContentECPageExtensionValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1310,7 +1344,7 @@ func decodeECFixedUplinkAllocationStructBytes(data []byte) (runtime.Decoded[ECFi
 		return runtime.Decoded[ECFixedUplinkAllocationStruct]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[ECFixedUplinkAllocationStruct]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -1402,7 +1436,7 @@ func decodeECImmediateAssignmentType2MessageContentBytes(data []byte) (runtime.D
 		return runtime.Decoded[ECImmediateAssignmentType2MessageContent]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[ECImmediateAssignmentType2MessageContent]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -1528,7 +1562,7 @@ func descriptorDecodeECFixedUplinkAllocationStructFrom(r *runtime.Reader) (any, 
 		return runtime.Decoded[ECFixedUplinkAllocationStruct]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[ECFixedUplinkAllocationStruct]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[ECFixedUplinkAllocationStruct]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeECFixedUplinkAllocationStruct(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapECFixedUplinkAllocationStruct(value)
@@ -1581,7 +1615,7 @@ func descriptorDecodeECImmediateAssignmentType2MessageContentFrom(r *runtime.Rea
 		return runtime.Decoded[ECImmediateAssignmentType2MessageContent]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[ECImmediateAssignmentType2MessageContent]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[ECImmediateAssignmentType2MessageContent]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeECImmediateAssignmentType2MessageContent(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapECImmediateAssignmentType2MessageContent(value)
@@ -1603,6 +1637,12 @@ func descriptorCanonicalAtLengthECImmediateAssignmentType2MessageContent(value a
 		return nil, descriptorTypeError("canonical", "EC Immediate Assignment Type 2 message content", descriptorSourceECImmediateAssignmentType2MessageContent)
 	}
 	return EncodeECImmediateAssignmentType2MessageContentCanonicalAtLength(v, octets)
+}
+
+// Decoded.Tail is caller-owned. Replay uses the independent tail in Wire.
+func descriptorTail(tail runtime.BitString) runtime.BitString {
+	tail.Bytes = append([]byte(nil), tail.Bytes...)
+	return tail
 }
 
 //go:noinline

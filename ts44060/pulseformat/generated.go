@@ -33,7 +33,7 @@ const (
 	PulseFormatCoding2StructPulseFormatBitmapLengthChoicePulseFormatBitmapLengthPulseFormatBitmapAlternativesListFallbackAlternativeIgnored
 )
 
-// PulseFormatCoding2StructPulseFormatBitmapLengthChoicePulseFormatBitmapLengthPulseFormatBitmapAlternativesListFallback keeps Known when the known arm decodes and Ignored otherwise. Encoding
+// PulseFormatCoding2StructPulseFormatBitmapLengthChoicePulseFormatBitmapLengthPulseFormatBitmapAlternativesListFallback keeps Known on success and propagates resource limits. Encoding
 // Ignored returns *runtime.FallbackError when its bits would decode through
 // the known arm.
 type PulseFormatCoding2StructPulseFormatBitmapLengthChoicePulseFormatBitmapLengthPulseFormatBitmapAlternativesListFallback struct {
@@ -190,6 +190,9 @@ func decodePulseFormatCoding2StructPulseFormatBitmapLengthChoicePulseFormatBitma
 			result.Alt1 = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -211,6 +214,9 @@ func decodePulseFormatCoding2StructPulseFormatBitmapLengthChoicePulseFormatBitma
 			result.Alt01 = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -232,6 +238,9 @@ func decodePulseFormatCoding2StructPulseFormatBitmapLengthChoicePulseFormatBitma
 			result.Alt00 = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -322,11 +331,17 @@ func decodePulseFormatCoding2StructPulseFormatBitmapLengthChoicePulseFormatBitma
 		return PulseFormatCoding2StructPulseFormatBitmapLengthChoicePulseFormatBitmapLengthPulseFormatBitmapAlternativesListFallback{Alternative: PulseFormatCoding2StructPulseFormatBitmapLengthChoicePulseFormatBitmapLengthPulseFormatBitmapAlternativesListFallbackAlternativeKnown, Known: &known}, nil
 	}
 	failures.Track(err)
+	if runtime.IsLimitError(err) {
+		return PulseFormatCoding2StructPulseFormatBitmapLengthChoicePulseFormatBitmapLengthPulseFormatBitmapAlternativesListFallback{}, failures.Keep(r, err)
+	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	ignored, err := decodePulseFormatCoding2StructPulseFormatBitmapLengthChoicePulseFormatBitmapLengthPulseFormatBitmapAlternativesListFallbackIgnored(candidate)
 	if err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return PulseFormatCoding2StructPulseFormatBitmapLengthChoicePulseFormatBitmapLengthPulseFormatBitmapAlternativesListFallback{}, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		return PulseFormatCoding2StructPulseFormatBitmapLengthChoicePulseFormatBitmapLengthPulseFormatBitmapAlternativesListFallback{}, r.Error(runtime.InvalidBranch, "extension fallback has no matching arm")
 	}
@@ -515,6 +530,9 @@ func decodePulseFormatCoding2StructPulseFormatBitmapLengthChoiceNonHoppingCarrie
 			result.Alt1 = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -536,6 +554,9 @@ func decodePulseFormatCoding2StructPulseFormatBitmapLengthChoiceNonHoppingCarrie
 			result.Alt01 = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -557,6 +578,9 @@ func decodePulseFormatCoding2StructPulseFormatBitmapLengthChoiceNonHoppingCarrie
 			result.Alt00 = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -673,6 +697,9 @@ func decodePulseFormatCoding2StructPulseFormatBitmapLengthChoice(r *runtime.Read
 			result.PulseFormatBitmapLength = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -694,6 +721,9 @@ func decodePulseFormatCoding2StructPulseFormatBitmapLengthChoice(r *runtime.Read
 			result.NonHoppingCarrierPulseFormat = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -933,6 +963,9 @@ func decodePulseFormatIEPulseFormatCoding1Choice(r *runtime.Reader) (PulseFormat
 			result.PulseFormatCoding1 = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -954,6 +987,9 @@ func decodePulseFormatIEPulseFormatCoding1Choice(r *runtime.Reader) (PulseFormat
 			result.PulseFormatCoding2 = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -1068,7 +1104,7 @@ func decodePulseFormatCoding2StructBytes(data []byte) (runtime.Decoded[PulseForm
 		return runtime.Decoded[PulseFormatCoding2Struct]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[PulseFormatCoding2Struct]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -1164,7 +1200,7 @@ func decodePulseFormatIEBytes(data []byte) (runtime.Decoded[PulseFormatIE], erro
 		return runtime.Decoded[PulseFormatIE]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[PulseFormatIE]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -1293,7 +1329,7 @@ func descriptorDecodePulseFormatCoding2StructFrom(r *runtime.Reader) (any, error
 		return runtime.Decoded[PulseFormatCoding2Struct]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[PulseFormatCoding2Struct]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[PulseFormatCoding2Struct]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodePulseFormatCoding2Struct(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapPulseFormatCoding2Struct(value)
@@ -1340,7 +1376,7 @@ func descriptorDecodePulseFormatIEFrom(r *runtime.Reader) (any, error) {
 		return runtime.Decoded[PulseFormatIE]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[PulseFormatIE]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[PulseFormatIE]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodePulseFormatIE(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapPulseFormatIE(value)
@@ -1362,6 +1398,12 @@ func descriptorCanonicalAtLengthPulseFormatIE(value any, octets int) ([]byte, er
 		return nil, descriptorTypeError("canonical", "Pulse Format IE", descriptorSourcePulseFormatIE)
 	}
 	return EncodePulseFormatIECanonicalAtLength(v, octets)
+}
+
+// Decoded.Tail is caller-owned. Replay uses the independent tail in Wire.
+func descriptorTail(tail runtime.BitString) runtime.BitString {
+	tail.Bytes = append([]byte(nil), tail.Bytes...)
+	return tail
 }
 
 //go:noinline

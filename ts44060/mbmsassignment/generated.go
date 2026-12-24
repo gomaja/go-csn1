@@ -396,6 +396,9 @@ func decodeMBMSAssignmentNonDistributionMessageContentPAGEMODEGroupFallbackKnown
 			result.GlobalTFI = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -417,6 +420,9 @@ func decodeMBMSAssignmentNonDistributionMessageContentPAGEMODEGroupFallbackKnown
 			result.TLLIGRNTI = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -582,12 +588,18 @@ func decodeMBMSAssignmentNonDistributionMessageContentPAGEMODEGroupFallbackKnown
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -598,8 +610,9 @@ func decodeMBMSAssignmentNonDistributionMessageContentPAGEMODEGroupFallbackKnown
 	v, err := decodeMBMSAssignmentNonDistributionMessageContentPAGEMODEGroupFallbackKnownGlobalTFIGroupFallbackKnownLengthIndicatorOfMSIDGroupFallbackKnownLengthIndicatorOfMSIDGroupALPHAGroupGAMMAValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -671,12 +684,18 @@ func decodeMBMSAssignmentNonDistributionMessageContentPAGEMODEGroupFallbackKnown
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -687,8 +706,9 @@ func decodeMBMSAssignmentNonDistributionMessageContentPAGEMODEGroupFallbackKnown
 	v, err := decodeMBMSAssignmentNonDistributionMessageContentPAGEMODEGroupFallbackKnownGlobalTFIGroupFallbackKnownLengthIndicatorOfMSIDGroupFallbackKnownLengthIndicatorOfMSIDGroupALPHAGroup(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -786,12 +806,18 @@ func decodeMBMSAssignmentNonDistributionMessageContentPAGEMODEGroupFallbackKnown
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -802,8 +828,9 @@ func decodeMBMSAssignmentNonDistributionMessageContentPAGEMODEGroupFallbackKnown
 	v, err := decodeMBMSAssignmentNonDistributionMessageContentPAGEMODEGroupFallbackKnownGlobalTFIGroupFallbackKnownLengthIndicatorOfMSIDGroupFallbackKnownLengthIndicatorOfMSIDGroup(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -835,12 +862,18 @@ func decodeMBMSAssignmentNonDistributionMessageContentPAGEMODEGroupFallbackKnown
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -851,8 +884,9 @@ func decodeMBMSAssignmentNonDistributionMessageContentPAGEMODEGroupFallbackKnown
 	v, err := decodeMBMSAssignmentNonDistributionMessageContentPAGEMODEGroupFallbackKnownGlobalTFIGroupFallbackKnownLengthIndicatorOfMSIDGroupFallbackKnownTMGIValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -901,12 +935,18 @@ func decodeMBMSAssignmentNonDistributionMessageContentPAGEMODEGroupFallbackKnown
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -917,8 +957,9 @@ func decodeMBMSAssignmentNonDistributionMessageContentPAGEMODEGroupFallbackKnown
 	v, err := decodeMBMSAssignmentNonDistributionMessageContentPAGEMODEGroupFallbackKnownGlobalTFIGroupFallbackKnownLengthIndicatorOfMSIDGroupFallbackKnownMBMSSessionIdentityValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1002,12 +1043,18 @@ func decodeMBMSAssignmentNonDistributionMessageContentPAGEMODEGroupFallbackKnown
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1018,8 +1065,9 @@ func decodeMBMSAssignmentNonDistributionMessageContentPAGEMODEGroupFallbackKnown
 	v, err := decodeMBMSAssignmentNonDistributionMessageContentPAGEMODEGroupFallbackKnownGlobalTFIGroupFallbackKnownLengthIndicatorOfMSIDGroupFallbackKnownRejectCauseChoiceRejectCauseEstimatedSessionDurationValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1256,12 +1304,18 @@ func decodeMBMSAssignmentNonDistributionMessageContentPAGEMODEGroupFallbackKnown
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1272,8 +1326,9 @@ func decodeMBMSAssignmentNonDistributionMessageContentPAGEMODEGroupFallbackKnown
 	v, err := decodeMBMSAssignmentNonDistributionMessageContentPAGEMODEGroupFallbackKnownGlobalTFIGroupFallbackKnownLengthIndicatorOfMSIDGroupFallbackKnownRejectCauseChoiceMBMSRadioBearerStartingTimeKnownMBMSRadioBearerStartingTimeValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1533,8 +1588,7 @@ func decodeMBMSAssignmentNonDistributionMessageContentPAGEMODEGroupFallbackKnown
 		return MBMSAssignmentNonDistributionMessageContentPAGEMODEGroupFallbackKnownGlobalTFIGroupFallbackKnownLengthIndicatorOfMSIDGroupFallbackKnownRejectCauseChoiceMBMSRadioBearerStartingTime{Alternative: MBMSAssignmentNonDistributionMessageContentPAGEMODEGroupFallbackKnownGlobalTFIGroupFallbackKnownLengthIndicatorOfMSIDGroupFallbackKnownRejectCauseChoiceMBMSRadioBearerStartingTimeAlternativeKnown, Known: &known}, nil
 	}
 	failures.Track(err)
-	if !runtime.IsRegionSyntaxError(err) && !runtime.IsReservedAlternative(err) {
-		discardReader(candidate)
+	if runtime.IsLimitError(err) || !runtime.IsRegionSyntaxError(err) && !runtime.IsReservedAlternative(err) {
 		return MBMSAssignmentNonDistributionMessageContentPAGEMODEGroupFallbackKnownGlobalTFIGroupFallbackKnownLengthIndicatorOfMSIDGroupFallbackKnownRejectCauseChoiceMBMSRadioBearerStartingTime{}, failures.Keep(r, err)
 	}
 	discardReader(candidate)
@@ -1542,7 +1596,6 @@ func decodeMBMSAssignmentNonDistributionMessageContentPAGEMODEGroupFallbackKnown
 	ignored, err := decodeMBMSAssignmentNonDistributionMessageContentPAGEMODEGroupFallbackKnownGlobalTFIGroupFallbackKnownLengthIndicatorOfMSIDGroupFallbackKnownRejectCauseChoiceMBMSRadioBearerStartingTimeIgnoredContent(candidate)
 	if err != nil {
 		failures.Track(err)
-		discardReader(candidate)
 		return MBMSAssignmentNonDistributionMessageContentPAGEMODEGroupFallbackKnownGlobalTFIGroupFallbackKnownLengthIndicatorOfMSIDGroupFallbackKnownRejectCauseChoiceMBMSRadioBearerStartingTime{}, failures.Keep(r, err)
 	}
 	r.Commit(candidate)
@@ -1622,6 +1675,9 @@ func decodeMBMSAssignmentNonDistributionMessageContentPAGEMODEGroupFallbackKnown
 			result.RejectCause = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			if runtime.IsReservedAlternative(err) {
 				reservedErr = err
 			}
@@ -1646,6 +1702,9 @@ func decodeMBMSAssignmentNonDistributionMessageContentPAGEMODEGroupFallbackKnown
 			result.MBMSBearerDescription = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			if runtime.IsReservedAlternative(err) {
 				reservedErr = err
 			}
@@ -1670,6 +1729,9 @@ func decodeMBMSAssignmentNonDistributionMessageContentPAGEMODEGroupFallbackKnown
 			result.MBMSRadioBearerStartingTime = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			if runtime.IsReservedAlternative(err) {
 				reservedErr = err
 			}
@@ -1879,8 +1941,7 @@ func decodeMBMSAssignmentNonDistributionMessageContentPAGEMODEGroupFallbackKnown
 		return MBMSAssignmentNonDistributionMessageContentPAGEMODEGroupFallbackKnownGlobalTFIGroupFallbackKnownLengthIndicatorOfMSIDGroupFallback{Alternative: MBMSAssignmentNonDistributionMessageContentPAGEMODEGroupFallbackKnownGlobalTFIGroupFallbackKnownLengthIndicatorOfMSIDGroupFallbackAlternativeKnown, Known: &known}, nil
 	}
 	failures.Track(err)
-	if !runtime.IsRegionSyntaxError(err) && !runtime.IsReservedAlternative(err) {
-		discardReader(candidate)
+	if runtime.IsLimitError(err) || !runtime.IsRegionSyntaxError(err) && !runtime.IsReservedAlternative(err) {
 		return MBMSAssignmentNonDistributionMessageContentPAGEMODEGroupFallbackKnownGlobalTFIGroupFallbackKnownLengthIndicatorOfMSIDGroupFallback{}, failures.Keep(r, err)
 	}
 	discardReader(candidate)
@@ -1888,7 +1949,6 @@ func decodeMBMSAssignmentNonDistributionMessageContentPAGEMODEGroupFallbackKnown
 	ignored, err := decodeMBMSAssignmentNonDistributionMessageContentPAGEMODEGroupFallbackKnownGlobalTFIGroupFallbackKnownLengthIndicatorOfMSIDGroupFallbackIgnoredContent(candidate)
 	if err != nil {
 		failures.Track(err)
-		discardReader(candidate)
 		return MBMSAssignmentNonDistributionMessageContentPAGEMODEGroupFallbackKnownGlobalTFIGroupFallbackKnownLengthIndicatorOfMSIDGroupFallback{}, failures.Keep(r, err)
 	}
 	r.Commit(candidate)
@@ -2037,8 +2097,7 @@ func decodeMBMSAssignmentNonDistributionMessageContentPAGEMODEGroupFallbackKnown
 		return MBMSAssignmentNonDistributionMessageContentPAGEMODEGroupFallbackKnownGlobalTFIGroupFallback{Alternative: MBMSAssignmentNonDistributionMessageContentPAGEMODEGroupFallbackKnownGlobalTFIGroupFallbackAlternativeKnown, Known: &known}, nil
 	}
 	failures.Track(err)
-	if !runtime.IsRegionSyntaxError(err) && !runtime.IsReservedAlternative(err) {
-		discardReader(candidate)
+	if runtime.IsLimitError(err) || !runtime.IsRegionSyntaxError(err) && !runtime.IsReservedAlternative(err) {
 		return MBMSAssignmentNonDistributionMessageContentPAGEMODEGroupFallbackKnownGlobalTFIGroupFallback{}, failures.Keep(r, err)
 	}
 	discardReader(candidate)
@@ -2046,7 +2105,6 @@ func decodeMBMSAssignmentNonDistributionMessageContentPAGEMODEGroupFallbackKnown
 	ignored, err := decodeMBMSAssignmentNonDistributionMessageContentPAGEMODEGroupFallbackKnownGlobalTFIGroupFallbackIgnoredContent(candidate)
 	if err != nil {
 		failures.Track(err)
-		discardReader(candidate)
 		return MBMSAssignmentNonDistributionMessageContentPAGEMODEGroupFallbackKnownGlobalTFIGroupFallback{}, failures.Keep(r, err)
 	}
 	r.Commit(candidate)
@@ -2195,8 +2253,7 @@ func decodeMBMSAssignmentNonDistributionMessageContentPAGEMODEGroupFallback(r *r
 		return MBMSAssignmentNonDistributionMessageContentPAGEMODEGroupFallback{Alternative: MBMSAssignmentNonDistributionMessageContentPAGEMODEGroupFallbackAlternativeKnown, Known: &known}, nil
 	}
 	failures.Track(err)
-	if !runtime.IsRegionSyntaxError(err) && !runtime.IsReservedAlternative(err) {
-		discardReader(candidate)
+	if runtime.IsLimitError(err) || !runtime.IsRegionSyntaxError(err) && !runtime.IsReservedAlternative(err) {
 		return MBMSAssignmentNonDistributionMessageContentPAGEMODEGroupFallback{}, failures.Keep(r, err)
 	}
 	discardReader(candidate)
@@ -2204,7 +2261,6 @@ func decodeMBMSAssignmentNonDistributionMessageContentPAGEMODEGroupFallback(r *r
 	ignored, err := decodeMBMSAssignmentNonDistributionMessageContentPAGEMODEGroupFallbackIgnoredContent(candidate)
 	if err != nil {
 		failures.Track(err)
-		discardReader(candidate)
 		return MBMSAssignmentNonDistributionMessageContentPAGEMODEGroupFallback{}, failures.Keep(r, err)
 	}
 	r.Commit(candidate)
@@ -2340,12 +2396,18 @@ func decodeMBMSBearerDescriptionStructMBMSRadioBearerStartingTimeSelector(r *run
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -2356,8 +2418,9 @@ func decodeMBMSBearerDescriptionStructMBMSRadioBearerStartingTimeSelector(r *run
 	v, err := decodeMBMSBearerDescriptionStructMBMSRadioBearerStartingTimeValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -2389,12 +2452,18 @@ func decodeMBMSBearerDescriptionStructFrequencyParametersSelector(r *runtime.Rea
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -2405,8 +2474,9 @@ func decodeMBMSBearerDescriptionStructFrequencyParametersSelector(r *runtime.Rea
 	v, err := decodeMBMSBearerDescriptionStructFrequencyParametersValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -2534,12 +2604,18 @@ func decodeMBMSBearerDescriptionStructEGPRSWindowSizeSelector(r *runtime.Reader)
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -2550,8 +2626,9 @@ func decodeMBMSBearerDescriptionStructEGPRSWindowSizeSelector(r *runtime.Reader)
 	v, err := decodeMBMSBearerDescriptionStructEGPRSWindowSizeValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -2600,12 +2677,18 @@ func decodeMBMSBearerDescriptionStructTIMESLOTALLOCATIONUPLINKFEEDBACKCHANNELSel
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -2616,8 +2699,9 @@ func decodeMBMSBearerDescriptionStructTIMESLOTALLOCATIONUPLINKFEEDBACKCHANNELSel
 	v, err := decodeMBMSBearerDescriptionStructTIMESLOTALLOCATIONUPLINKFEEDBACKCHANNELValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -2675,12 +2759,18 @@ func decodeMBMSBearerDescriptionStructNPMTransferTimeSelector(r *runtime.Reader)
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -2691,8 +2781,9 @@ func decodeMBMSBearerDescriptionStructNPMTransferTimeSelector(r *runtime.Reader)
 	v, err := decodeMBMSBearerDescriptionStructNPMTransferTimeValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -2876,19 +2967,20 @@ func decodeMBMSAssignmentNonDistributionMessageContentBytes(data []byte, collect
 		return runtime.Decoded[MBMSAssignmentNonDistributionMessageContent]{}, err
 	}
 	r.SetZeroExtension(false)
-	before := r.Wire()
 	start := r.Fork()
 	v, err := decodeMBMSAssignmentNonDistributionMessageContent(r)
 	if err != nil {
 		return runtime.Decoded[MBMSAssignmentNonDistributionMessageContent]{}, err
 	}
-	wire, err := valueWire(r, start, before, true)
+	wire, err := valueWire(r, start, runtime.WireInfo{}, false)
 	if err != nil {
 		return runtime.Decoded[MBMSAssignmentNonDistributionMessageContent]{}, err
 	}
 	consumed := wire.BitsConsumed
 	tail := runtime.TrailingBits(data, consumed)
-	v.Wire = runtime.Seal(v, data, consumed, tail, wire)
+	wire.TransmittedBits = runtime.InputBits(data)
+	wire.Tail = descriptorTail(tail)
+	v.Wire = wire
 	return runtime.Decoded[MBMSAssignmentNonDistributionMessageContent]{Value: v, BitsConsumed: consumed, Tail: tail}, nil
 }
 
@@ -2993,7 +3085,7 @@ func decodeMBMSBearerDescriptionStructBytes(data []byte, collector *runtime.Coll
 		return runtime.Decoded[MBMSBearerDescriptionStruct]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[MBMSBearerDescriptionStruct]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -3134,7 +3226,7 @@ func descriptorDecodeMBMSAssignmentNonDistributionMessageContentFrom(r *runtime.
 		return runtime.Decoded[MBMSAssignmentNonDistributionMessageContent]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[MBMSAssignmentNonDistributionMessageContent]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[MBMSAssignmentNonDistributionMessageContent]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeMBMSAssignmentNonDistributionMessageContent(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapMBMSAssignmentNonDistributionMessageContent(value)
@@ -3195,7 +3287,7 @@ func descriptorDecodeMBMSBearerDescriptionStructFrom(r *runtime.Reader) (any, er
 		return runtime.Decoded[MBMSBearerDescriptionStruct]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[MBMSBearerDescriptionStruct]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[MBMSBearerDescriptionStruct]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeMBMSBearerDescriptionStruct(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapMBMSBearerDescriptionStruct(value)
@@ -3217,6 +3309,12 @@ func descriptorCanonicalAtLengthMBMSBearerDescriptionStruct(value any, octets in
 		return nil, descriptorTypeError("canonical", "MBMS bearer description struct", descriptorSourceMBMSBearerDescriptionStruct)
 	}
 	return EncodeMBMSBearerDescriptionStructCanonicalAtLength(v, octets)
+}
+
+// Decoded.Tail is caller-owned. Replay uses the independent tail in Wire.
+func descriptorTail(tail runtime.BitString) runtime.BitString {
+	tail.Bytes = append([]byte(nil), tail.Bytes...)
+	return tail
 }
 
 //go:noinline

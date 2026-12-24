@@ -580,6 +580,9 @@ func decodePacketControlAcknowledgement11BitMessageMESSAGETYPEChoice(r *runtime.
 			result.MESSAGETYPE = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -601,6 +604,9 @@ func decodePacketControlAcknowledgement11BitMessageMESSAGETYPEChoice(r *runtime.
 			result.TNRRBP = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -874,6 +880,9 @@ func decodePacketControlAcknowledgement8BitMessageMESSAGETYPEChoice(r *runtime.R
 			result.MESSAGETYPE = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -895,6 +904,9 @@ func decodePacketControlAcknowledgement8BitMessageMESSAGETYPEChoice(r *runtime.R
 			result.TNRRBP = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -1166,12 +1178,18 @@ func decodePacketControlAcknowledgementMessageContentTNRRBPChoiceTNRRBPTNRRBPSel
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1182,8 +1200,9 @@ func decodePacketControlAcknowledgementMessageContentTNRRBPChoiceTNRRBPTNRRBPSel
 	v, err := decodePacketControlAcknowledgementMessageContentTNRRBPChoiceTNRRBPTNRRBPValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1232,12 +1251,18 @@ func decodePacketControlAcknowledgementMessageContentTNRRBPChoiceTNRRBPGRNTIExte
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1248,8 +1273,9 @@ func decodePacketControlAcknowledgementMessageContentTNRRBPChoiceTNRRBPGRNTIExte
 	v, err := decodePacketControlAcknowledgementMessageContentTNRRBPChoiceTNRRBPGRNTIExtensionValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1372,12 +1398,18 @@ func decodePacketControlAcknowledgementMessageContentTNRRBPChoiceTNRRBPCTRLACKEX
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1388,8 +1420,9 @@ func decodePacketControlAcknowledgementMessageContentTNRRBPChoiceTNRRBPCTRLACKEX
 	v, err := decodePacketControlAcknowledgementMessageContentTNRRBPChoiceTNRRBPCTRLACKEXTENSIONChoiceCTRLACKEXTENSIONCTRLACKEXTENSIONValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1509,6 +1542,9 @@ func decodePacketControlAcknowledgementMessageContentTNRRBPChoiceTNRRBPCTRLACKEX
 				result.AltUnlabeled = &kept
 			} else {
 				failures.Track(err)
+				if runtime.IsLimitError(err) {
+					return result, failures.Keep(r, err)
+				}
 				discardReader(candidate)
 				truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 			}
@@ -1531,6 +1567,9 @@ func decodePacketControlAcknowledgementMessageContentTNRRBPChoiceTNRRBPCTRLACKEX
 			result.NoString = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -1552,6 +1591,9 @@ func decodePacketControlAcknowledgementMessageContentTNRRBPChoiceTNRRBPCTRLACKEX
 			result.CTRLACKEXTENSION = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -1712,6 +1754,9 @@ func decodePacketControlAcknowledgementMessageContentTNRRBPChoice(r *runtime.Rea
 				result.AltUnlabeled = &kept
 			} else {
 				failures.Track(err)
+				if runtime.IsLimitError(err) {
+					return result, failures.Keep(r, err)
+				}
 				discardReader(candidate)
 				truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 			}
@@ -1734,6 +1779,9 @@ func decodePacketControlAcknowledgementMessageContentTNRRBPChoice(r *runtime.Rea
 			result.NoString = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -1755,6 +1803,9 @@ func decodePacketControlAcknowledgementMessageContentTNRRBPChoice(r *runtime.Rea
 			result.TNRRBP = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -3148,6 +3199,9 @@ func decodePacketChannelRequest11BitMessageContentOnePhaseAccessRequestChoice(r 
 			result.OnePhaseAccessRequest = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -3169,6 +3223,9 @@ func decodePacketChannelRequest11BitMessageContentOnePhaseAccessRequestChoice(r 
 			result.ShortAccessRequest = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -3190,6 +3247,9 @@ func decodePacketChannelRequest11BitMessageContentOnePhaseAccessRequestChoice(r 
 			result.TwoPhaseAccessRequest = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -3211,6 +3271,9 @@ func decodePacketChannelRequest11BitMessageContentOnePhaseAccessRequestChoice(r 
 			result.PageResponse = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -3232,6 +3295,9 @@ func decodePacketChannelRequest11BitMessageContentOnePhaseAccessRequestChoice(r 
 			result.CellUpdate = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -3253,6 +3319,9 @@ func decodePacketChannelRequest11BitMessageContentOnePhaseAccessRequestChoice(r 
 			result.MMProcedure = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -3274,6 +3343,9 @@ func decodePacketChannelRequest11BitMessageContentOnePhaseAccessRequestChoice(r 
 			result.SingleBlockWithoutTBFEstablishment = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -3295,6 +3367,9 @@ func decodePacketChannelRequest11BitMessageContentOnePhaseAccessRequestChoice(r 
 			result.OnePhaseAccessRequestInRLCUnackMode = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -3316,6 +3391,9 @@ func decodePacketChannelRequest11BitMessageContentOnePhaseAccessRequestChoice(r 
 			result.DedicatedChannelRequest = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -3337,6 +3415,9 @@ func decodePacketChannelRequest11BitMessageContentOnePhaseAccessRequestChoice(r 
 			result.EmergencyCall = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -3358,6 +3439,9 @@ func decodePacketChannelRequest11BitMessageContentOnePhaseAccessRequestChoice(r 
 			result.SingleBlockMBMSAccess = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -4484,6 +4568,9 @@ func decodePacketChannelRequest8BitMessageContentOnePhaseAccessRequestChoice(r *
 			result.OnePhaseAccessRequest = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -4505,6 +4592,9 @@ func decodePacketChannelRequest8BitMessageContentOnePhaseAccessRequestChoice(r *
 			result.ShortAccessRequest = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -4526,6 +4616,9 @@ func decodePacketChannelRequest8BitMessageContentOnePhaseAccessRequestChoice(r *
 			result.TwoPhaseAccessRequest = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -4547,6 +4640,9 @@ func decodePacketChannelRequest8BitMessageContentOnePhaseAccessRequestChoice(r *
 			result.PageResponse = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -4568,6 +4664,9 @@ func decodePacketChannelRequest8BitMessageContentOnePhaseAccessRequestChoice(r *
 			result.CellUpdate = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -4589,6 +4688,9 @@ func decodePacketChannelRequest8BitMessageContentOnePhaseAccessRequestChoice(r *
 			result.MMProcedure = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -4610,6 +4712,9 @@ func decodePacketChannelRequest8BitMessageContentOnePhaseAccessRequestChoice(r *
 			result.SingleBlockWithoutTBFEstablishment = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -4631,6 +4736,9 @@ func decodePacketChannelRequest8BitMessageContentOnePhaseAccessRequestChoice(r *
 			result.OnePhaseAccessRequestInRLCUnackMode = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -4652,6 +4760,9 @@ func decodePacketChannelRequest8BitMessageContentOnePhaseAccessRequestChoice(r *
 			result.DedicatedChannelRequest = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -4673,6 +4784,9 @@ func decodePacketChannelRequest8BitMessageContentOnePhaseAccessRequestChoice(r *
 			result.EmergencyCall = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -4694,6 +4808,9 @@ func decodePacketChannelRequest8BitMessageContentOnePhaseAccessRequestChoice(r *
 			result.SingleBlockMBMSAccess = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -6668,6 +6785,9 @@ func decodeEGPRSPacketChannelRequestMessageContentOnePhaseAccessRequestChoice(r 
 			result.OnePhaseAccessRequest = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -6689,6 +6809,9 @@ func decodeEGPRSPacketChannelRequestMessageContentOnePhaseAccessRequestChoice(r 
 			result.ShortAccessRequest = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -6710,6 +6833,9 @@ func decodeEGPRSPacketChannelRequestMessageContentOnePhaseAccessRequestChoice(r 
 			result.OnePhaseAccessRequestByReducedLatencyMS = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -6731,6 +6857,9 @@ func decodeEGPRSPacketChannelRequestMessageContentOnePhaseAccessRequestChoice(r 
 			result.TwoPhaseAccessRequest = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -6752,6 +6881,9 @@ func decodeEGPRSPacketChannelRequestMessageContentOnePhaseAccessRequestChoice(r 
 			result.Signalling = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -6773,6 +6905,9 @@ func decodeEGPRSPacketChannelRequestMessageContentOnePhaseAccessRequestChoice(r 
 			result.OnePhaseAccessRequestInRLCUnackMode = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -6794,6 +6929,9 @@ func decodeEGPRSPacketChannelRequestMessageContentOnePhaseAccessRequestChoice(r 
 			result.DedicatedChannelRequest = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -6815,6 +6953,9 @@ func decodeEGPRSPacketChannelRequestMessageContentOnePhaseAccessRequestChoice(r 
 			result.EmergencyCall = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -6836,6 +6977,9 @@ func decodeEGPRSPacketChannelRequestMessageContentOnePhaseAccessRequestChoice(r 
 			result.TwoPhaseAccessRequestByIPACapableMS = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -6857,6 +7001,9 @@ func decodeEGPRSPacketChannelRequestMessageContentOnePhaseAccessRequestChoice(r 
 			result.SignallingByIPACapableMS = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -7339,7 +7486,7 @@ func decodePacketControlAcknowledgement11BitMessageBytes(data []byte) (runtime.D
 		return runtime.Decoded[PacketControlAcknowledgement11BitMessage]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[PacketControlAcknowledgement11BitMessage]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -7431,7 +7578,7 @@ func decodePacketControlAcknowledgement8BitMessageBytes(data []byte) (runtime.De
 		return runtime.Decoded[PacketControlAcknowledgement8BitMessage]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[PacketControlAcknowledgement8BitMessage]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -7527,19 +7674,20 @@ func decodePacketControlAcknowledgementMessageContentBytes(data []byte, collecto
 		return runtime.Decoded[PacketControlAcknowledgementMessageContent]{}, err
 	}
 	r.SetZeroExtension(false)
-	before := r.Wire()
 	start := r.Fork()
 	v, err := decodePacketControlAcknowledgementMessageContent(r)
 	if err != nil {
 		return runtime.Decoded[PacketControlAcknowledgementMessageContent]{}, err
 	}
-	wire, err := valueWire(r, start, before, true)
+	wire, err := valueWire(r, start, runtime.WireInfo{}, false)
 	if err != nil {
 		return runtime.Decoded[PacketControlAcknowledgementMessageContent]{}, err
 	}
 	consumed := wire.BitsConsumed
 	tail := runtime.TrailingBits(data, consumed)
-	v.Wire = runtime.Seal(v, data, consumed, tail, wire)
+	wire.TransmittedBits = runtime.InputBits(data)
+	wire.Tail = descriptorTail(tail)
+	v.Wire = wire
 	return runtime.Decoded[PacketControlAcknowledgementMessageContent]{Value: v, BitsConsumed: consumed, Tail: tail}, nil
 }
 
@@ -7645,7 +7793,7 @@ func decodePSHandoverAccessMessageContent11BitMessageBytes(data []byte, collecto
 		return runtime.Decoded[PSHandoverAccessMessageContent11BitMessage]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[PSHandoverAccessMessageContent11BitMessage]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -7737,7 +7885,7 @@ func decodePSHandoverAccessMessageContent8BitMessageBytes(data []byte) (runtime.
 		return runtime.Decoded[PSHandoverAccessMessageContent8BitMessage]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[PSHandoverAccessMessageContent8BitMessage]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -7829,7 +7977,7 @@ func decodePacketChannelRequest11BitMessageContentBytes(data []byte) (runtime.De
 		return runtime.Decoded[PacketChannelRequest11BitMessageContent]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[PacketChannelRequest11BitMessageContent]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -7921,7 +8069,7 @@ func decodePacketChannelRequest8BitMessageContentBytes(data []byte) (runtime.Dec
 		return runtime.Decoded[PacketChannelRequest8BitMessageContent]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[PacketChannelRequest8BitMessageContent]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -8013,7 +8161,7 @@ func decodeEGPRSMULTILATERATIONREQUESTMessageContentAccessBurstMethodBytes(data 
 		return runtime.Decoded[EGPRSMULTILATERATIONREQUESTMessageContentAccessBurstMethod]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[EGPRSMULTILATERATIONREQUESTMessageContentAccessBurstMethod]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -8107,7 +8255,7 @@ func decodeEGPRSMULTILATERATIONREQUESTMessageContentExtendedAccessBurstMethodPar
 		return runtime.Decoded[EGPRSMULTILATERATIONREQUESTMessageContentExtendedAccessBurstMethodPart1]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[EGPRSMULTILATERATIONREQUESTMessageContentExtendedAccessBurstMethodPart1]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -8201,7 +8349,7 @@ func decodeEGPRSMULTILATERATIONREQUESTMessageContentExtendedAccessBurstMethodPar
 		return runtime.Decoded[EGPRSMULTILATERATIONREQUESTMessageContentExtendedAccessBurstMethodPart2]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[EGPRSMULTILATERATIONREQUESTMessageContentExtendedAccessBurstMethodPart2]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -8295,7 +8443,7 @@ func decodeTable11_2_5a_4TrainingSequenceN4Note1PrefixN100SuffixNEGPRSMULTILATER
 		return runtime.Decoded[Table11_2_5a_4TrainingSequenceN4Note1PrefixN100SuffixNEGPRSMULTILATERATIONREQUESTMessageContentExtendedAccessBurstMethodPart2]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[Table11_2_5a_4TrainingSequenceN4Note1PrefixN100SuffixNEGPRSMULTILATERATIONREQUESTMessageContentExtendedAccessBurstMethodPart2]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -8389,7 +8537,7 @@ func decodeEGPRSMULTILATERATIONREQUESTMessageContentRLCDataBlockMethodOrPageResp
 		return runtime.Decoded[EGPRSMULTILATERATIONREQUESTMessageContentRLCDataBlockMethodOrPageResponseForPositioningEvent]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[EGPRSMULTILATERATIONREQUESTMessageContentRLCDataBlockMethodOrPageResponseForPositioningEvent]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -8481,7 +8629,7 @@ func decodeEGPRSPacketChannelRequestMessageContentBytes(data []byte) (runtime.De
 		return runtime.Decoded[EGPRSPacketChannelRequestMessageContent]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[EGPRSPacketChannelRequestMessageContent]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -8573,7 +8721,7 @@ func decodeEGPRSPACKETCHANNELREQUESTMessageContentForPEOOnePhaseAccessRequestByt
 		return runtime.Decoded[EGPRSPACKETCHANNELREQUESTMessageContentForPEOOnePhaseAccessRequest]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[EGPRSPACKETCHANNELREQUESTMessageContentForPEOOnePhaseAccessRequest]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -8665,7 +8813,7 @@ func decodeMPRACHPacketChannelRequestMessageContentBytes(data []byte) (runtime.D
 		return runtime.Decoded[MPRACHPacketChannelRequestMessageContent]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[MPRACHPacketChannelRequestMessageContent]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -8831,7 +8979,7 @@ func descriptorDecodePacketControlAcknowledgement11BitMessageFrom(r *runtime.Rea
 		return runtime.Decoded[PacketControlAcknowledgement11BitMessage]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[PacketControlAcknowledgement11BitMessage]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[PacketControlAcknowledgement11BitMessage]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodePacketControlAcknowledgement11BitMessage(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapPacketControlAcknowledgement11BitMessage(value)
@@ -8884,7 +9032,7 @@ func descriptorDecodePacketControlAcknowledgement8BitMessageFrom(r *runtime.Read
 		return runtime.Decoded[PacketControlAcknowledgement8BitMessage]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[PacketControlAcknowledgement8BitMessage]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[PacketControlAcknowledgement8BitMessage]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodePacketControlAcknowledgement8BitMessage(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapPacketControlAcknowledgement8BitMessage(value)
@@ -8951,7 +9099,7 @@ func descriptorDecodePacketControlAcknowledgementMessageContentFrom(r *runtime.R
 		return runtime.Decoded[PacketControlAcknowledgementMessageContent]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[PacketControlAcknowledgementMessageContent]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[PacketControlAcknowledgementMessageContent]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodePacketControlAcknowledgementMessageContent(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapPacketControlAcknowledgementMessageContent(value)
@@ -9012,7 +9160,7 @@ func descriptorDecodePSHandoverAccessMessageContent11BitMessageFrom(r *runtime.R
 		return runtime.Decoded[PSHandoverAccessMessageContent11BitMessage]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[PSHandoverAccessMessageContent11BitMessage]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[PSHandoverAccessMessageContent11BitMessage]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodePSHandoverAccessMessageContent11BitMessage(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapPSHandoverAccessMessageContent11BitMessage(value)
@@ -9065,7 +9213,7 @@ func descriptorDecodePSHandoverAccessMessageContent8BitMessageFrom(r *runtime.Re
 		return runtime.Decoded[PSHandoverAccessMessageContent8BitMessage]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[PSHandoverAccessMessageContent8BitMessage]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[PSHandoverAccessMessageContent8BitMessage]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodePSHandoverAccessMessageContent8BitMessage(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapPSHandoverAccessMessageContent8BitMessage(value)
@@ -9118,7 +9266,7 @@ func descriptorDecodePacketChannelRequest11BitMessageContentFrom(r *runtime.Read
 		return runtime.Decoded[PacketChannelRequest11BitMessageContent]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[PacketChannelRequest11BitMessageContent]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[PacketChannelRequest11BitMessageContent]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodePacketChannelRequest11BitMessageContent(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapPacketChannelRequest11BitMessageContent(value)
@@ -9171,7 +9319,7 @@ func descriptorDecodePacketChannelRequest8BitMessageContentFrom(r *runtime.Reade
 		return runtime.Decoded[PacketChannelRequest8BitMessageContent]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[PacketChannelRequest8BitMessageContent]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[PacketChannelRequest8BitMessageContent]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodePacketChannelRequest8BitMessageContent(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapPacketChannelRequest8BitMessageContent(value)
@@ -9224,7 +9372,7 @@ func descriptorDecodeEGPRSMULTILATERATIONREQUESTMessageContentAccessBurstMethodF
 		return runtime.Decoded[EGPRSMULTILATERATIONREQUESTMessageContentAccessBurstMethod]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[EGPRSMULTILATERATIONREQUESTMessageContentAccessBurstMethod]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[EGPRSMULTILATERATIONREQUESTMessageContentAccessBurstMethod]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeEGPRSMULTILATERATIONREQUESTMessageContentAccessBurstMethod(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapEGPRSMULTILATERATIONREQUESTMessageContentAccessBurstMethod(value)
@@ -9277,7 +9425,7 @@ func descriptorDecodeEGPRSMULTILATERATIONREQUESTMessageContentExtendedAccessBurs
 		return runtime.Decoded[EGPRSMULTILATERATIONREQUESTMessageContentExtendedAccessBurstMethodPart1]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[EGPRSMULTILATERATIONREQUESTMessageContentExtendedAccessBurstMethodPart1]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[EGPRSMULTILATERATIONREQUESTMessageContentExtendedAccessBurstMethodPart1]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeEGPRSMULTILATERATIONREQUESTMessageContentExtendedAccessBurstMethodPart1(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapEGPRSMULTILATERATIONREQUESTMessageContentExtendedAccessBurstMethodPart1(value)
@@ -9330,7 +9478,7 @@ func descriptorDecodeEGPRSMULTILATERATIONREQUESTMessageContentExtendedAccessBurs
 		return runtime.Decoded[EGPRSMULTILATERATIONREQUESTMessageContentExtendedAccessBurstMethodPart2]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[EGPRSMULTILATERATIONREQUESTMessageContentExtendedAccessBurstMethodPart2]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[EGPRSMULTILATERATIONREQUESTMessageContentExtendedAccessBurstMethodPart2]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeEGPRSMULTILATERATIONREQUESTMessageContentExtendedAccessBurstMethodPart2(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapEGPRSMULTILATERATIONREQUESTMessageContentExtendedAccessBurstMethodPart2(value)
@@ -9383,7 +9531,7 @@ func descriptorDecodeTable11_2_5a_4TrainingSequenceN4Note1PrefixN100SuffixNEGPRS
 		return runtime.Decoded[Table11_2_5a_4TrainingSequenceN4Note1PrefixN100SuffixNEGPRSMULTILATERATIONREQUESTMessageContentExtendedAccessBurstMethodPart2]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[Table11_2_5a_4TrainingSequenceN4Note1PrefixN100SuffixNEGPRSMULTILATERATIONREQUESTMessageContentExtendedAccessBurstMethodPart2]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[Table11_2_5a_4TrainingSequenceN4Note1PrefixN100SuffixNEGPRSMULTILATERATIONREQUESTMessageContentExtendedAccessBurstMethodPart2]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeTable11_2_5a_4TrainingSequenceN4Note1PrefixN100SuffixNEGPRSMULTILATERATIONREQUESTMessageContentExtendedAccessBurstMethodPart2(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapTable11_2_5a_4TrainingSequenceN4Note1PrefixN100SuffixNEGPRSMULTILATERATIONREQUESTMessageContentExtendedAccessBurstMethodPart2(value)
@@ -9436,7 +9584,7 @@ func descriptorDecodeEGPRSMULTILATERATIONREQUESTMessageContentRLCDataBlockMethod
 		return runtime.Decoded[EGPRSMULTILATERATIONREQUESTMessageContentRLCDataBlockMethodOrPageResponseForPositioningEvent]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[EGPRSMULTILATERATIONREQUESTMessageContentRLCDataBlockMethodOrPageResponseForPositioningEvent]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[EGPRSMULTILATERATIONREQUESTMessageContentRLCDataBlockMethodOrPageResponseForPositioningEvent]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeEGPRSMULTILATERATIONREQUESTMessageContentRLCDataBlockMethodOrPageResponseForPositioningEvent(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapEGPRSMULTILATERATIONREQUESTMessageContentRLCDataBlockMethodOrPageResponseForPositioningEvent(value)
@@ -9489,7 +9637,7 @@ func descriptorDecodeEGPRSPacketChannelRequestMessageContentFrom(r *runtime.Read
 		return runtime.Decoded[EGPRSPacketChannelRequestMessageContent]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[EGPRSPacketChannelRequestMessageContent]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[EGPRSPacketChannelRequestMessageContent]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeEGPRSPacketChannelRequestMessageContent(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapEGPRSPacketChannelRequestMessageContent(value)
@@ -9542,7 +9690,7 @@ func descriptorDecodeEGPRSPACKETCHANNELREQUESTMessageContentForPEOOnePhaseAccess
 		return runtime.Decoded[EGPRSPACKETCHANNELREQUESTMessageContentForPEOOnePhaseAccessRequest]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[EGPRSPACKETCHANNELREQUESTMessageContentForPEOOnePhaseAccessRequest]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[EGPRSPACKETCHANNELREQUESTMessageContentForPEOOnePhaseAccessRequest]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeEGPRSPACKETCHANNELREQUESTMessageContentForPEOOnePhaseAccessRequest(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapEGPRSPACKETCHANNELREQUESTMessageContentForPEOOnePhaseAccessRequest(value)
@@ -9595,7 +9743,7 @@ func descriptorDecodeMPRACHPacketChannelRequestMessageContentFrom(r *runtime.Rea
 		return runtime.Decoded[MPRACHPacketChannelRequestMessageContent]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[MPRACHPacketChannelRequestMessageContent]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[MPRACHPacketChannelRequestMessageContent]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeMPRACHPacketChannelRequestMessageContent(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapMPRACHPacketChannelRequestMessageContent(value)
@@ -9617,6 +9765,12 @@ func descriptorCanonicalAtLengthMPRACHPacketChannelRequestMessageContent(value a
 		return nil, descriptorTypeError("canonical", "MPRACH Packet channel request message content", descriptorSourceMPRACHPacketChannelRequestMessageContent)
 	}
 	return EncodeMPRACHPacketChannelRequestMessageContentCanonicalAtLength(v, octets)
+}
+
+// Decoded.Tail is caller-owned. Replay uses the independent tail in Wire.
+func descriptorTail(tail runtime.BitString) runtime.BitString {
+	tail.Bytes = append([]byte(nil), tail.Bytes...)
+	return tail
 }
 
 //go:noinline

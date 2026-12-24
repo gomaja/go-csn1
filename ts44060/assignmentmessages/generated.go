@@ -273,12 +273,18 @@ func decodePacketResourceRequestMessageContentACCESSTYPESelector(r *runtime.Read
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -289,8 +295,9 @@ func decodePacketResourceRequestMessageContentACCESSTYPESelector(r *runtime.Read
 	v, err := decodePacketResourceRequestMessageContentACCESSTYPEValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -471,6 +478,9 @@ func decodePacketResourceRequestMessageContentGlobalTFIChoice(r *runtime.Reader)
 			result.GlobalTFI = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -492,6 +502,9 @@ func decodePacketResourceRequestMessageContentGlobalTFIChoice(r *runtime.Reader)
 			result.TLLIGRNTI = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -549,12 +562,18 @@ func decodePacketResourceRequestMessageContentMSRadioAccessCapability2Selector(r
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -565,8 +584,9 @@ func decodePacketResourceRequestMessageContentMSRadioAccessCapability2Selector(r
 	v, err := decodePacketResourceRequestMessageContentMSRadioAccessCapability2Value(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -623,12 +643,18 @@ func decodePacketResourceRequestMessageContentCHANGEMARKSelector(r *runtime.Read
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -639,8 +665,9 @@ func decodePacketResourceRequestMessageContentCHANGEMARKSelector(r *runtime.Read
 	v, err := decodePacketResourceRequestMessageContentCHANGEMARKValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -714,12 +741,18 @@ func decodePacketResourceRequestMessageContentSIGNVARSelector(r *runtime.Reader)
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -730,8 +763,9 @@ func decodePacketResourceRequestMessageContentSIGNVARSelector(r *runtime.Reader)
 	v, err := decodePacketResourceRequestMessageContentSIGNVARValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -780,12 +814,18 @@ func decodePacketResourceRequestMessageContentILEVELTN0Selector(r *runtime.Reade
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -796,8 +836,9 @@ func decodePacketResourceRequestMessageContentILEVELTN0Selector(r *runtime.Reade
 	v, err := decodePacketResourceRequestMessageContentILEVELTN0Value(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -846,12 +887,18 @@ func decodePacketResourceRequestMessageContentILEVELTN1Selector(r *runtime.Reade
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -862,8 +909,9 @@ func decodePacketResourceRequestMessageContentILEVELTN1Selector(r *runtime.Reade
 	v, err := decodePacketResourceRequestMessageContentILEVELTN1Value(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -912,12 +960,18 @@ func decodePacketResourceRequestMessageContentILEVELTN2Selector(r *runtime.Reade
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -928,8 +982,9 @@ func decodePacketResourceRequestMessageContentILEVELTN2Selector(r *runtime.Reade
 	v, err := decodePacketResourceRequestMessageContentILEVELTN2Value(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -978,12 +1033,18 @@ func decodePacketResourceRequestMessageContentILEVELTN3Selector(r *runtime.Reade
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -994,8 +1055,9 @@ func decodePacketResourceRequestMessageContentILEVELTN3Selector(r *runtime.Reade
 	v, err := decodePacketResourceRequestMessageContentILEVELTN3Value(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1044,12 +1106,18 @@ func decodePacketResourceRequestMessageContentILEVELTN4Selector(r *runtime.Reade
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1060,8 +1128,9 @@ func decodePacketResourceRequestMessageContentILEVELTN4Selector(r *runtime.Reade
 	v, err := decodePacketResourceRequestMessageContentILEVELTN4Value(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1110,12 +1179,18 @@ func decodePacketResourceRequestMessageContentILEVELTN5Selector(r *runtime.Reade
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1126,8 +1201,9 @@ func decodePacketResourceRequestMessageContentILEVELTN5Selector(r *runtime.Reade
 	v, err := decodePacketResourceRequestMessageContentILEVELTN5Value(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1176,12 +1252,18 @@ func decodePacketResourceRequestMessageContentILEVELTN6Selector(r *runtime.Reade
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1192,8 +1274,9 @@ func decodePacketResourceRequestMessageContentILEVELTN6Selector(r *runtime.Reade
 	v, err := decodePacketResourceRequestMessageContentILEVELTN6Value(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1242,12 +1325,18 @@ func decodePacketResourceRequestMessageContentILEVELTN7Selector(r *runtime.Reade
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1258,8 +1347,9 @@ func decodePacketResourceRequestMessageContentILEVELTN7Selector(r *runtime.Reade
 	v, err := decodePacketResourceRequestMessageContentILEVELTN7Value(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1365,12 +1455,18 @@ func decodePacketResourceRequestMessageContentEGPRSBEPLinkQualityMeasurementsCho
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1381,8 +1477,9 @@ func decodePacketResourceRequestMessageContentEGPRSBEPLinkQualityMeasurementsCho
 	v, err := decodePacketResourceRequestMessageContentEGPRSBEPLinkQualityMeasurementsChoiceEGPRSBEPLinkQualityMeasurementsEGPRSBEPLinkQualityMeasurementsValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1414,12 +1511,18 @@ func decodePacketResourceRequestMessageContentEGPRSBEPLinkQualityMeasurementsCho
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1430,8 +1533,9 @@ func decodePacketResourceRequestMessageContentEGPRSBEPLinkQualityMeasurementsCho
 	v, err := decodePacketResourceRequestMessageContentEGPRSBEPLinkQualityMeasurementsChoiceEGPRSBEPLinkQualityMeasurementsEGPRSTimeslotLinkQualityMeasurementsValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1480,12 +1584,18 @@ func decodePacketResourceRequestMessageContentEGPRSBEPLinkQualityMeasurementsCho
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1496,8 +1606,9 @@ func decodePacketResourceRequestMessageContentEGPRSBEPLinkQualityMeasurementsCho
 	v, err := decodePacketResourceRequestMessageContentEGPRSBEPLinkQualityMeasurementsChoiceEGPRSBEPLinkQualityMeasurementsPFIValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1670,12 +1781,18 @@ func decodePacketResourceRequestMessageContentEGPRSBEPLinkQualityMeasurementsCho
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1686,8 +1803,9 @@ func decodePacketResourceRequestMessageContentEGPRSBEPLinkQualityMeasurementsCho
 	v, err := decodePacketResourceRequestMessageContentEGPRSBEPLinkQualityMeasurementsChoiceEGPRSBEPLinkQualityMeasurementsGRNTIExtensionChoiceGRNTIExtensionGRNTIExtensionGroupGRNTIExtensionValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1767,12 +1885,18 @@ func decodePacketResourceRequestMessageContentEGPRSBEPLinkQualityMeasurementsCho
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1783,8 +1907,9 @@ func decodePacketResourceRequestMessageContentEGPRSBEPLinkQualityMeasurementsCho
 	v, err := decodePacketResourceRequestMessageContentEGPRSBEPLinkQualityMeasurementsChoiceEGPRSBEPLinkQualityMeasurementsGRNTIExtensionChoiceGRNTIExtensionGRNTIExtensionGroup(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1833,12 +1958,18 @@ func decodePacketResourceRequestMessageContentEGPRSBEPLinkQualityMeasurementsCho
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1849,8 +1980,9 @@ func decodePacketResourceRequestMessageContentEGPRSBEPLinkQualityMeasurementsCho
 	v, err := decodePacketResourceRequestMessageContentEGPRSBEPLinkQualityMeasurementsChoiceEGPRSBEPLinkQualityMeasurementsGRNTIExtensionChoiceGRNTIExtensionHFNLSBValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1956,12 +2088,18 @@ func decodePacketResourceRequestMessageContentEGPRSBEPLinkQualityMeasurementsCho
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1972,8 +2110,9 @@ func decodePacketResourceRequestMessageContentEGPRSBEPLinkQualityMeasurementsCho
 	v, err := decodePacketResourceRequestMessageContentEGPRSBEPLinkQualityMeasurementsChoiceEGPRSBEPLinkQualityMeasurementsGRNTIExtensionChoiceGRNTIExtensionExtendedChannelRequestDescriptionChoiceExtendedChannelRequestDescriptionExtendedChannelRequestDescriptionValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -2104,12 +2243,18 @@ func decodePacketResourceRequestMessageContentEGPRSBEPLinkQualityMeasurementsCho
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -2120,8 +2265,9 @@ func decodePacketResourceRequestMessageContentEGPRSBEPLinkQualityMeasurementsCho
 	v, err := decodePacketResourceRequestMessageContentEGPRSBEPLinkQualityMeasurementsChoiceEGPRSBEPLinkQualityMeasurementsGRNTIExtensionChoiceGRNTIExtensionExtendedChannelRequestDescriptionChoiceExtendedChannelRequestDescriptionEARLYTBFESTABLISHMENTChoiceEARLYTBFESTABLISHMENTEGPRSBEPLinkQualityMeasurementsType2Value(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -2153,12 +2299,18 @@ func decodePacketResourceRequestMessageContentEGPRSBEPLinkQualityMeasurementsCho
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -2169,8 +2321,9 @@ func decodePacketResourceRequestMessageContentEGPRSBEPLinkQualityMeasurementsCho
 	v, err := decodePacketResourceRequestMessageContentEGPRSBEPLinkQualityMeasurementsChoiceEGPRSBEPLinkQualityMeasurementsGRNTIExtensionChoiceGRNTIExtensionExtendedChannelRequestDescriptionChoiceExtendedChannelRequestDescriptionEARLYTBFESTABLISHMENTChoiceEARLYTBFESTABLISHMENTEGPRSTimeslotLinkQualityMeasurementsType2Value(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -2392,12 +2545,18 @@ func decodePacketResourceRequestMessageContentEGPRSBEPLinkQualityMeasurementsCho
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -2408,8 +2567,9 @@ func decodePacketResourceRequestMessageContentEGPRSBEPLinkQualityMeasurementsCho
 	v, err := decodePacketResourceRequestMessageContentEGPRSBEPLinkQualityMeasurementsChoiceEGPRSBEPLinkQualityMeasurementsGRNTIExtensionChoiceGRNTIExtensionExtendedChannelRequestDescriptionChoiceExtendedChannelRequestDescriptionEARLYTBFESTABLISHMENTChoiceEARLYTBFESTABLISHMENTLowAccessPrioritySignallingChoiceLowAccessPrioritySignallingDownlinkETFIChoiceDownlinkETFIDownlinkETFIValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -2529,6 +2689,9 @@ func decodePacketResourceRequestMessageContentEGPRSBEPLinkQualityMeasurementsCho
 				result.AltUnlabeled = &kept
 			} else {
 				failures.Track(err)
+				if runtime.IsLimitError(err) {
+					return result, failures.Keep(r, err)
+				}
 				discardReader(candidate)
 				truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 			}
@@ -2551,6 +2714,9 @@ func decodePacketResourceRequestMessageContentEGPRSBEPLinkQualityMeasurementsCho
 			result.NoString = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -2572,6 +2738,9 @@ func decodePacketResourceRequestMessageContentEGPRSBEPLinkQualityMeasurementsCho
 			result.DownlinkETFI = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -2719,6 +2888,9 @@ func decodePacketResourceRequestMessageContentEGPRSBEPLinkQualityMeasurementsCho
 				result.AltUnlabeled = &kept
 			} else {
 				failures.Track(err)
+				if runtime.IsLimitError(err) {
+					return result, failures.Keep(r, err)
+				}
 				discardReader(candidate)
 				truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 			}
@@ -2741,6 +2913,9 @@ func decodePacketResourceRequestMessageContentEGPRSBEPLinkQualityMeasurementsCho
 			result.NoString = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -2762,6 +2937,9 @@ func decodePacketResourceRequestMessageContentEGPRSBEPLinkQualityMeasurementsCho
 			result.LowAccessPrioritySignalling = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -2935,6 +3113,9 @@ func decodePacketResourceRequestMessageContentEGPRSBEPLinkQualityMeasurementsCho
 				result.AltUnlabeled = &kept
 			} else {
 				failures.Track(err)
+				if runtime.IsLimitError(err) {
+					return result, failures.Keep(r, err)
+				}
 				discardReader(candidate)
 				truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 			}
@@ -2957,6 +3138,9 @@ func decodePacketResourceRequestMessageContentEGPRSBEPLinkQualityMeasurementsCho
 			result.NoString = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -2978,6 +3162,9 @@ func decodePacketResourceRequestMessageContentEGPRSBEPLinkQualityMeasurementsCho
 			result.EARLYTBFESTABLISHMENT = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -3125,6 +3312,9 @@ func decodePacketResourceRequestMessageContentEGPRSBEPLinkQualityMeasurementsCho
 				result.AltUnlabeled = &kept
 			} else {
 				failures.Track(err)
+				if runtime.IsLimitError(err) {
+					return result, failures.Keep(r, err)
+				}
 				discardReader(candidate)
 				truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 			}
@@ -3147,6 +3337,9 @@ func decodePacketResourceRequestMessageContentEGPRSBEPLinkQualityMeasurementsCho
 			result.NoString = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -3168,6 +3361,9 @@ func decodePacketResourceRequestMessageContentEGPRSBEPLinkQualityMeasurementsCho
 			result.ExtendedChannelRequestDescription = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -3328,6 +3524,9 @@ func decodePacketResourceRequestMessageContentEGPRSBEPLinkQualityMeasurementsCho
 				result.AltUnlabeled = &kept
 			} else {
 				failures.Track(err)
+				if runtime.IsLimitError(err) {
+					return result, failures.Keep(r, err)
+				}
 				discardReader(candidate)
 				truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 			}
@@ -3350,6 +3549,9 @@ func decodePacketResourceRequestMessageContentEGPRSBEPLinkQualityMeasurementsCho
 			result.NoString = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -3371,6 +3573,9 @@ func decodePacketResourceRequestMessageContentEGPRSBEPLinkQualityMeasurementsCho
 			result.GRNTIExtension = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -3570,6 +3775,9 @@ func decodePacketResourceRequestMessageContentEGPRSBEPLinkQualityMeasurementsCho
 				result.AltUnlabeled = &kept
 			} else {
 				failures.Track(err)
+				if runtime.IsLimitError(err) {
+					return result, failures.Keep(r, err)
+				}
 				discardReader(candidate)
 				truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 			}
@@ -3592,6 +3800,9 @@ func decodePacketResourceRequestMessageContentEGPRSBEPLinkQualityMeasurementsCho
 			result.NoString = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -3613,6 +3824,9 @@ func decodePacketResourceRequestMessageContentEGPRSBEPLinkQualityMeasurementsCho
 			result.EGPRSBEPLinkQualityMeasurements = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -4019,19 +4233,20 @@ func decodePacketResourceRequestMessageContentBytes(data []byte, collector *runt
 		return runtime.Decoded[PacketResourceRequestMessageContent]{}, err
 	}
 	r.SetZeroExtension(false)
-	before := r.Wire()
 	start := r.Fork()
 	v, err := decodePacketResourceRequestMessageContent(r)
 	if err != nil {
 		return runtime.Decoded[PacketResourceRequestMessageContent]{}, err
 	}
-	wire, err := valueWire(r, start, before, true)
+	wire, err := valueWire(r, start, runtime.WireInfo{}, false)
 	if err != nil {
 		return runtime.Decoded[PacketResourceRequestMessageContent]{}, err
 	}
 	consumed := wire.BitsConsumed
 	tail := runtime.TrailingBits(data, consumed)
-	v.Wire = runtime.Seal(v, data, consumed, tail, wire)
+	wire.TransmittedBits = runtime.InputBits(data)
+	wire.Tail = descriptorTail(tail)
+	v.Wire = wire
 	return runtime.Decoded[PacketResourceRequestMessageContent]{Value: v, BitsConsumed: consumed, Tail: tail}, nil
 }
 
@@ -4191,7 +4406,7 @@ func descriptorDecodePacketResourceRequestMessageContentFrom(r *runtime.Reader) 
 		return runtime.Decoded[PacketResourceRequestMessageContent]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[PacketResourceRequestMessageContent]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[PacketResourceRequestMessageContent]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodePacketResourceRequestMessageContent(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapPacketResourceRequestMessageContent(value)
@@ -4213,6 +4428,12 @@ func descriptorCanonicalAtLengthPacketResourceRequestMessageContent(value any, o
 		return nil, descriptorTypeError("canonical", "Packet Resource Request message content", descriptorSourcePacketResourceRequestMessageContent)
 	}
 	return EncodePacketResourceRequestMessageContentCanonicalAtLength(v, octets)
+}
+
+// Decoded.Tail is caller-owned. Replay uses the independent tail in Wire.
+func descriptorTail(tail runtime.BitString) runtime.BitString {
+	tail.Bytes = append([]byte(nil), tail.Bytes...)
+	return tail
 }
 
 //go:noinline

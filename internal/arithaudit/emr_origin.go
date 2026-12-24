@@ -230,7 +230,7 @@ var emrOriginFunctions = map[string]string{
 	}
 	consumed := r.Position() - 14
 	tail := runtime.TrailingBits(data, consumed)
-	v.Wire = runtime.Seal(v, data, consumed, tail, r.Wire())
+	v.Wire = r.Seal(data, consumed, tail)
 	return runtime.Decoded[PACKETENHANCEDMEASUREMENTREPORTMessageContent]{Value: v, BitsConsumed: consumed, Tail: tail}, nil
 }`,
 	"emrContentReader": `func emrContentReader(data []byte, bits int, c *runtime.Collector) (*runtime.Reader, error) {

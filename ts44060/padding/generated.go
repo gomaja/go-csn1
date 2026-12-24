@@ -212,8 +212,7 @@ func decodePaddingBitsIgnoreChoiceIgnore(r *runtime.Reader) (PaddingBitsIgnoreCh
 		return PaddingBitsIgnoreChoiceIgnore{Alternative: PaddingBitsIgnoreChoiceIgnoreAlternativeKnown, Known: &known}, nil
 	}
 	failures.Track(err)
-	if !runtime.IsRegionSyntaxError(err) && !runtime.IsReservedAlternative(err) {
-		discardReader(candidate)
+	if runtime.IsLimitError(err) || !runtime.IsRegionSyntaxError(err) && !runtime.IsReservedAlternative(err) {
 		return PaddingBitsIgnoreChoiceIgnore{}, failures.Keep(r, err)
 	}
 	discardReader(candidate)
@@ -221,7 +220,6 @@ func decodePaddingBitsIgnoreChoiceIgnore(r *runtime.Reader) (PaddingBitsIgnoreCh
 	ignored, err := decodePaddingBitsIgnoreChoiceIgnoreIgnoredContent(candidate)
 	if err != nil {
 		failures.Track(err)
-		discardReader(candidate)
 		return PaddingBitsIgnoreChoiceIgnore{}, failures.Keep(r, err)
 	}
 	r.Commit(candidate)
@@ -301,6 +299,9 @@ func decodePaddingBitsIgnoreChoice(r *runtime.Reader) (PaddingBitsIgnoreChoice, 
 				result.AltUnlabeled = &kept
 			} else {
 				failures.Track(err)
+				if runtime.IsLimitError(err) {
+					return result, failures.Keep(r, err)
+				}
 				discardReader(candidate)
 				truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 			}
@@ -323,6 +324,9 @@ func decodePaddingBitsIgnoreChoice(r *runtime.Reader) (PaddingBitsIgnoreChoice, 
 			result.Ignore = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -455,7 +459,7 @@ func decodePaddingBitsBytes(data []byte, collector *runtime.Collector) (runtime.
 		return runtime.Decoded[PaddingBits]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[PaddingBits]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -580,7 +584,7 @@ func descriptorDecodePaddingBitsFrom(r *runtime.Reader) (any, error) {
 		return runtime.Decoded[PaddingBits]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[PaddingBits]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[PaddingBits]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodePaddingBits(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapPaddingBits(value)
@@ -602,6 +606,12 @@ func descriptorCanonicalAtLengthPaddingBits(value any, octets int) ([]byte, erro
 		return nil, descriptorTypeError("canonical", "padding bits", descriptorSourcePaddingBits)
 	}
 	return EncodePaddingBitsCanonicalAtLength(v, octets)
+}
+
+// Decoded.Tail is caller-owned. Replay uses the independent tail in Wire.
+func descriptorTail(tail runtime.BitString) runtime.BitString {
+	tail.Bytes = append([]byte(nil), tail.Bytes...)
+	return tail
 }
 
 //go:noinline

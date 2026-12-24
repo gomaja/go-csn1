@@ -93,12 +93,18 @@ func decodeEUTRANCSGMeasurementReportIEPLMNIDSelector(r *runtime.Reader) (*PLMNI
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -109,8 +115,9 @@ func decodeEUTRANCSGMeasurementReportIEPLMNIDSelector(r *runtime.Reader) (*PLMNI
 	v, err := decodeEUTRANCSGMeasurementReportIEPLMNIDValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -437,7 +444,7 @@ func decodeEUTRANCSGMeasurementReportIEBytes(data []byte) (runtime.Decoded[EUTRA
 		return runtime.Decoded[EUTRANCSGMeasurementReportIE]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[EUTRANCSGMeasurementReportIE]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -528,7 +535,7 @@ func decodePLMNIDStructBytes(data []byte) (runtime.Decoded[PLMNIDStruct], error)
 		return runtime.Decoded[PLMNIDStruct]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[PLMNIDStruct]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -653,7 +660,7 @@ func descriptorDecodeEUTRANCSGMeasurementReportIEFrom(r *runtime.Reader) (any, e
 		return runtime.Decoded[EUTRANCSGMeasurementReportIE]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[EUTRANCSGMeasurementReportIE]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[EUTRANCSGMeasurementReportIE]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeEUTRANCSGMeasurementReportIE(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapEUTRANCSGMeasurementReportIE(value)
@@ -700,7 +707,7 @@ func descriptorDecodePLMNIDStructFrom(r *runtime.Reader) (any, error) {
 		return runtime.Decoded[PLMNIDStruct]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[PLMNIDStruct]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[PLMNIDStruct]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodePLMNIDStruct(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapPLMNIDStruct(value)
@@ -722,6 +729,12 @@ func descriptorCanonicalAtLengthPLMNIDStruct(value any, octets int) ([]byte, err
 		return nil, descriptorTypeError("canonical", "PLMN-ID struct", descriptorSourcePLMNIDStruct)
 	}
 	return EncodePLMNIDStructCanonicalAtLength(v, octets)
+}
+
+// Decoded.Tail is caller-owned. Replay uses the independent tail in Wire.
+func descriptorTail(tail runtime.BitString) runtime.BitString {
+	tail.Bytes = append([]byte(nil), tail.Bytes...)
+	return tail
 }
 
 //go:noinline

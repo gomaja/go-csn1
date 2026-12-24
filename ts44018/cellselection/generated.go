@@ -736,6 +736,9 @@ func decodeCellSelectionIndicatorAfterReleaseOfAllTCHAndSDCCHValuePartGSMDescrip
 			result.GSMDescription = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -757,6 +760,9 @@ func decodeCellSelectionIndicatorAfterReleaseOfAllTCHAndSDCCHValuePartGSMDescrip
 			result.UTRANFDDDescription = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -778,6 +784,9 @@ func decodeCellSelectionIndicatorAfterReleaseOfAllTCHAndSDCCHValuePartGSMDescrip
 			result.UTRANTDDDescription = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -799,6 +808,9 @@ func decodeCellSelectionIndicatorAfterReleaseOfAllTCHAndSDCCHValuePartGSMDescrip
 			result.EUTRANDescription = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -1060,12 +1072,18 @@ func decodeUTRANFDDDescriptionStructBandwidthFDDSelector(r *runtime.Reader) (*ui
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1076,8 +1094,9 @@ func decodeUTRANFDDDescriptionStructBandwidthFDDSelector(r *runtime.Reader) (*ui
 	v, err := decodeUTRANFDDDescriptionStructBandwidthFDDValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1268,12 +1287,18 @@ func decodeUTRANFDDDescriptionStructFDDIndic0GroupSelector(r *runtime.Reader) (*
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1284,8 +1309,9 @@ func decodeUTRANFDDDescriptionStructFDDIndic0GroupSelector(r *runtime.Reader) (*
 	v, err := decodeUTRANFDDDescriptionStructFDDIndic0Group(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1395,12 +1421,18 @@ func decodeUTRANTDDDescriptionStructBandwidthTDDSelector(r *runtime.Reader) (*ui
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1411,8 +1443,9 @@ func decodeUTRANTDDDescriptionStructBandwidthTDDSelector(r *runtime.Reader) (*ui
 	v, err := decodeUTRANTDDDescriptionStructBandwidthTDDValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1603,12 +1636,18 @@ func decodeUTRANTDDDescriptionStructTDDIndic0GroupSelector(r *runtime.Reader) (*
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1619,8 +1658,9 @@ func decodeUTRANTDDDescriptionStructTDDIndic0GroupSelector(r *runtime.Reader) (*
 	v, err := decodeUTRANTDDDescriptionStructTDDIndic0Group(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1762,12 +1802,18 @@ func decodeEUTRANDescriptionStructMeasurementBandwidthSelector(r *runtime.Reader
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1778,8 +1824,9 @@ func decodeEUTRANDescriptionStructMeasurementBandwidthSelector(r *runtime.Reader
 	v, err := decodeEUTRANDescriptionStructMeasurementBandwidthValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1811,12 +1858,18 @@ func decodeEUTRANDescriptionStructNotAllowedCellsSelector(r *runtime.Reader) (*i
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1827,8 +1880,9 @@ func decodeEUTRANDescriptionStructNotAllowedCellsSelector(r *runtime.Reader) (*i
 	v, err := decodeEUTRANDescriptionStructNotAllowedCellsValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1877,12 +1931,18 @@ func decodeEUTRANDescriptionStructTARGETPCIDSelector(r *runtime.Reader) (*uint16
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1893,8 +1953,9 @@ func decodeEUTRANDescriptionStructTARGETPCIDSelector(r *runtime.Reader) (*uint16
 	v, err := decodeEUTRANDescriptionStructTARGETPCIDValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -2037,7 +2098,7 @@ func decodeCellSelectionIndicatorAfterReleaseOfAllTCHAndSDCCHValuePartBytes(data
 		return runtime.Decoded[CellSelectionIndicatorAfterReleaseOfAllTCHAndSDCCHValuePart]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[CellSelectionIndicatorAfterReleaseOfAllTCHAndSDCCHValuePart]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -2135,7 +2196,7 @@ func decodeGSMDescriptionStructBytes(data []byte) (runtime.Decoded[GSMDescriptio
 		return runtime.Decoded[GSMDescriptionStruct]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[GSMDescriptionStruct]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -2227,7 +2288,7 @@ func decodeUTRANFDDDescriptionStructBytes(data []byte) (runtime.Decoded[UTRANFDD
 		return runtime.Decoded[UTRANFDDDescriptionStruct]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[UTRANFDDDescriptionStruct]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -2319,7 +2380,7 @@ func decodeUTRANTDDDescriptionStructBytes(data []byte) (runtime.Decoded[UTRANTDD
 		return runtime.Decoded[UTRANTDDDescriptionStruct]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[UTRANTDDDescriptionStruct]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -2411,7 +2472,7 @@ func decodeEUTRANDescriptionStructBytes(data []byte, collector *runtime.Collecto
 		return runtime.Decoded[EUTRANDescriptionStruct]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[EUTRANDescriptionStruct]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -2549,7 +2610,7 @@ func descriptorDecodeCellSelectionIndicatorAfterReleaseOfAllTCHAndSDCCHValuePart
 		return runtime.Decoded[CellSelectionIndicatorAfterReleaseOfAllTCHAndSDCCHValuePart]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[CellSelectionIndicatorAfterReleaseOfAllTCHAndSDCCHValuePart]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[CellSelectionIndicatorAfterReleaseOfAllTCHAndSDCCHValuePart]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeCellSelectionIndicatorAfterReleaseOfAllTCHAndSDCCHValuePart(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapCellSelectionIndicatorAfterReleaseOfAllTCHAndSDCCHValuePart(value)
@@ -2602,7 +2663,7 @@ func descriptorDecodeGSMDescriptionStructFrom(r *runtime.Reader) (any, error) {
 		return runtime.Decoded[GSMDescriptionStruct]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[GSMDescriptionStruct]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[GSMDescriptionStruct]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeGSMDescriptionStruct(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapGSMDescriptionStruct(value)
@@ -2655,7 +2716,7 @@ func descriptorDecodeUTRANFDDDescriptionStructFrom(r *runtime.Reader) (any, erro
 		return runtime.Decoded[UTRANFDDDescriptionStruct]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[UTRANFDDDescriptionStruct]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[UTRANFDDDescriptionStruct]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeUTRANFDDDescriptionStruct(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapUTRANFDDDescriptionStruct(value)
@@ -2708,7 +2769,7 @@ func descriptorDecodeUTRANTDDDescriptionStructFrom(r *runtime.Reader) (any, erro
 		return runtime.Decoded[UTRANTDDDescriptionStruct]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[UTRANTDDDescriptionStruct]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[UTRANTDDDescriptionStruct]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeUTRANTDDDescriptionStruct(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapUTRANTDDDescriptionStruct(value)
@@ -2769,7 +2830,7 @@ func descriptorDecodeEUTRANDescriptionStructFrom(r *runtime.Reader) (any, error)
 		return runtime.Decoded[EUTRANDescriptionStruct]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[EUTRANDescriptionStruct]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[EUTRANDescriptionStruct]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeEUTRANDescriptionStruct(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapEUTRANDescriptionStruct(value)
@@ -2791,6 +2852,12 @@ func descriptorCanonicalAtLengthEUTRANDescriptionStruct(value any, octets int) (
 		return nil, descriptorTypeError("canonical", "E-UTRAN Description struct", descriptorSourceEUTRANDescriptionStruct)
 	}
 	return EncodeEUTRANDescriptionStructCanonicalAtLength(v, octets)
+}
+
+// Decoded.Tail is caller-owned. Replay uses the independent tail in Wire.
+func descriptorTail(tail runtime.BitString) runtime.BitString {
+	tail.Bytes = append([]byte(nil), tail.Bytes...)
+	return tail
 }
 
 //go:noinline

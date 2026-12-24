@@ -3,6 +3,7 @@ package registry_test
 import (
 	"bufio"
 	"bytes"
+	"cmp"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -286,7 +287,7 @@ func decodeGERANRecord(name, typ string, wire []byte) geranResult {
 			out.bits, out.tail = d.BitsConsumed, d.Tail.BitLength
 			out.encoded, out.err = uecapability.EncodeGERANCS(d.Value)
 			out.canonicalErr = checkCanonical(d.Value, uecapability.EncodeGERANCSCanonical, uecapability.DecodeGERANCS)
-			out.canonicalReservation = classmark2SenderReservation(d.Value.Classmark2)
+			out.canonicalReservation = cmp.Or(classmark2SenderReservation(d.Value.Classmark2), classmark3SenderRefusal(d.Value.Classmark3))
 		}
 	case strings.HasSuffix(name, "geran-ps.jsonl"):
 		d, err := uecapability.DecodeGERANPS(wire)
@@ -313,6 +314,7 @@ func decodeGERANRecord(name, typ string, wire []byte) geranResult {
 			out.bits, out.tail = d.BitsConsumed, d.Tail.BitLength
 			out.encoded, out.err = classmark.EncodeClassmark3ValuePart(d.Value)
 			out.canonicalErr = checkCanonical(d.Value, classmark.EncodeClassmark3ValuePartCanonical, classmark.DecodeClassmark3ValuePart)
+			out.canonicalReservation = classmark3SenderRefusal(d.Value)
 		}
 	case strings.Contains(typ, "REJECT") || strings.Contains(typ, "IAR Rest"):
 		d, err := restoctets.DecodeIARRestOctets(wire)
@@ -405,6 +407,15 @@ func classmark2SenderReservation(v classmark.Classmark2ValuePart) string {
 	}
 	if v.RFPowerCapability == 5 || v.RFPowerCapability == 6 {
 		return "value reserved by source table: TS 24.008 table 10.5.6a RF Power Capability"
+	}
+	return ""
+}
+
+// TS 24.008 V20.2.0 §10.5.1.7 requires a matching base class when
+// the sender includes a DTM GPRS High Multi Slot Class.
+func classmark3SenderRefusal(v classmark.Classmark3ValuePart) string {
+	if v.DTMGPRSHighMultiSlotClassGroup != nil && v.DTMGPRSMultiSlotClassGroup == nil {
+		return "DTM multislot class requires a base class"
 	}
 	return ""
 }

@@ -280,12 +280,18 @@ func decodeAdditionalPFCsStructNPMTransferTimeSelector(r *runtime.Reader) (*uint
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -296,8 +302,9 @@ func decodeAdditionalPFCsStructNPMTransferTimeSelector(r *runtime.Reader) (*uint
 	v, err := decodeAdditionalPFCsStructNPMTransferTimeValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -515,12 +522,18 @@ func decodeDownlinkTBFAssignmentStructEGPRSWindowSizeSelector(r *runtime.Reader)
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -531,8 +544,9 @@ func decodeDownlinkTBFAssignmentStructEGPRSWindowSizeSelector(r *runtime.Reader)
 	v, err := decodeDownlinkTBFAssignmentStructEGPRSWindowSizeValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -668,12 +682,18 @@ func decodeMultipleDownlinkTBFAssignmentStructUplinkControlTimeslotSelector(r *r
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -684,8 +704,9 @@ func decodeMultipleDownlinkTBFAssignmentStructUplinkControlTimeslotSelector(r *r
 	v, err := decodeMultipleDownlinkTBFAssignmentStructUplinkControlTimeslotValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -952,12 +973,18 @@ func decodeRLCEntityStructEGPRSWindowSizeSelector(r *runtime.Reader) (*ies.EGPRS
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -968,8 +995,9 @@ func decodeRLCEntityStructEGPRSWindowSizeSelector(r *runtime.Reader) (*ies.EGPRS
 	v, err := decodeRLCEntityStructEGPRSWindowSizeValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1293,12 +1321,18 @@ func decodeRRPacketDownlinkAssignmentValuePartP0GroupSelector(r *runtime.Reader)
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1309,8 +1343,9 @@ func decodeRRPacketDownlinkAssignmentValuePartP0GroupSelector(r *runtime.Reader)
 	v, err := decodeRRPacketDownlinkAssignmentValuePartP0Group(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1342,12 +1377,18 @@ func decodeRRPacketDownlinkAssignmentValuePartPowerControlParametersSelector(r *
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1358,8 +1399,9 @@ func decodeRRPacketDownlinkAssignmentValuePartPowerControlParametersSelector(r *
 	v, err := decodeRRPacketDownlinkAssignmentValuePartPowerControlParametersValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1408,12 +1450,18 @@ func decodeRRPacketDownlinkAssignmentValuePartDOWNLINKTFIASSIGNMENTSelector(r *r
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1424,8 +1472,9 @@ func decodeRRPacketDownlinkAssignmentValuePartDOWNLINKTFIASSIGNMENTSelector(r *r
 	v, err := decodeRRPacketDownlinkAssignmentValuePartDOWNLINKTFIASSIGNMENTValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1546,12 +1595,18 @@ func decodeRRPacketDownlinkAssignmentValuePartEGPRSWindowSizeChoiceEGPRSWindowSi
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1562,8 +1617,9 @@ func decodeRRPacketDownlinkAssignmentValuePartEGPRSWindowSizeChoiceEGPRSWindowSi
 	v, err := decodeRRPacketDownlinkAssignmentValuePartEGPRSWindowSizeChoiceEGPRSWindowSizeEGPRSWindowSizeGroup(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1612,12 +1668,18 @@ func decodeRRPacketDownlinkAssignmentValuePartEGPRSWindowSizeChoiceEGPRSWindowSi
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1628,8 +1690,9 @@ func decodeRRPacketDownlinkAssignmentValuePartEGPRSWindowSizeChoiceEGPRSWindowSi
 	v, err := decodeRRPacketDownlinkAssignmentValuePartEGPRSWindowSizeChoiceEGPRSWindowSizePacketExtendedTimingAdvanceValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1960,12 +2023,18 @@ func decodeRRPacketDownlinkAssignmentValuePartEGPRSWindowSizeChoiceEGPRSWindowSi
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1976,8 +2045,9 @@ func decodeRRPacketDownlinkAssignmentValuePartEGPRSWindowSizeChoiceEGPRSWindowSi
 	v, err := decodeRRPacketDownlinkAssignmentValuePartEGPRSWindowSizeChoiceEGPRSWindowSizeMultipleDownlinkTBFAssignmentChoiceMultipleDownlinkTBFAssignmentFANRChoiceFANRNPMTransferTimeGroupListEntryNPMTransferTimeValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -2491,12 +2561,18 @@ func decodeRRPacketDownlinkAssignmentValuePartEGPRSWindowSizeChoiceEGPRSWindowSi
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -2507,8 +2583,9 @@ func decodeRRPacketDownlinkAssignmentValuePartEGPRSWindowSizeChoiceEGPRSWindowSi
 	v, err := decodeRRPacketDownlinkAssignmentValuePartEGPRSWindowSizeChoiceEGPRSWindowSizeMultipleDownlinkTBFAssignmentChoiceMultipleDownlinkTBFAssignmentFANRChoiceFANRMeasurementControlEUTRANChoiceMeasurementControlEUTRANMeasurementControlEUTRANGroupListValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -2819,12 +2896,18 @@ func decodeRRPacketDownlinkAssignmentValuePartEGPRSWindowSizeChoiceEGPRSWindowSi
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -2835,8 +2918,9 @@ func decodeRRPacketDownlinkAssignmentValuePartEGPRSWindowSizeChoiceEGPRSWindowSi
 	v, err := decodeRRPacketDownlinkAssignmentValuePartEGPRSWindowSizeChoiceEGPRSWindowSizeMultipleDownlinkTBFAssignmentChoiceMultipleDownlinkTBFAssignmentFANRChoiceFANRMeasurementControlEUTRANChoiceMeasurementControlEUTRANMeasurementControlUTRANGroupListValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -2946,12 +3030,18 @@ func decodeRRPacketDownlinkAssignmentValuePartEGPRSWindowSizeChoiceEGPRSWindowSi
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -2962,8 +3052,9 @@ func decodeRRPacketDownlinkAssignmentValuePartEGPRSWindowSizeChoiceEGPRSWindowSi
 	v, err := decodeRRPacketDownlinkAssignmentValuePartEGPRSWindowSizeChoiceEGPRSWindowSizeMultipleDownlinkTBFAssignmentChoiceMultipleDownlinkTBFAssignmentFANRChoiceFANRMeasurementControlEUTRANChoiceMeasurementControlEUTRANRLCEntity2ChoiceRLCEntity2RLCEntity2GroupRLCEntity3Value(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -3035,12 +3126,18 @@ func decodeRRPacketDownlinkAssignmentValuePartEGPRSWindowSizeChoiceEGPRSWindowSi
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -3051,8 +3148,9 @@ func decodeRRPacketDownlinkAssignmentValuePartEGPRSWindowSizeChoiceEGPRSWindowSi
 	v, err := decodeRRPacketDownlinkAssignmentValuePartEGPRSWindowSizeChoiceEGPRSWindowSizeMultipleDownlinkTBFAssignmentChoiceMultipleDownlinkTBFAssignmentFANRChoiceFANRMeasurementControlEUTRANChoiceMeasurementControlEUTRANRLCEntity2ChoiceRLCEntity2RLCEntity2Group(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -3578,6 +3676,9 @@ func decodeRRPacketDownlinkAssignmentValuePartEGPRSWindowSizeChoiceEGPRSWindowSi
 				result.AltUnlabeled = &kept
 			} else {
 				failures.Track(err)
+				if runtime.IsLimitError(err) {
+					return result, failures.Keep(r, err)
+				}
 				discardReader(candidate)
 				truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 			}
@@ -3600,6 +3701,9 @@ func decodeRRPacketDownlinkAssignmentValuePartEGPRSWindowSizeChoiceEGPRSWindowSi
 			result.NoString = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -3621,6 +3725,9 @@ func decodeRRPacketDownlinkAssignmentValuePartEGPRSWindowSizeChoiceEGPRSWindowSi
 			result.EMSRAdditionalPFCs1 = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -3757,6 +3864,9 @@ func decodeRRPacketDownlinkAssignmentValuePartEGPRSWindowSizeChoiceEGPRSWindowSi
 				result.AltUnlabeled = &kept
 			} else {
 				failures.Track(err)
+				if runtime.IsLimitError(err) {
+					return result, failures.Keep(r, err)
+				}
 				if runtime.IsReservedAlternative(err) {
 					reservedErr = err
 				}
@@ -3782,6 +3892,9 @@ func decodeRRPacketDownlinkAssignmentValuePartEGPRSWindowSizeChoiceEGPRSWindowSi
 			result.NoString = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			if runtime.IsReservedAlternative(err) {
 				reservedErr = err
 			}
@@ -3806,6 +3919,9 @@ func decodeRRPacketDownlinkAssignmentValuePartEGPRSWindowSizeChoiceEGPRSWindowSi
 			result.RLCEntity2 = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			if runtime.IsReservedAlternative(err) {
 				reservedErr = err
 			}
@@ -3961,6 +4077,9 @@ func decodeRRPacketDownlinkAssignmentValuePartEGPRSWindowSizeChoiceEGPRSWindowSi
 				result.AltUnlabeled = &kept
 			} else {
 				failures.Track(err)
+				if runtime.IsLimitError(err) {
+					return result, failures.Keep(r, err)
+				}
 				if runtime.IsReservedAlternative(err) {
 					reservedErr = err
 				}
@@ -3986,6 +4105,9 @@ func decodeRRPacketDownlinkAssignmentValuePartEGPRSWindowSizeChoiceEGPRSWindowSi
 			result.NoString = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			if runtime.IsReservedAlternative(err) {
 				reservedErr = err
 			}
@@ -4010,6 +4132,9 @@ func decodeRRPacketDownlinkAssignmentValuePartEGPRSWindowSizeChoiceEGPRSWindowSi
 			result.MeasurementControlEUTRAN = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			if runtime.IsReservedAlternative(err) {
 				reservedErr = err
 			}
@@ -4178,6 +4303,9 @@ func decodeRRPacketDownlinkAssignmentValuePartEGPRSWindowSizeChoiceEGPRSWindowSi
 				result.AltUnlabeled = &kept
 			} else {
 				failures.Track(err)
+				if runtime.IsLimitError(err) {
+					return result, failures.Keep(r, err)
+				}
 				if runtime.IsReservedAlternative(err) {
 					reservedErr = err
 				}
@@ -4203,6 +4331,9 @@ func decodeRRPacketDownlinkAssignmentValuePartEGPRSWindowSizeChoiceEGPRSWindowSi
 			result.NoString = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			if runtime.IsReservedAlternative(err) {
 				reservedErr = err
 			}
@@ -4227,6 +4358,9 @@ func decodeRRPacketDownlinkAssignmentValuePartEGPRSWindowSizeChoiceEGPRSWindowSi
 			result.FANR = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			if runtime.IsReservedAlternative(err) {
 				reservedErr = err
 			}
@@ -4369,6 +4503,9 @@ func decodeRRPacketDownlinkAssignmentValuePartEGPRSWindowSizeChoiceEGPRSWindowSi
 				result.AltUnlabeled = &kept
 			} else {
 				failures.Track(err)
+				if runtime.IsLimitError(err) {
+					return result, failures.Keep(r, err)
+				}
 				if runtime.IsReservedAlternative(err) {
 					reservedErr = err
 				}
@@ -4394,6 +4531,9 @@ func decodeRRPacketDownlinkAssignmentValuePartEGPRSWindowSizeChoiceEGPRSWindowSi
 			result.NoString = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			if runtime.IsReservedAlternative(err) {
 				reservedErr = err
 			}
@@ -4418,6 +4558,9 @@ func decodeRRPacketDownlinkAssignmentValuePartEGPRSWindowSizeChoiceEGPRSWindowSi
 			result.MultipleDownlinkTBFAssignment = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			if runtime.IsReservedAlternative(err) {
 				reservedErr = err
 			}
@@ -4563,6 +4706,9 @@ func decodeRRPacketDownlinkAssignmentValuePartEGPRSWindowSizeChoice(r *runtime.R
 				result.AltUnlabeled = &kept
 			} else {
 				failures.Track(err)
+				if runtime.IsLimitError(err) {
+					return result, failures.Keep(r, err)
+				}
 				if runtime.IsReservedAlternative(err) {
 					reservedErr = err
 				}
@@ -4588,6 +4734,9 @@ func decodeRRPacketDownlinkAssignmentValuePartEGPRSWindowSizeChoice(r *runtime.R
 			result.EGPRSWindowSize = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			if runtime.IsReservedAlternative(err) {
 				reservedErr = err
 			}
@@ -4814,7 +4963,7 @@ func decodeAdditionalPFCsStructBytes(data []byte) (runtime.Decoded[AdditionalPFC
 		return runtime.Decoded[AdditionalPFCsStruct]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[AdditionalPFCsStruct]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -4907,7 +5056,7 @@ func decodeDownlinkTBFAssignmentStructBytes(data []byte, collector *runtime.Coll
 		return runtime.Decoded[DownlinkTBFAssignmentStruct]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[DownlinkTBFAssignmentStruct]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -4999,7 +5148,7 @@ func decodeMultipleDownlinkTBFAssignmentStructBytes(data []byte, collector *runt
 		return runtime.Decoded[MultipleDownlinkTBFAssignmentStruct]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[MultipleDownlinkTBFAssignmentStruct]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -5091,7 +5240,7 @@ func decodeRLCEntityStructBytes(data []byte, collector *runtime.Collector) (runt
 		return runtime.Decoded[RLCEntityStruct]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[RLCEntityStruct]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -5183,7 +5332,7 @@ func decodeRRPacketDownlinkAssignmentValuePartBytes(data []byte, collector *runt
 		return runtime.Decoded[RRPacketDownlinkAssignmentValuePart]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[RRPacketDownlinkAssignmentValuePart]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -5313,7 +5462,7 @@ func descriptorDecodeAdditionalPFCsStructFrom(r *runtime.Reader) (any, error) {
 		return runtime.Decoded[AdditionalPFCsStruct]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[AdditionalPFCsStruct]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[AdditionalPFCsStruct]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeAdditionalPFCsStruct(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapAdditionalPFCsStruct(value)
@@ -5374,7 +5523,7 @@ func descriptorDecodeDownlinkTBFAssignmentStructFrom(r *runtime.Reader) (any, er
 		return runtime.Decoded[DownlinkTBFAssignmentStruct]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[DownlinkTBFAssignmentStruct]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[DownlinkTBFAssignmentStruct]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeDownlinkTBFAssignmentStruct(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapDownlinkTBFAssignmentStruct(value)
@@ -5435,7 +5584,7 @@ func descriptorDecodeMultipleDownlinkTBFAssignmentStructFrom(r *runtime.Reader) 
 		return runtime.Decoded[MultipleDownlinkTBFAssignmentStruct]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[MultipleDownlinkTBFAssignmentStruct]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[MultipleDownlinkTBFAssignmentStruct]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeMultipleDownlinkTBFAssignmentStruct(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapMultipleDownlinkTBFAssignmentStruct(value)
@@ -5490,7 +5639,7 @@ func descriptorDecodeRLCEntityStructFrom(r *runtime.Reader) (any, error) {
 		return runtime.Decoded[RLCEntityStruct]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[RLCEntityStruct]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[RLCEntityStruct]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeRLCEntityStruct(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapRLCEntityStruct(value)
@@ -5551,7 +5700,7 @@ func descriptorDecodeRRPacketDownlinkAssignmentValuePartFrom(r *runtime.Reader) 
 		return runtime.Decoded[RRPacketDownlinkAssignmentValuePart]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[RRPacketDownlinkAssignmentValuePart]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[RRPacketDownlinkAssignmentValuePart]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeRRPacketDownlinkAssignmentValuePart(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapRRPacketDownlinkAssignmentValuePart(value)
@@ -5573,6 +5722,12 @@ func descriptorCanonicalAtLengthRRPacketDownlinkAssignmentValuePart(value any, o
 		return nil, descriptorTypeError("canonical", "RR Packet Downlink Assignment value part", descriptorSourceRRPacketDownlinkAssignmentValuePart)
 	}
 	return EncodeRRPacketDownlinkAssignmentValuePartCanonicalAtLength(v, octets)
+}
+
+// Decoded.Tail is caller-owned. Replay uses the independent tail in Wire.
+func descriptorTail(tail runtime.BitString) runtime.BitString {
+	tail.Bytes = append([]byte(nil), tail.Bytes...)
+	return tail
 }
 
 //go:noinline

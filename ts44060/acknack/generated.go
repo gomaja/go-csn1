@@ -266,6 +266,9 @@ func decodeEGPRSAckNackDescriptionIEEGPRSAckNackDescriptionStructChoice(r *runti
 			result.EGPRSAckNackDescriptionStruct = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -287,6 +290,9 @@ func decodeEGPRSAckNackDescriptionIEEGPRSAckNackDescriptionStructChoice(r *runti
 			result.LengthL = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -613,12 +619,18 @@ func decodeEGPRSAckNackDescriptionStructCOMPRESSEDBITMAPLENGTHGroupSelector(r *r
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -629,8 +641,9 @@ func decodeEGPRSAckNackDescriptionStructCOMPRESSEDBITMAPLENGTHGroupSelector(r *r
 	v, err := decodeEGPRSAckNackDescriptionStructCOMPRESSEDBITMAPLENGTHGroup(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -834,7 +847,7 @@ func decodeEGPRSAckNackDescriptionIEBytes(data []byte) (runtime.Decoded[EGPRSAck
 		return runtime.Decoded[EGPRSAckNackDescriptionIE]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[EGPRSAckNackDescriptionIE]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -928,7 +941,7 @@ func decodeEGPRSAckNackDescriptionStructBytes(data []byte) (runtime.Decoded[EGPR
 		return runtime.Decoded[EGPRSAckNackDescriptionStruct]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[EGPRSAckNackDescriptionStruct]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -1055,7 +1068,7 @@ func descriptorDecodeEGPRSAckNackDescriptionIEFrom(r *runtime.Reader) (any, erro
 		return runtime.Decoded[EGPRSAckNackDescriptionIE]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[EGPRSAckNackDescriptionIE]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[EGPRSAckNackDescriptionIE]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeEGPRSAckNackDescriptionIE(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapEGPRSAckNackDescriptionIE(value)
@@ -1108,7 +1121,7 @@ func descriptorDecodeEGPRSAckNackDescriptionStructFrom(r *runtime.Reader) (any, 
 		return runtime.Decoded[EGPRSAckNackDescriptionStruct]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[EGPRSAckNackDescriptionStruct]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[EGPRSAckNackDescriptionStruct]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeEGPRSAckNackDescriptionStruct(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapEGPRSAckNackDescriptionStruct(value)
@@ -1130,6 +1143,12 @@ func descriptorCanonicalAtLengthEGPRSAckNackDescriptionStruct(value any, octets 
 		return nil, descriptorTypeError("canonical", "EGPRS Ack/Nack Description struct", descriptorSourceEGPRSAckNackDescriptionStruct)
 	}
 	return EncodeEGPRSAckNackDescriptionStructCanonicalAtLength(v, octets)
+}
+
+// Decoded.Tail is caller-owned. Replay uses the independent tail in Wire.
+func descriptorTail(tail runtime.BitString) runtime.BitString {
+	tail.Bytes = append([]byte(nil), tail.Bytes...)
+	return tail
 }
 
 //go:noinline

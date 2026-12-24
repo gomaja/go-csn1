@@ -699,6 +699,12 @@ func finiteReaderCheck(r *runtime.Reader, name string, source runtime.Source) er
 	return nil
 }
 
+// Decoded.Tail is caller-owned. Replay uses the independent tail in Wire.
+func descriptorTail(tail runtime.BitString) runtime.BitString {
+	tail.Bytes = append([]byte(nil), tail.Bytes...)
+	return tail
+}
+
 var finiteSourceGERANCS = runtime.Source{Standard: "TS 36.331", Version: "19.4.0", Clause: "UE-CapabilityRAT-ContainerList field descriptions"}
 
 func descriptorDecodeGERANCS(data []byte) (any, error) { return DecodeGERANCS(data) }
@@ -711,7 +717,7 @@ func descriptorDecodeGERANCSFrom(r *runtime.Reader) (any, error) {
 	if err != nil {
 		return runtime.Decoded[GERANCS]{}, err
 	}
-	return runtime.Decoded[GERANCS]{Value: v, BitsConsumed: r.Position() - start, Tail: v.Wire.Tail}, nil
+	return runtime.Decoded[GERANCS]{Value: v, BitsConsumed: r.Position() - start, Tail: descriptorTail(v.Wire.Tail)}, nil
 }
 func finiteUnwrapGERANCS(value any) (GERANCS, bool) {
 	switch v := value.(type) {
@@ -757,7 +763,7 @@ func descriptorDecodeGERANPSFrom(r *runtime.Reader) (any, error) {
 	if err != nil {
 		return runtime.Decoded[GERANPS]{}, err
 	}
-	return runtime.Decoded[GERANPS]{Value: v, BitsConsumed: r.Position() - start, Tail: v.Wire.Tail}, nil
+	return runtime.Decoded[GERANPS]{Value: v, BitsConsumed: r.Position() - start, Tail: descriptorTail(v.Wire.Tail)}, nil
 }
 func finiteUnwrapGERANPS(value any) (GERANPS, bool) {
 	switch v := value.(type) {

@@ -456,6 +456,9 @@ func decodePacketSIStatusMessageContentPSCSISUPPORTChoice(r *runtime.Reader) (Pa
 				result.AltUnlabeled = &kept
 			} else {
 				failures.Track(err)
+				if runtime.IsLimitError(err) {
+					return result, failures.Keep(r, err)
+				}
 				discardReader(candidate)
 				truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 			}
@@ -478,6 +481,9 @@ func decodePacketSIStatusMessageContentPSCSISUPPORTChoice(r *runtime.Reader) (Pa
 			result.NoString = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -499,6 +505,9 @@ func decodePacketSIStatusMessageContentPSCSISUPPORTChoice(r *runtime.Reader) (Pa
 			result.PSCSISUPPORT = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -1169,6 +1178,9 @@ func decodeSIMessageListStructSIMESSAGETYPEGroupListEntryMESSRECChoice(r *runtim
 			result.MESSREC = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -1190,6 +1202,9 @@ func decodeSIMessageListStructSIMESSAGETYPEGroupListEntryMESSRECChoice(r *runtim
 			result.AltUnlabeled = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -1211,6 +1226,9 @@ func decodeSIMessageListStructSIMESSAGETYPEGroupListEntryMESSRECChoice(r *runtim
 			result.SIXCOUNT = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -1232,6 +1250,9 @@ func decodeSIMessageListStructSIMESSAGETYPEGroupListEntryMESSRECChoice(r *runtim
 			result.SIXCHANGEMARK = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -1870,8 +1891,7 @@ func decodePacketServingCellSIMessageContentPAGEMODEGroupFallback(r *runtime.Rea
 		return PacketServingCellSIMessageContentPAGEMODEGroupFallback{Alternative: PacketServingCellSIMessageContentPAGEMODEGroupFallbackAlternativeKnown, Known: &known}, nil
 	}
 	failures.Track(err)
-	if !runtime.IsRegionSyntaxError(err) && !runtime.IsReservedAlternative(err) {
-		discardReader(candidate)
+	if runtime.IsLimitError(err) || !runtime.IsRegionSyntaxError(err) && !runtime.IsReservedAlternative(err) {
 		return PacketServingCellSIMessageContentPAGEMODEGroupFallback{}, failures.Keep(r, err)
 	}
 	discardReader(candidate)
@@ -1879,7 +1899,6 @@ func decodePacketServingCellSIMessageContentPAGEMODEGroupFallback(r *runtime.Rea
 	ignored, err := decodePacketServingCellSIMessageContentPAGEMODEGroupFallbackIgnoredContent(candidate)
 	if err != nil {
 		failures.Track(err)
-		discardReader(candidate)
 		return PacketServingCellSIMessageContentPAGEMODEGroupFallback{}, failures.Keep(r, err)
 	}
 	r.Commit(candidate)
@@ -2024,19 +2043,20 @@ func decodePacketSIStatusMessageContentBytes(data []byte, collector *runtime.Col
 		return runtime.Decoded[PacketSIStatusMessageContent]{}, err
 	}
 	r.SetZeroExtension(false)
-	before := r.Wire()
 	start := r.Fork()
 	v, err := decodePacketSIStatusMessageContent(r)
 	if err != nil {
 		return runtime.Decoded[PacketSIStatusMessageContent]{}, err
 	}
-	wire, err := valueWire(r, start, before, true)
+	wire, err := valueWire(r, start, runtime.WireInfo{}, false)
 	if err != nil {
 		return runtime.Decoded[PacketSIStatusMessageContent]{}, err
 	}
 	consumed := wire.BitsConsumed
 	tail := runtime.TrailingBits(data, consumed)
-	v.Wire = runtime.Seal(v, data, consumed, tail, wire)
+	wire.TransmittedBits = runtime.InputBits(data)
+	wire.Tail = descriptorTail(tail)
+	v.Wire = wire
 	return runtime.Decoded[PacketSIStatusMessageContent]{Value: v, BitsConsumed: consumed, Tail: tail}, nil
 }
 
@@ -2142,7 +2162,7 @@ func decodeSIMessageListStructBytes(data []byte) (runtime.Decoded[SIMessageListS
 		return runtime.Decoded[SIMessageListStruct]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[SIMessageListStruct]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -2234,7 +2254,7 @@ func decodeUnknownSIMessageListStructBytes(data []byte) (runtime.Decoded[Unknown
 		return runtime.Decoded[UnknownSIMessageListStruct]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[UnknownSIMessageListStruct]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -2330,19 +2350,20 @@ func decodePacketServingCellSIMessageContentBytes(data []byte, collector *runtim
 		return runtime.Decoded[PacketServingCellSIMessageContent]{}, err
 	}
 	r.SetZeroExtension(false)
-	before := r.Wire()
 	start := r.Fork()
 	v, err := decodePacketServingCellSIMessageContent(r)
 	if err != nil {
 		return runtime.Decoded[PacketServingCellSIMessageContent]{}, err
 	}
-	wire, err := valueWire(r, start, before, true)
+	wire, err := valueWire(r, start, runtime.WireInfo{}, false)
 	if err != nil {
 		return runtime.Decoded[PacketServingCellSIMessageContent]{}, err
 	}
 	consumed := wire.BitsConsumed
 	tail := runtime.TrailingBits(data, consumed)
-	v.Wire = runtime.Seal(v, data, consumed, tail, wire)
+	wire.TransmittedBits = runtime.InputBits(data)
+	wire.Tail = descriptorTail(tail)
+	v.Wire = wire
 	return runtime.Decoded[PacketServingCellSIMessageContent]{Value: v, BitsConsumed: consumed, Tail: tail}, nil
 }
 
@@ -2500,7 +2521,7 @@ func descriptorDecodePacketSIStatusMessageContentFrom(r *runtime.Reader) (any, e
 		return runtime.Decoded[PacketSIStatusMessageContent]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[PacketSIStatusMessageContent]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[PacketSIStatusMessageContent]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodePacketSIStatusMessageContent(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapPacketSIStatusMessageContent(value)
@@ -2549,7 +2570,7 @@ func descriptorDecodeSIMessageListStructFrom(r *runtime.Reader) (any, error) {
 		return runtime.Decoded[SIMessageListStruct]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[SIMessageListStruct]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[SIMessageListStruct]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeSIMessageListStruct(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapSIMessageListStruct(value)
@@ -2602,7 +2623,7 @@ func descriptorDecodeUnknownSIMessageListStructFrom(r *runtime.Reader) (any, err
 		return runtime.Decoded[UnknownSIMessageListStruct]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[UnknownSIMessageListStruct]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[UnknownSIMessageListStruct]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeUnknownSIMessageListStruct(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapUnknownSIMessageListStruct(value)
@@ -2669,7 +2690,7 @@ func descriptorDecodePacketServingCellSIMessageContentFrom(r *runtime.Reader) (a
 		return runtime.Decoded[PacketServingCellSIMessageContent]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[PacketServingCellSIMessageContent]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[PacketServingCellSIMessageContent]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodePacketServingCellSIMessageContent(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapPacketServingCellSIMessageContent(value)
@@ -2691,6 +2712,12 @@ func descriptorCanonicalAtLengthPacketServingCellSIMessageContent(value any, oct
 		return nil, descriptorTypeError("canonical", "Packet Serving Cell SI message content", descriptorSourcePacketServingCellSIMessageContent)
 	}
 	return EncodePacketServingCellSIMessageContentCanonicalAtLength(v, octets)
+}
+
+// Decoded.Tail is caller-owned. Replay uses the independent tail in Wire.
+func descriptorTail(tail runtime.BitString) runtime.BitString {
+	tail.Bytes = append([]byte(nil), tail.Bytes...)
+	return tail
 }
 
 //go:noinline

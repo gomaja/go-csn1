@@ -583,12 +583,18 @@ func decodeEnhancedMeasurementReportServingCellDataSelector(r *runtime.Reader) (
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -599,8 +605,9 @@ func decodeEnhancedMeasurementReportServingCellDataSelector(r *runtime.Reader) (
 	v, err := decodeEnhancedMeasurementReportServingCellDataValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -748,12 +755,18 @@ func decodeEnhancedMeasurementReportREPORTINGQUANTITYListValueEntrySelector(r *r
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -764,8 +777,9 @@ func decodeEnhancedMeasurementReportREPORTINGQUANTITYListValueEntrySelector(r *r
 	v, err := decodeEnhancedMeasurementReportREPORTINGQUANTITYListValueEntryValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -820,12 +834,18 @@ func decodeEnhancedMeasurementReportREPORTINGQUANTITYListSelector(r *runtime.Rea
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -836,8 +856,9 @@ func decodeEnhancedMeasurementReportREPORTINGQUANTITYListSelector(r *runtime.Rea
 	v, err := decodeEnhancedMeasurementReportREPORTINGQUANTITYListValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -985,12 +1006,18 @@ func decodeEnhancedMeasurementReportBITMAPLENGTHChoiceBITMAPLENGTHREPORTINGQUANT
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1001,8 +1028,9 @@ func decodeEnhancedMeasurementReportBITMAPLENGTHChoiceBITMAPLENGTHREPORTINGQUANT
 	v, err := decodeEnhancedMeasurementReportBITMAPLENGTHChoiceBITMAPLENGTHREPORTINGQUANTITYListEntryValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1077,12 +1105,18 @@ func decodeEnhancedMeasurementReportBITMAPLENGTHChoiceBITMAPLENGTHEUTRANMeasurem
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1093,8 +1127,9 @@ func decodeEnhancedMeasurementReportBITMAPLENGTHChoiceBITMAPLENGTHEUTRANMeasurem
 	v, err := decodeEnhancedMeasurementReportBITMAPLENGTHChoiceBITMAPLENGTHEUTRANMeasurementReportValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1200,12 +1235,18 @@ func decodeEnhancedMeasurementReportBITMAPLENGTHChoiceBITMAPLENGTHUTRANCSGMeasur
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1216,8 +1257,9 @@ func decodeEnhancedMeasurementReportBITMAPLENGTHChoiceBITMAPLENGTHUTRANCSGMeasur
 	v, err := decodeEnhancedMeasurementReportBITMAPLENGTHChoiceBITMAPLENGTHUTRANCSGMeasurementReportChoiceUTRANCSGMeasurementReportUTRANCSGMeasurementReportValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1400,6 +1442,9 @@ func decodeEnhancedMeasurementReportBITMAPLENGTHChoiceBITMAPLENGTHUTRANCSGMeasur
 				result.AltUnlabeled = &kept
 			} else {
 				failures.Track(err)
+				if runtime.IsLimitError(err) {
+					return result, failures.Keep(r, err)
+				}
 				discardReader(candidate)
 				truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 			}
@@ -1422,6 +1467,9 @@ func decodeEnhancedMeasurementReportBITMAPLENGTHChoiceBITMAPLENGTHUTRANCSGMeasur
 			result.NoString = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -1443,6 +1491,9 @@ func decodeEnhancedMeasurementReportBITMAPLENGTHChoiceBITMAPLENGTHUTRANCSGMeasur
 			result.SI23BAUSED = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -1577,6 +1628,9 @@ func decodeEnhancedMeasurementReportBITMAPLENGTHChoiceBITMAPLENGTHUTRANCSGMeasur
 				result.AltUnlabeled = &kept
 			} else {
 				failures.Track(err)
+				if runtime.IsLimitError(err) {
+					return result, failures.Keep(r, err)
+				}
 				discardReader(candidate)
 				truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 			}
@@ -1599,6 +1653,9 @@ func decodeEnhancedMeasurementReportBITMAPLENGTHChoiceBITMAPLENGTHUTRANCSGMeasur
 			result.NoString = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -1620,6 +1677,9 @@ func decodeEnhancedMeasurementReportBITMAPLENGTHChoiceBITMAPLENGTHUTRANCSGMeasur
 			result.UTRANCSGMeasurementReport = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -1780,6 +1840,9 @@ func decodeEnhancedMeasurementReportBITMAPLENGTHChoice(r *runtime.Reader) (Enhan
 				result.AltUnlabeled = &kept
 			} else {
 				failures.Track(err)
+				if runtime.IsLimitError(err) {
+					return result, failures.Keep(r, err)
+				}
 				discardReader(candidate)
 				truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 			}
@@ -1802,6 +1865,9 @@ func decodeEnhancedMeasurementReportBITMAPLENGTHChoice(r *runtime.Reader) (Enhan
 			result.NoString = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -1823,6 +1889,9 @@ func decodeEnhancedMeasurementReportBITMAPLENGTHChoice(r *runtime.Reader) (Enhan
 			result.BITMAPLENGTH = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -3285,6 +3354,9 @@ func decodeMeasurementResultsReportsSuffix(r *runtime.Reader) (MeasurementResult
 			result.Null = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -3306,6 +3378,9 @@ func decodeMeasurementResultsReportsSuffix(r *runtime.Reader) (MeasurementResult
 			result.CSG = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -3430,6 +3505,9 @@ func decodeMeasurementResultsCountChoice(r *runtime.Reader) (MeasurementResultsC
 			result.Unavailable = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -3451,6 +3529,9 @@ func decodeMeasurementResultsCountChoice(r *runtime.Reader) (MeasurementResultsC
 			result.Reports = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -3905,7 +3986,7 @@ func decodeEnhancedMeasurementReportBytes(data []byte, collector *runtime.Collec
 		return runtime.Decoded[EnhancedMeasurementReport]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[EnhancedMeasurementReport]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -4082,7 +4163,7 @@ func decodeServingCellDataStructBytes(data []byte) (runtime.Decoded[ServingCellD
 		return runtime.Decoded[ServingCellDataStruct]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[ServingCellDataStruct]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -4174,7 +4255,7 @@ func decodeRepeatedInvalidBSICInformationStructBytes(data []byte) (runtime.Decod
 		return runtime.Decoded[RepeatedInvalidBSICInformationStruct]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[RepeatedInvalidBSICInformationStruct]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -4266,7 +4347,7 @@ func decodeEUTRANMeasurementReportStructBytes(data []byte) (runtime.Decoded[EUTR
 		return runtime.Decoded[EUTRANMeasurementReportStruct]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[EUTRANMeasurementReportStruct]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -4366,7 +4447,7 @@ func decodeMeasurementResultsContentsBytes(data []byte, collector *runtime.Colle
 		return runtime.Decoded[MeasurementResultsContents]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[MeasurementResultsContents]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -4471,7 +4552,7 @@ func decodeNCELLReportStructBytes(data []byte) (runtime.Decoded[NCELLReportStruc
 		return runtime.Decoded[NCELLReportStruct]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[NCELLReportStruct]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -4610,7 +4691,7 @@ func descriptorDecodeEnhancedMeasurementReportFrom(r *runtime.Reader) (any, erro
 		return runtime.Decoded[EnhancedMeasurementReport]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[EnhancedMeasurementReport]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[EnhancedMeasurementReport]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeEnhancedMeasurementReport(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapEnhancedMeasurementReport(value)
@@ -4663,7 +4744,7 @@ func descriptorDecodeServingCellDataStructFrom(r *runtime.Reader) (any, error) {
 		return runtime.Decoded[ServingCellDataStruct]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[ServingCellDataStruct]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[ServingCellDataStruct]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeServingCellDataStruct(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapServingCellDataStruct(value)
@@ -4716,7 +4797,7 @@ func descriptorDecodeRepeatedInvalidBSICInformationStructFrom(r *runtime.Reader)
 		return runtime.Decoded[RepeatedInvalidBSICInformationStruct]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[RepeatedInvalidBSICInformationStruct]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[RepeatedInvalidBSICInformationStruct]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeRepeatedInvalidBSICInformationStruct(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapRepeatedInvalidBSICInformationStruct(value)
@@ -4769,7 +4850,7 @@ func descriptorDecodeEUTRANMeasurementReportStructFrom(r *runtime.Reader) (any, 
 		return runtime.Decoded[EUTRANMeasurementReportStruct]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[EUTRANMeasurementReportStruct]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[EUTRANMeasurementReportStruct]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeEUTRANMeasurementReportStruct(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapEUTRANMeasurementReportStruct(value)
@@ -4830,7 +4911,7 @@ func descriptorDecodeMeasurementResultsContentsFrom(r *runtime.Reader) (any, err
 		return runtime.Decoded[MeasurementResultsContents]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[MeasurementResultsContents]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[MeasurementResultsContents]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeMeasurementResultsContents(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapMeasurementResultsContents(value)
@@ -4879,7 +4960,7 @@ func descriptorDecodeNCELLReportStructFrom(r *runtime.Reader) (any, error) {
 		return runtime.Decoded[NCELLReportStruct]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[NCELLReportStruct]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[NCELLReportStruct]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeNCELLReportStruct(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapNCELLReportStruct(value)
@@ -4901,6 +4982,12 @@ func descriptorCanonicalAtLengthNCELLReportStruct(value any, octets int) ([]byte
 		return nil, descriptorTypeError("canonical", "NCELL Report struct", descriptorSourceNCELLReportStruct)
 	}
 	return EncodeNCELLReportStructCanonicalAtLength(v, octets)
+}
+
+// Decoded.Tail is caller-owned. Replay uses the independent tail in Wire.
+func descriptorTail(tail runtime.BitString) runtime.BitString {
+	tail.Bytes = append([]byte(nil), tail.Bytes...)
+	return tail
 }
 
 //go:noinline

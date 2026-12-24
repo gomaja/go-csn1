@@ -54,7 +54,7 @@ const (
 	DTMHandoverPSRadioResources2IEExtensionLengthGroupExtensionInformationExtensionInformationFallbackAlternativeIgnored
 )
 
-// DTMHandoverPSRadioResources2IEExtensionLengthGroupExtensionInformationExtensionInformationFallback keeps Known when the known arm decodes and Ignored otherwise. Encoding
+// DTMHandoverPSRadioResources2IEExtensionLengthGroupExtensionInformationExtensionInformationFallback keeps Known on success and propagates resource limits. Encoding
 // Ignored returns *runtime.FallbackError when its bits would decode through
 // the known arm.
 // Recognized reserved values return value-constraint errors in every mode.
@@ -366,6 +366,9 @@ func decodeDTMHandoverPSRadioResources2IEEGPRSModeFallbackIgnoredContentAlternat
 			result.Alt01 = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -387,6 +390,9 @@ func decodeDTMHandoverPSRadioResources2IEEGPRSModeFallbackIgnoredContentAlternat
 			result.Alt10 = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -408,6 +414,9 @@ func decodeDTMHandoverPSRadioResources2IEEGPRSModeFallbackIgnoredContentAlternat
 			result.Alt11 = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -552,8 +561,7 @@ func decodeDTMHandoverPSRadioResources2IEEGPRSModeFallback(r *runtime.Reader) (D
 		return DTMHandoverPSRadioResources2IEEGPRSModeFallback{Alternative: DTMHandoverPSRadioResources2IEEGPRSModeFallbackAlternativeKnown, Known: &known}, nil
 	}
 	failures.Track(err)
-	if !runtime.IsRegionSyntaxError(err) && !runtime.IsReservedAlternative(err) {
-		discardReader(candidate)
+	if runtime.IsLimitError(err) || !runtime.IsRegionSyntaxError(err) && !runtime.IsReservedAlternative(err) {
 		return DTMHandoverPSRadioResources2IEEGPRSModeFallback{}, failures.Keep(r, err)
 	}
 	discardReader(candidate)
@@ -561,7 +569,6 @@ func decodeDTMHandoverPSRadioResources2IEEGPRSModeFallback(r *runtime.Reader) (D
 	ignored, err := decodeDTMHandoverPSRadioResources2IEEGPRSModeFallbackIgnoredContent(candidate)
 	if err != nil {
 		failures.Track(err)
-		discardReader(candidate)
 		return DTMHandoverPSRadioResources2IEEGPRSModeFallback{}, failures.Keep(r, err)
 	}
 	r.Commit(candidate)
@@ -660,14 +667,20 @@ func decodeDTMHandoverPSRadioResources2IEExtensionLengthGroupExtensionInformatio
 		return DTMHandoverPSRadioResources2IEExtensionLengthGroupExtensionInformationExtensionInformationFallback{Alternative: DTMHandoverPSRadioResources2IEExtensionLengthGroupExtensionInformationExtensionInformationFallbackAlternativeKnown, Known: &known}, nil
 	}
 	failures.Track(err)
-	discardReader(candidate)
+	if runtime.IsLimitError(err) {
+		return DTMHandoverPSRadioResources2IEExtensionLengthGroupExtensionInformationExtensionInformationFallback{}, failures.Keep(r, err)
+	}
 	if runtime.IsReservedAlternative(err) {
 		return DTMHandoverPSRadioResources2IEExtensionLengthGroupExtensionInformationExtensionInformationFallback{}, failures.Keep(r, err)
 	}
+	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	ignored, err := decodeDTMHandoverPSRadioResources2IEExtensionLengthGroupExtensionInformationExtensionInformationFallbackIgnored(candidate)
 	if err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return DTMHandoverPSRadioResources2IEExtensionLengthGroupExtensionInformationExtensionInformationFallback{}, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		return DTMHandoverPSRadioResources2IEExtensionLengthGroupExtensionInformationExtensionInformationFallback{}, r.Error(runtime.InvalidBranch, "extension fallback has no matching arm")
 	}
@@ -790,12 +803,18 @@ func decodeDTMHandoverPSRadioResources2IEExtensionLengthGroupSelector(r *runtime
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -806,8 +825,9 @@ func decodeDTMHandoverPSRadioResources2IEExtensionLengthGroupSelector(r *runtime
 	v, err := decodeDTMHandoverPSRadioResources2IEExtensionLengthGroup(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1076,12 +1096,18 @@ func decodeExtensionInformationEMSTNWCapabilityGroupEMSTNWCapabilityChoiceDownli
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1092,8 +1118,9 @@ func decodeExtensionInformationEMSTNWCapabilityGroupEMSTNWCapabilityChoiceDownli
 	v, err := decodeExtensionInformationEMSTNWCapabilityGroupEMSTNWCapabilityChoiceDownlinkRLCEntity2DownlinkRLCEntity2GroupDownlinkRLCEntity3Value(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1165,12 +1192,18 @@ func decodeExtensionInformationEMSTNWCapabilityGroupEMSTNWCapabilityChoiceDownli
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1181,8 +1214,9 @@ func decodeExtensionInformationEMSTNWCapabilityGroupEMSTNWCapabilityChoiceDownli
 	v, err := decodeExtensionInformationEMSTNWCapabilityGroupEMSTNWCapabilityChoiceDownlinkRLCEntity2DownlinkRLCEntity2Group(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1218,12 +1252,18 @@ func decodeExtensionInformationEMSTNWCapabilityGroupEMSTNWCapabilityChoiceDownli
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1234,8 +1274,9 @@ func decodeExtensionInformationEMSTNWCapabilityGroupEMSTNWCapabilityChoiceDownli
 	v, err := decodeExtensionInformationEMSTNWCapabilityGroupEMSTNWCapabilityChoiceDownlinkRLCEntity2UplinkRLCEntity2GroupUplinkRLCEntity3Value(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1307,12 +1348,18 @@ func decodeExtensionInformationEMSTNWCapabilityGroupEMSTNWCapabilityChoiceDownli
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1323,8 +1370,9 @@ func decodeExtensionInformationEMSTNWCapabilityGroupEMSTNWCapabilityChoiceDownli
 	v, err := decodeExtensionInformationEMSTNWCapabilityGroupEMSTNWCapabilityChoiceDownlinkRLCEntity2UplinkRLCEntity2Group(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1421,6 +1469,9 @@ func decodeExtensionInformationEMSTNWCapabilityGroupEMSTNWCapabilityChoice(r *ru
 			result.EMSTNWCapability = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			if runtime.IsReservedAlternative(err) {
 				reservedErr = err
 			}
@@ -1445,6 +1496,9 @@ func decodeExtensionInformationEMSTNWCapabilityGroupEMSTNWCapabilityChoice(r *ru
 			result.DownlinkRLCEntity2 = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			if runtime.IsReservedAlternative(err) {
 				reservedErr = err
 			}
@@ -1525,12 +1579,18 @@ func decodeExtensionInformationEMSTNWCapabilityGroupMTTIDOWNLINKASSIGNMENTC1Sele
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1541,8 +1601,9 @@ func decodeExtensionInformationEMSTNWCapabilityGroupMTTIDOWNLINKASSIGNMENTC1Sele
 	v, err := decodeExtensionInformationEMSTNWCapabilityGroupMTTIDOWNLINKASSIGNMENTC1Value(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1591,12 +1652,18 @@ func decodeExtensionInformationEMSTNWCapabilityGroupMTTIDOWNLINKASSIGNMENTC2Sele
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1607,8 +1674,9 @@ func decodeExtensionInformationEMSTNWCapabilityGroupMTTIDOWNLINKASSIGNMENTC2Sele
 	v, err := decodeExtensionInformationEMSTNWCapabilityGroupMTTIDOWNLINKASSIGNMENTC2Value(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1657,12 +1725,18 @@ func decodeExtensionInformationEMSTNWCapabilityGroupMTTIUPLINKASSIGNMENTC1Select
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1673,8 +1747,9 @@ func decodeExtensionInformationEMSTNWCapabilityGroupMTTIUPLINKASSIGNMENTC1Select
 	v, err := decodeExtensionInformationEMSTNWCapabilityGroupMTTIUPLINKASSIGNMENTC1Value(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1723,12 +1798,18 @@ func decodeExtensionInformationEMSTNWCapabilityGroupMTTIUPLINKASSIGNMENTC2Select
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1739,8 +1820,9 @@ func decodeExtensionInformationEMSTNWCapabilityGroupMTTIUPLINKASSIGNMENTC2Select
 	v, err := decodeExtensionInformationEMSTNWCapabilityGroupMTTIUPLINKASSIGNMENTC2Value(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -1974,12 +2056,18 @@ func decodeExtensionInformationPrimaryTSCSetGroupPrimaryTSCSetGroupSelector(r *r
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -1990,8 +2078,9 @@ func decodeExtensionInformationPrimaryTSCSetGroupPrimaryTSCSetGroupSelector(r *r
 	v, err := decodeExtensionInformationPrimaryTSCSetGroupPrimaryTSCSetGroup(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -2113,12 +2202,18 @@ func decodeExtensionInformationPrimaryTSCSetGroupSecondaryDLTSCSetGroupSelector(
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -2129,8 +2224,9 @@ func decodeExtensionInformationPrimaryTSCSetGroupSecondaryDLTSCSetGroupSelector(
 	v, err := decodeExtensionInformationPrimaryTSCSetGroupSecondaryDLTSCSetGroup(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -2533,12 +2629,18 @@ func decodeRLCEntityStructEGPRSWindowSizeSelector(r *runtime.Reader) (*ies.EGPRS
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -2549,8 +2651,9 @@ func decodeRLCEntityStructEGPRSWindowSizeSelector(r *runtime.Reader) (*ies.EGPRS
 	v, err := decodeRLCEntityStructEGPRSWindowSizeValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -2709,7 +2812,7 @@ func decodeDTMHandoverPSRadioResources2IEBytes(data []byte, collector *runtime.C
 		return runtime.Decoded[DTMHandoverPSRadioResources2IE]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[DTMHandoverPSRadioResources2IE]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -2807,7 +2910,7 @@ func decodeExtensionInformationBytes(data []byte, collector *runtime.Collector) 
 		return runtime.Decoded[ExtensionInformation]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[ExtensionInformation]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -2898,7 +3001,7 @@ func decodeRLCEntityStructBytes(data []byte, collector *runtime.Collector) (runt
 		return runtime.Decoded[RLCEntityStruct]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[RLCEntityStruct]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -3034,7 +3137,7 @@ func descriptorDecodeDTMHandoverPSRadioResources2IEFrom(r *runtime.Reader) (any,
 		return runtime.Decoded[DTMHandoverPSRadioResources2IE]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[DTMHandoverPSRadioResources2IE]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[DTMHandoverPSRadioResources2IE]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeDTMHandoverPSRadioResources2IE(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapDTMHandoverPSRadioResources2IE(value)
@@ -3095,7 +3198,7 @@ func descriptorDecodeExtensionInformationFrom(r *runtime.Reader) (any, error) {
 		return runtime.Decoded[ExtensionInformation]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[ExtensionInformation]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[ExtensionInformation]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeExtensionInformation(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapExtensionInformation(value)
@@ -3150,7 +3253,7 @@ func descriptorDecodeRLCEntityStructFrom(r *runtime.Reader) (any, error) {
 		return runtime.Decoded[RLCEntityStruct]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[RLCEntityStruct]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[RLCEntityStruct]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeRLCEntityStruct(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapRLCEntityStruct(value)
@@ -3172,6 +3275,12 @@ func descriptorCanonicalAtLengthRLCEntityStruct(value any, octets int) ([]byte, 
 		return nil, descriptorTypeError("canonical", "RLC Entity struct", descriptorSourceRLCEntityStruct)
 	}
 	return EncodeRLCEntityStructCanonicalAtLength(v, octets)
+}
+
+// Decoded.Tail is caller-owned. Replay uses the independent tail in Wire.
+func descriptorTail(tail runtime.BitString) runtime.BitString {
+	tail.Bytes = append([]byte(nil), tail.Bytes...)
+	return tail
 }
 
 //go:noinline

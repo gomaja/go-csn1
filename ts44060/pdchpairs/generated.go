@@ -416,8 +416,7 @@ func decodePDCHPairsDescriptionIEDOWNLINKPDCHPAIRSC1ChoicePDCHPairsConfiguration
 		return PDCHPairsDescriptionIEDOWNLINKPDCHPAIRSC1ChoicePDCHPairsConfigurationErrorDOWNLINKPDCHPAIRSC1ChoiceDOWNLINKPDCHPAIRSC1{Alternative: PDCHPairsDescriptionIEDOWNLINKPDCHPAIRSC1ChoicePDCHPairsConfigurationErrorDOWNLINKPDCHPAIRSC1ChoiceDOWNLINKPDCHPAIRSC1AlternativeKnown, Known: &known}, nil
 	}
 	failures.Track(err)
-	if !runtime.IsRegionSyntaxError(err) && !runtime.IsReservedAlternative(err) {
-		discardReader(candidate)
+	if runtime.IsLimitError(err) || !runtime.IsRegionSyntaxError(err) && !runtime.IsReservedAlternative(err) {
 		return PDCHPairsDescriptionIEDOWNLINKPDCHPAIRSC1ChoicePDCHPairsConfigurationErrorDOWNLINKPDCHPAIRSC1ChoiceDOWNLINKPDCHPAIRSC1{}, failures.Keep(r, err)
 	}
 	discardReader(candidate)
@@ -425,7 +424,6 @@ func decodePDCHPairsDescriptionIEDOWNLINKPDCHPAIRSC1ChoicePDCHPairsConfiguration
 	ignored, err := decodePDCHPairsDescriptionIEDOWNLINKPDCHPAIRSC1ChoicePDCHPairsConfigurationErrorDOWNLINKPDCHPAIRSC1ChoiceDOWNLINKPDCHPAIRSC1IgnoredContent(candidate)
 	if err != nil {
 		failures.Track(err)
-		discardReader(candidate)
 		return PDCHPairsDescriptionIEDOWNLINKPDCHPAIRSC1ChoicePDCHPairsConfigurationErrorDOWNLINKPDCHPAIRSC1ChoiceDOWNLINKPDCHPAIRSC1{}, failures.Keep(r, err)
 	}
 	r.Commit(candidate)
@@ -504,6 +502,9 @@ func decodePDCHPairsDescriptionIEDOWNLINKPDCHPAIRSC1ChoicePDCHPairsConfiguration
 			result.Alt00 = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -525,6 +526,9 @@ func decodePDCHPairsDescriptionIEDOWNLINKPDCHPAIRSC1ChoicePDCHPairsConfiguration
 			result.Alt01 = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -546,6 +550,9 @@ func decodePDCHPairsDescriptionIEDOWNLINKPDCHPAIRSC1ChoicePDCHPairsConfiguration
 			result.DOWNLINKPDCHPAIRSC1 = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -1030,8 +1037,7 @@ func decodePDCHPairsDescriptionIEDOWNLINKPDCHPAIRSC1ChoiceDOWNLINKPDCHPAIRSC2DOW
 		return PDCHPairsDescriptionIEDOWNLINKPDCHPAIRSC1ChoiceDOWNLINKPDCHPAIRSC2DOWNLINKPDCHPAIRSC1ChoiceDOWNLINKPDCHPAIRSC1{Alternative: PDCHPairsDescriptionIEDOWNLINKPDCHPAIRSC1ChoiceDOWNLINKPDCHPAIRSC2DOWNLINKPDCHPAIRSC1ChoiceDOWNLINKPDCHPAIRSC1AlternativeKnown, Known: &known}, nil
 	}
 	failures.Track(err)
-	if !runtime.IsRegionSyntaxError(err) && !runtime.IsReservedAlternative(err) {
-		discardReader(candidate)
+	if runtime.IsLimitError(err) || !runtime.IsRegionSyntaxError(err) && !runtime.IsReservedAlternative(err) {
 		return PDCHPairsDescriptionIEDOWNLINKPDCHPAIRSC1ChoiceDOWNLINKPDCHPAIRSC2DOWNLINKPDCHPAIRSC1ChoiceDOWNLINKPDCHPAIRSC1{}, failures.Keep(r, err)
 	}
 	discardReader(candidate)
@@ -1039,7 +1045,6 @@ func decodePDCHPairsDescriptionIEDOWNLINKPDCHPAIRSC1ChoiceDOWNLINKPDCHPAIRSC2DOW
 	ignored, err := decodePDCHPairsDescriptionIEDOWNLINKPDCHPAIRSC1ChoiceDOWNLINKPDCHPAIRSC2DOWNLINKPDCHPAIRSC1ChoiceDOWNLINKPDCHPAIRSC1IgnoredContent(candidate)
 	if err != nil {
 		failures.Track(err)
-		discardReader(candidate)
 		return PDCHPairsDescriptionIEDOWNLINKPDCHPAIRSC1ChoiceDOWNLINKPDCHPAIRSC2DOWNLINKPDCHPAIRSC1ChoiceDOWNLINKPDCHPAIRSC1{}, failures.Keep(r, err)
 	}
 	r.Commit(candidate)
@@ -1118,6 +1123,9 @@ func decodePDCHPairsDescriptionIEDOWNLINKPDCHPAIRSC1ChoiceDOWNLINKPDCHPAIRSC2DOW
 			result.Alt00 = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -1139,6 +1147,9 @@ func decodePDCHPairsDescriptionIEDOWNLINKPDCHPAIRSC1ChoiceDOWNLINKPDCHPAIRSC2DOW
 			result.Alt01 = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -1160,6 +1171,9 @@ func decodePDCHPairsDescriptionIEDOWNLINKPDCHPAIRSC1ChoiceDOWNLINKPDCHPAIRSC2DOW
 			result.DOWNLINKPDCHPAIRSC1 = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -1288,6 +1302,9 @@ func decodePDCHPairsDescriptionIEDOWNLINKPDCHPAIRSC1Choice(r *runtime.Reader) (P
 			result.PDCHPairsConfigurationError = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -1309,6 +1326,9 @@ func decodePDCHPairsDescriptionIEDOWNLINKPDCHPAIRSC1Choice(r *runtime.Reader) (P
 			result.DOWNLINKPDCHPAIRSC2 = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -1443,7 +1463,7 @@ func decodePDCHPairsDescriptionIEBytes(data []byte, collector *runtime.Collector
 		return runtime.Decoded[PDCHPairsDescriptionIE]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[PDCHPairsDescriptionIE]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -1575,7 +1595,7 @@ func descriptorDecodePDCHPairsDescriptionIEFrom(r *runtime.Reader) (any, error) 
 		return runtime.Decoded[PDCHPairsDescriptionIE]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[PDCHPairsDescriptionIE]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[PDCHPairsDescriptionIE]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodePDCHPairsDescriptionIE(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapPDCHPairsDescriptionIE(value)
@@ -1597,6 +1617,12 @@ func descriptorCanonicalAtLengthPDCHPairsDescriptionIE(value any, octets int) ([
 		return nil, descriptorTypeError("canonical", "PDCH Pairs Description IE", descriptorSourcePDCHPairsDescriptionIE)
 	}
 	return EncodePDCHPairsDescriptionIECanonicalAtLength(v, octets)
+}
+
+// Decoded.Tail is caller-owned. Replay uses the independent tail in Wire.
+func descriptorTail(tail runtime.BitString) runtime.BitString {
+	tail.Bytes = append([]byte(nil), tail.Bytes...)
+	return tail
 }
 
 //go:noinline

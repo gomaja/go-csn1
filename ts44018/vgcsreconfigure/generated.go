@@ -253,6 +253,9 @@ func decodeNewGroupChannelDescriptionMobileAllocationChoiceValue(r *runtime.Read
 			result.MobileAllocation = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -274,6 +277,9 @@ func decodeNewGroupChannelDescriptionMobileAllocationChoiceValue(r *runtime.Read
 			result.FrequencyShortList = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -323,12 +329,18 @@ func decodeNewGroupChannelDescriptionMobileAllocationChoiceSelector(r *runtime.R
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -339,8 +351,9 @@ func decodeNewGroupChannelDescriptionMobileAllocationChoiceSelector(r *runtime.R
 	v, err := decodeNewGroupChannelDescriptionMobileAllocationChoiceValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -629,6 +642,9 @@ func decodeVBSVGCSRECONFIGUREAlternatives(r *runtime.Reader) (VBSVGCSRECONFIGURE
 				result.AltUnlabeled = &kept
 			} else {
 				failures.Track(err)
+				if runtime.IsLimitError(err) {
+					return result, failures.Keep(r, err)
+				}
 				discardReader(candidate)
 				truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 			}
@@ -651,6 +667,9 @@ func decodeVBSVGCSRECONFIGUREAlternatives(r *runtime.Reader) (VBSVGCSRECONFIGURE
 			result.NoString = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			discardReader(candidate)
 			truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		}
@@ -848,7 +867,7 @@ func decodeNewGroupChannelDescriptionBytes(data []byte, collector *runtime.Colle
 		return runtime.Decoded[NewGroupChannelDescription]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[NewGroupChannelDescription]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -940,7 +959,7 @@ func decodeVBSVGCSRECONFIGUREBytes(data []byte, collector *runtime.Collector) (r
 		return runtime.Decoded[VBSVGCSRECONFIGURE]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[VBSVGCSRECONFIGURE]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -1094,7 +1113,7 @@ func descriptorDecodeNewGroupChannelDescriptionFrom(r *runtime.Reader) (any, err
 		return runtime.Decoded[NewGroupChannelDescription]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[NewGroupChannelDescription]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[NewGroupChannelDescription]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeNewGroupChannelDescription(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapNewGroupChannelDescription(value)
@@ -1151,7 +1170,7 @@ func descriptorDecodeVBSVGCSRECONFIGUREFrom(r *runtime.Reader) (any, error) {
 		return runtime.Decoded[VBSVGCSRECONFIGURE]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[VBSVGCSRECONFIGURE]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[VBSVGCSRECONFIGURE]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeVBSVGCSRECONFIGURE(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapVBSVGCSRECONFIGURE(value)
@@ -1192,6 +1211,12 @@ func descriptorCanonicalAtLengthVBSVGCSRECONFIGUREUnacknowledged(value any, octe
 		return nil, descriptorTypeError("canonical", "VBS/VGCS RECONFIGURE", descriptorSourceVBSVGCSRECONFIGURE)
 	}
 	return EncodeVBSVGCSRECONFIGURECanonicalAtLengthUnacknowledged(v, octets)
+}
+
+// Decoded.Tail is caller-owned. Replay uses the independent tail in Wire.
+func descriptorTail(tail runtime.BitString) runtime.BitString {
+	tail.Bytes = append([]byte(nil), tail.Bytes...)
+	return tail
 }
 
 //go:noinline

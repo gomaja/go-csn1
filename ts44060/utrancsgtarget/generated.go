@@ -162,12 +162,18 @@ func decodeUTRANCSGTargetCellIEPLMNIDSelector(r *runtime.Reader) (*PLMNIDStruct,
 		return nil, nil
 	} else {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 	}
 	discardReader(candidate)
 	candidate = failures.ForkScoped(r)
 	if err := candidate.Expect("1"); err != nil {
 		failures.Track(err)
+		if runtime.IsLimitError(err) {
+			return nil, failures.Keep(r, err)
+		}
 		discardReader(candidate)
 		truncatedErr = runtime.PreferTruncation(truncatedErr, err)
 		if truncatedErr != nil {
@@ -178,8 +184,9 @@ func decodeUTRANCSGTargetCellIEPLMNIDSelector(r *runtime.Reader) (*PLMNIDStruct,
 	v, err := decodeUTRANCSGTargetCellIEPLMNIDValue(candidate)
 	if err != nil {
 		failures.Track(err)
+		kept := failures.Keep(r, err)
 		discardReader(candidate)
-		return nil, failures.Keep(r, err)
+		return nil, kept
 	}
 	r.Commit(candidate)
 	return &v, nil
@@ -279,7 +286,7 @@ func decodePLMNIDStructBytes(data []byte) (runtime.Decoded[PLMNIDStruct], error)
 		return runtime.Decoded[PLMNIDStruct]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[PLMNIDStruct]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -371,7 +378,7 @@ func decodeUTRANCSGTargetCellIEBytes(data []byte) (runtime.Decoded[UTRANCSGTarge
 		return runtime.Decoded[UTRANCSGTargetCellIE]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[UTRANCSGTargetCellIE]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -491,7 +498,7 @@ func descriptorDecodePLMNIDStructFrom(r *runtime.Reader) (any, error) {
 		return runtime.Decoded[PLMNIDStruct]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[PLMNIDStruct]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[PLMNIDStruct]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodePLMNIDStruct(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapPLMNIDStruct(value)
@@ -544,7 +551,7 @@ func descriptorDecodeUTRANCSGTargetCellIEFrom(r *runtime.Reader) (any, error) {
 		return runtime.Decoded[UTRANCSGTargetCellIE]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[UTRANCSGTargetCellIE]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[UTRANCSGTargetCellIE]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeUTRANCSGTargetCellIE(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapUTRANCSGTargetCellIE(value)
@@ -566,6 +573,12 @@ func descriptorCanonicalAtLengthUTRANCSGTargetCellIE(value any, octets int) ([]b
 		return nil, descriptorTypeError("canonical", "UTRAN CSG Target cell IE", descriptorSourceUTRANCSGTargetCellIE)
 	}
 	return EncodeUTRANCSGTargetCellIECanonicalAtLength(v, octets)
+}
+
+// Decoded.Tail is caller-owned. Replay uses the independent tail in Wire.
+func descriptorTail(tail runtime.BitString) runtime.BitString {
+	tail.Bytes = append([]byte(nil), tail.Bytes...)
+	return tail
 }
 
 //go:noinline

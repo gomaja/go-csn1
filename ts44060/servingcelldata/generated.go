@@ -568,6 +568,9 @@ func decodeContainerRepetitionStructPDChoiceListEntry(r *runtime.Reader) (Contai
 			result.CONTAINERDATA = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			if !runtime.IsRegionSyntaxError(err) {
 				discardReader(candidate)
 				discardReader(chosen)
@@ -594,6 +597,9 @@ func decodeContainerRepetitionStructPDChoiceListEntry(r *runtime.Reader) (Contai
 			result.CDLENGTH = &kept
 		} else {
 			failures.Track(err)
+			if runtime.IsLimitError(err) {
+				return result, failures.Keep(r, err)
+			}
 			if !runtime.IsRegionSyntaxError(err) {
 				discardReader(candidate)
 				discardReader(chosen)
@@ -649,17 +655,16 @@ func decodeContainerRepetitionStructPDChoiceList(r *runtime.Reader) ([]Container
 		before := r.Position()
 		candidate := failures.ForkScoped(r)
 		if err := candidate.EnterIndex("ContainerRepetitionStructPDChoiceList", len(out)); err != nil {
-			discardReader(candidate)
-			return nil, locateIndex(operationLocation1.failure(err, "", r.Position(), 0), "ContainerRepetitionStructPDChoiceList", len(out))
+			return nil, locateIndex(operationLocation1.failure(failures.Keep(r, err), "", r.Position(), 0), "ContainerRepetitionStructPDChoiceList", len(out))
 		}
 		v, err := decodeContainerRepetitionStructPDChoiceListEntry(candidate)
 		candidate.LeaveIndex()
 		if err != nil {
 			failures.Track(err)
-			discardReader(candidate)
 			if !runtime.IsRegionSyntaxError(err) {
 				return nil, locateIndex(operationLocation1.failure(failures.Keep(r, err), "", r.Position(), 0), "ContainerRepetitionStructPDChoiceList", len(out))
 			}
+			discardReader(candidate)
 			break
 		}
 		r.Commit(candidate)
@@ -820,10 +825,10 @@ func decodeContainerRepetitionStruct(r *runtime.Reader) (ContainerRepetitionStru
 	x1, err := decodeContainerRepetitionStructCDLENGTH(candidate)
 	if err != nil {
 		failures.Track(err)
-		discardReader(candidate)
 		if !runtime.IsRegionSyntaxError(err) {
 			return ContainerRepetitionStruct{}, failures.Keep(r, err)
 		}
+		discardReader(candidate)
 		r.RecordTruncation("ContainerRepetitionStruct", truncation, 1)
 		return v, nil
 	}
@@ -1100,8 +1105,7 @@ func decodePacketServingCellDataMessageContentPAGEMODEGroupFallbackKnownGlobalTF
 		return PacketServingCellDataMessageContentPAGEMODEGroupFallbackKnownGlobalTFIGroupFallbackKnownSpareGroupFallback{Alternative: PacketServingCellDataMessageContentPAGEMODEGroupFallbackKnownGlobalTFIGroupFallbackKnownSpareGroupFallbackAlternativeKnown, Known: &known}, nil
 	}
 	failures.Track(err)
-	if !runtime.IsRegionSyntaxError(err) && !runtime.IsReservedAlternative(err) {
-		discardReader(candidate)
+	if runtime.IsLimitError(err) || !runtime.IsRegionSyntaxError(err) && !runtime.IsReservedAlternative(err) {
 		return PacketServingCellDataMessageContentPAGEMODEGroupFallbackKnownGlobalTFIGroupFallbackKnownSpareGroupFallback{}, failures.Keep(r, err)
 	}
 	discardReader(candidate)
@@ -1109,7 +1113,6 @@ func decodePacketServingCellDataMessageContentPAGEMODEGroupFallbackKnownGlobalTF
 	ignored, err := decodePacketServingCellDataMessageContentPAGEMODEGroupFallbackKnownGlobalTFIGroupFallbackKnownSpareGroupFallbackIgnoredContent(candidate)
 	if err != nil {
 		failures.Track(err)
-		discardReader(candidate)
 		return PacketServingCellDataMessageContentPAGEMODEGroupFallbackKnownGlobalTFIGroupFallbackKnownSpareGroupFallback{}, failures.Keep(r, err)
 	}
 	r.Commit(candidate)
@@ -1268,8 +1271,7 @@ func decodePacketServingCellDataMessageContentPAGEMODEGroupFallbackKnownGlobalTF
 		return PacketServingCellDataMessageContentPAGEMODEGroupFallbackKnownGlobalTFIGroupFallback{Alternative: PacketServingCellDataMessageContentPAGEMODEGroupFallbackKnownGlobalTFIGroupFallbackAlternativeKnown, Known: &known}, nil
 	}
 	failures.Track(err)
-	if !runtime.IsRegionSyntaxError(err) && !runtime.IsReservedAlternative(err) {
-		discardReader(candidate)
+	if runtime.IsLimitError(err) || !runtime.IsRegionSyntaxError(err) && !runtime.IsReservedAlternative(err) {
 		return PacketServingCellDataMessageContentPAGEMODEGroupFallbackKnownGlobalTFIGroupFallback{}, failures.Keep(r, err)
 	}
 	discardReader(candidate)
@@ -1277,7 +1279,6 @@ func decodePacketServingCellDataMessageContentPAGEMODEGroupFallbackKnownGlobalTF
 	ignored, err := decodePacketServingCellDataMessageContentPAGEMODEGroupFallbackKnownGlobalTFIGroupFallbackIgnoredContent(candidate)
 	if err != nil {
 		failures.Track(err)
-		discardReader(candidate)
 		return PacketServingCellDataMessageContentPAGEMODEGroupFallbackKnownGlobalTFIGroupFallback{}, failures.Keep(r, err)
 	}
 	r.Commit(candidate)
@@ -1426,8 +1427,7 @@ func decodePacketServingCellDataMessageContentPAGEMODEGroupFallback(r *runtime.R
 		return PacketServingCellDataMessageContentPAGEMODEGroupFallback{Alternative: PacketServingCellDataMessageContentPAGEMODEGroupFallbackAlternativeKnown, Known: &known}, nil
 	}
 	failures.Track(err)
-	if !runtime.IsRegionSyntaxError(err) && !runtime.IsReservedAlternative(err) {
-		discardReader(candidate)
+	if runtime.IsLimitError(err) || !runtime.IsRegionSyntaxError(err) && !runtime.IsReservedAlternative(err) {
 		return PacketServingCellDataMessageContentPAGEMODEGroupFallback{}, failures.Keep(r, err)
 	}
 	discardReader(candidate)
@@ -1435,7 +1435,6 @@ func decodePacketServingCellDataMessageContentPAGEMODEGroupFallback(r *runtime.R
 	ignored, err := decodePacketServingCellDataMessageContentPAGEMODEGroupFallbackIgnoredContent(candidate)
 	if err != nil {
 		failures.Track(err)
-		discardReader(candidate)
 		return PacketServingCellDataMessageContentPAGEMODEGroupFallback{}, failures.Keep(r, err)
 	}
 	r.Commit(candidate)
@@ -1579,7 +1578,7 @@ func decodeContainerRepetitionStructBytes(data []byte, collector *runtime.Collec
 		return runtime.Decoded[ContainerRepetitionStruct]{}, err
 	}
 	tail := runtime.TrailingBits(data, r.Position())
-	v.Wire = runtime.Seal(v, data, r.Position(), tail, r.Wire())
+	v.Wire = r.Seal(data, r.Position(), tail)
 	return runtime.Decoded[ContainerRepetitionStruct]{Value: v, BitsConsumed: r.Position(), Tail: tail}, nil
 }
 
@@ -1677,19 +1676,20 @@ func decodePacketServingCellDataMessageContentBytes(data []byte, collector *runt
 		return runtime.Decoded[PacketServingCellDataMessageContent]{}, err
 	}
 	r.SetZeroExtension(false)
-	before := r.Wire()
 	start := r.Fork()
 	v, err := decodePacketServingCellDataMessageContent(r)
 	if err != nil {
 		return runtime.Decoded[PacketServingCellDataMessageContent]{}, err
 	}
-	wire, err := valueWire(r, start, before, true)
+	wire, err := valueWire(r, start, runtime.WireInfo{}, false)
 	if err != nil {
 		return runtime.Decoded[PacketServingCellDataMessageContent]{}, err
 	}
 	consumed := wire.BitsConsumed
 	tail := runtime.TrailingBits(data, consumed)
-	v.Wire = runtime.Seal(v, data, consumed, tail, wire)
+	wire.TransmittedBits = runtime.InputBits(data)
+	wire.Tail = descriptorTail(tail)
+	v.Wire = wire
 	return runtime.Decoded[PacketServingCellDataMessageContent]{Value: v, BitsConsumed: consumed, Tail: tail}, nil
 }
 
@@ -1839,7 +1839,7 @@ func descriptorDecodeContainerRepetitionStructFrom(r *runtime.Reader) (any, erro
 		return runtime.Decoded[ContainerRepetitionStruct]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[ContainerRepetitionStruct]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[ContainerRepetitionStruct]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodeContainerRepetitionStruct(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapContainerRepetitionStruct(value)
@@ -1906,7 +1906,7 @@ func descriptorDecodePacketServingCellDataMessageContentFrom(r *runtime.Reader) 
 		return runtime.Decoded[PacketServingCellDataMessageContent]{}, err
 	}
 	v.Wire = wire
-	return runtime.Decoded[PacketServingCellDataMessageContent]{Value: v, BitsConsumed: bits, Tail: wire.Tail}, nil
+	return runtime.Decoded[PacketServingCellDataMessageContent]{Value: v, BitsConsumed: bits, Tail: descriptorTail(wire.Tail)}, nil
 }
 func descriptorEncodePacketServingCellDataMessageContent(value any) ([]byte, error) {
 	v, ok := descriptorUnwrapPacketServingCellDataMessageContent(value)
@@ -1928,6 +1928,12 @@ func descriptorCanonicalAtLengthPacketServingCellDataMessageContent(value any, o
 		return nil, descriptorTypeError("canonical", "Packet Serving Cell Data message content", descriptorSourcePacketServingCellDataMessageContent)
 	}
 	return EncodePacketServingCellDataMessageContentCanonicalAtLength(v, octets)
+}
+
+// Decoded.Tail is caller-owned. Replay uses the independent tail in Wire.
+func descriptorTail(tail runtime.BitString) runtime.BitString {
+	tail.Bytes = append([]byte(nil), tail.Bytes...)
+	return tail
 }
 
 //go:noinline

@@ -28,7 +28,7 @@ func decodePACKETENHANCEDMEASUREMENTREPORTMessageContentBytes(data []byte, colle
 	}
 	consumed := r.Position() - 14
 	tail := runtime.TrailingBits(data, consumed)
-	v.Wire = runtime.Seal(v, data, consumed, tail, r.Wire())
+	v.Wire = r.Seal(data, consumed, tail)
 	return runtime.Decoded[PACKETENHANCEDMEASUREMENTREPORTMessageContent]{Value: v, BitsConsumed: consumed, Tail: tail}, nil
 }
 func emrContentReader(data []byte, bits int, c *runtime.Collector) (*runtime.Reader, error) {
@@ -148,6 +148,7 @@ func TestGeneratedEMROriginArithmeticRejectsChanges(t *testing.T) {
 		{name: "producer substitutes completion", old: "return emrContentBytes(raw, completion)", replacement: "return emrContentBytes(completion, completion)"},
 		{name: "producer fake writer", old: "w := runtime.NewWriter()", replacement: "w := otherWriter()"},
 		{name: "decode subtraction changed", old: "consumed := r.Position() - 14", replacement: "consumed := r.Position() - 15"},
+		{name: "seal absolute position", old: "r.Seal(data, consumed, tail)", replacement: "r.Seal(data, r.Position(), tail)"},
 		{name: "decode ignored reader failure", old: "r, err := emrContentReader(input, min(runtime.InputBits(input), 170), collector)\n\tif err != nil", replacement: "r, err := emrContentReader(input, min(runtime.InputBits(input), 170), collector)\n\tif false"},
 		{name: "runtime import replaced", old: "github.com/gomaja/go-csn1/runtime", replacement: "example.test/unsafe/runtime"},
 		{name: "same file helper escape", old: "func decodePACKETENHANCEDMEASUREMENTREPORTMessageContentBytes", replacement: "var escaped=emrContentBytes; func decodePACKETENHANCEDMEASUREMENTREPORTMessageContentBytes"},
