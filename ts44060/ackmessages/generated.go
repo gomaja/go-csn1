@@ -5668,7 +5668,7 @@ func encodeEGPRSPacketDownlinkAckNackMessageContentBytes(v EGPRSPacketDownlinkAc
 	if err := w.WithWireValue(v.Wire, func() error { return encodeEGPRSPacketDownlinkAckNackMessageContent(w, v) }); err != nil {
 		return nil, err
 	}
-	if err := w.PadMinimum(40, false); err != nil {
+	if err := w.PadMinimum(40, true); err != nil {
 		return nil, err
 	}
 	raw, err := w.FinishBits(runtime.BitString{})

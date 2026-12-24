@@ -80783,7 +80783,7 @@ func encodeSI17RestOctetsBytes(v SI17RestOctets) ([]byte, error) {
 	if err := encodeSI17RestOctets(w, v); err != nil {
 		return nil, err
 	}
-	if err := w.PadMinimum(160, false); err != nil {
+	if err := w.PadMinimum(160, true); err != nil {
 		return nil, err
 	}
 	out, err := w.Finish(v.Wire.Tail)

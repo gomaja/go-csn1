@@ -9,12 +9,12 @@
     },
     {
       "path": "release-evidence.json",
-      "sha256": "ef362ea5c277c5fef470d8c4356b38bdd62809f839f33bbec08298cfab3b1b8d",
+      "sha256": "f1b92f3e265a9bed92714243fd3a4ff8cd13c71954bc522b30192a38bfec26a5",
       "role": "evidence"
     },
     {
       "path": "ts24008/classmark/generated.go",
-      "sha256": "977fdd321d62ae4208e00e0669da0cf3aa5756700088f394a843c5dac6966073",
+      "sha256": "d7b96cd93b188b74ccd83895271a2f244ec5919a44f3e64764fa6bb1bee4e480",
       "role": "source"
     },
     {
@@ -79,7 +79,7 @@
     },
     {
       "path": "ts44018/restoctets/generated.go",
-      "sha256": "5f17a29551624ff0201ae033a8cbc9103736b5537268e0ef4452a79075fd11ca",
+      "sha256": "8279f582479c4fb9fc6112566812d25d7e5ca1490cf4d1764c9e76fea28f711a",
       "role": "source"
     },
     {
@@ -99,7 +99,7 @@
     },
     {
       "path": "ts44060/ackmessages/generated.go",
-      "sha256": "20f449718ca42746bbdbd9610265de2434cb1a2bebb58c12421fdf1a46e3e5a3",
+      "sha256": "bd53673db8e0e7ef7b15bde4d30f86f5baa452fb88f96c56cb8dc4009460cd94",
       "role": "source"
     },
     {

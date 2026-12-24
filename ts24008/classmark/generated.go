@@ -4122,6 +4122,11 @@ func encodeClassmark3ValuePart(w *runtime.Writer, v Classmark3ValuePart) error {
 		if base := v.DTMGPRSMultiSlotClassGroup; v.N8PSKStruct == nil && (v.ECSDMultiSlotCapability != nil || base != nil && base.DTMEGPRSMultiSlotClass != nil) {
 			return w.ComponentError(runtime.InvalidValue, "Classmark3ValuePart", 0, fmt.Errorf("ECSD or DTM EGPRS requires the 8-PSK struct"))
 		}
+		// Table 10.5.1.7, RF Power Capability 2 and 8-PSK Multislot Power
+		// Profile. Only an explicit downlink-only indication rules out uplink.
+		if p := v.N8PSKStruct; p != nil && p.ModulationCapability == 0 && (p.N8PSKRFPowerCapability2 != nil || v.N8PSKMultislotPowerProfile != 0) {
+			return w.ComponentError(runtime.InvalidValue, "Classmark3ValuePart", 0, fmt.Errorf("downlink-only 8-PSK requires absent RF Power Capability 2 and zero Multislot Power Profile"))
+		}
 	}
 	if limit > 0 {
 		if err := encodeClassmark3ValuePartSpareBit(w, runtime.BitString{}); err != nil {
