@@ -365,7 +365,8 @@ func canonicalCapabilityReservation(err error) bool {
 	switch detail {
 	case "value reserved by source table: TS 24.008 table 10.5.6a Revision level",
 		"value reserved by source table: TS 24.008 table 10.5.6a RF Power Capability",
-		"ECSD or DTM EGPRS requires the 8-PSK struct":
+		"ECSD or DTM EGPRS requires the 8-PSK struct",
+		"downlink-only 8-PSK requires absent RF Power Capability 2 and zero Multislot Power Profile":
 		return true
 	}
 	return msRACReservation(detail)
@@ -419,6 +420,31 @@ func TestProbeCanonicalCapabilityReservation(t *testing.T) {
 	accepted, err := probeCanonical(definition, wire)
 	if err != nil || !accepted {
 		t.Fatalf("reserved receiver capability: accepted=%v error=%v", accepted, err)
+	}
+	for _, tc := range []struct {
+		standard, clause, name, rawHex string
+	}{
+		{"TS 24.008", "10.5.1.7", "Classmark 3 Value part", "000128"},
+		{"TS 36.331", "UE-CapabilityRAT-ContainerList field descriptions", "geran-cs", "3303200000000128"},
+	} {
+		var target runtime.Descriptor
+		for _, candidate := range publishedDescriptors() {
+			if candidate.Standard == tc.standard && candidate.Clause == tc.clause && candidate.Name == tc.name {
+				target = candidate
+				break
+			}
+		}
+		if target.Decode == nil {
+			t.Fatalf("missing descriptor %s %s %s", tc.standard, tc.clause, tc.name)
+		}
+		raw, decErr := hex.DecodeString(tc.rawHex)
+		if decErr != nil {
+			t.Fatal(decErr)
+		}
+		ok, probeErr := probeCanonical(target, raw)
+		if probeErr != nil || !ok {
+			t.Fatalf("%s downlink-only 8-PSK: accepted=%v error=%v", tc.name, ok, probeErr)
+		}
 	}
 	for _, tc := range []struct {
 		name   string

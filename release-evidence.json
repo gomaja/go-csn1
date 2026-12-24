@@ -5,7 +5,7 @@
     "api_ledger_sha256": "75c81a2da568cdf8b289b42986fa099ef1df2b7f5b9f891d6dcef7aad157a92b"
   },
   "schema_version": 1,
-  "compiler_commit": "9b545e1034a4cd02c89c2dbf772118526991fd6c",
+  "compiler_commit": "d4d377101cbc404c56200d2ab0bc8564ad3fd7ff",
   "sources": [
     {
       "standard": "TS 24.008",
@@ -5312,7 +5312,7 @@
     },
     {
       "path": "ts24008/classmark/generated.go",
-      "sha256": "977fdd321d62ae4208e00e0669da0cf3aa5756700088f394a843c5dac6966073"
+      "sha256": "d7b96cd93b188b74ccd83895271a2f244ec5919a44f3e64764fa6bb1bee4e480"
     },
     {
       "path": "ts24008/msnetcap/generated.go",
@@ -5364,7 +5364,7 @@
     },
     {
       "path": "ts44018/restoctets/generated.go",
-      "sha256": "5f17a29551624ff0201ae033a8cbc9103736b5537268e0ef4452a79075fd11ca"
+      "sha256": "8279f582479c4fb9fc6112566812d25d7e5ca1490cf4d1764c9e76fea28f711a"
     },
     {
       "path": "ts44018/vgcsreconfigure/generated.go",
@@ -5380,7 +5380,7 @@
     },
     {
       "path": "ts44060/ackmessages/generated.go",
-      "sha256": "20f449718ca42746bbdbd9610265de2434cb1a2bebb58c12421fdf1a46e3e5a3"
+      "sha256": "bd53673db8e0e7ef7b15bde4d30f86f5baa452fb88f96c56cb8dc4009460cd94"
     },
     {
       "path": "ts44060/acknack/generated.go",
