@@ -10,7 +10,7 @@ func (w *Writer) ComponentError(kind ErrorKind, component string, width int, cau
 	if cause == nil || w == nil || w.wire.rawErrors {
 		return w.OperationError(kind, component, width, cause)
 	}
-	return w.OperationError(kind, errorPath(w.path, component), width, cause)
+	return w.OperationError(kind, errorPath(w.path(), component), width, cause)
 }
 
 // ErrorPath locates a plain generated decoder failure beneath the reader's

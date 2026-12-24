@@ -52,7 +52,9 @@ func SealBits[T any](value T, raw BitString, consumed int, tail BitString, wire 
 	if !raw.valid() || consumed < 0 || consumed > raw.BitLength || !sameBits(tail, bitsAt(raw.Bytes, consumed, raw.BitLength-consumed)) {
 		return WireInfo{}, &DecodeError{Kind: InvalidValue, Offset: 0, Detail: "inconsistent received bit boundary or tail"}
 	}
-	return sealExtent(raw.BitLength, consumed, tail.clone(), wire.snapshot())
+	wire.Tail = tail
+	sealed := wire.snapshot()
+	return sealExtent(raw.BitLength, consumed, sealed.Tail, sealed)
 }
 
 // FinishBits appends a value's tail and returns exactly the significant bits,

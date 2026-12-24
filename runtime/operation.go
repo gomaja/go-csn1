@@ -43,7 +43,7 @@ func (w *Writer) operationFailure(cause error, width int, kind ErrorKind) error 
 	if cause == nil || w.wire.rawErrors {
 		return cause
 	}
-	return operationFailure(cause, "encode", w.path, w.bits, width, kind)
+	return operationFailure(cause, "encode", w.path(), w.bits, width, kind)
 }
 
 // OperationError attaches a generated field's failure context. Canonical

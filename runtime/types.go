@@ -204,7 +204,14 @@ func (e *FallbackError) Unwrap() error { return ErrFallbackKnown }
 // none matches, this runtime retains the deepest input boundary as its diagnostic.
 // ErrLHPositionUndefined takes priority, even in a non-selected trial arm:
 // accepting another arm would hide an evaluation without a source-defined position.
+// A resource limit also takes priority over an ordinary arm mismatch.
 func PreferTruncation(current, candidate error) error {
+	if IsLimitError(current) {
+		return current
+	}
+	if IsLimitError(candidate) {
+		return candidate
+	}
 	if next, ok := candidate.(*deferredFailure); ok {
 		if previous, yes := current.(*deferredFailure); yes {
 			if previous.lh {

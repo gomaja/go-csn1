@@ -79,12 +79,12 @@ func TestReaderBoundsNestedFixedValueDepth(t *testing.T) {
 func TestReaderWorkCounterRejectsHostBoundaryBeforeIncrement(t *testing.T) {
 	for _, steps := range []int{maxBits, math.MaxInt} {
 		r := NewReader([]byte{0})
-		*r.steps = steps
+		r.steps.Store(int64(steps))
 		if err := r.Enter("boundary"); err == nil {
 			t.Fatalf("accepted work counter %d", steps)
 		}
-		if *r.steps != steps {
-			t.Fatalf("work counter changed from %d to %d", steps, *r.steps)
+		if r.steps.Load() != int64(steps) {
+			t.Fatalf("work counter changed from %d to %d", steps, r.steps.Load())
 		}
 	}
 	if err := (&Reader{}).Enter("uninitialized"); err == nil {
@@ -142,7 +142,7 @@ func TestWriterRejectsOutOfRangeSpareRepeatCounts(t *testing.T) {
 func TestReaderRejectsOverflowingImplicitSpanBeforeAppend(t *testing.T) {
 	r := NewReader(nil)
 	r.SetZeroExtension(true)
-	r.wire.ImplicitSpans = []ImplicitSpan{{At: math.MaxInt, Count: 1}}
+	r.inferred = ImplicitSpan{At: math.MaxInt, Count: 1}
 	if _, err := r.ReadUint(1); err == nil {
 		t.Fatal("accepted an overflowing prior implicit span")
 	}
@@ -151,7 +151,7 @@ func TestReaderRejectsOverflowingImplicitSpanBeforeAppend(t *testing.T) {
 func TestReaderRejectsImplicitSpanAtBitBudget(t *testing.T) {
 	r := NewReader(nil)
 	r.SetZeroExtension(true)
-	r.wire.ImplicitSpans = []ImplicitSpan{{At: 0, Count: maxBits}}
+	r.inferred = ImplicitSpan{At: 0, Count: maxBits}
 	if _, err := r.ReadUint(1); err == nil {
 		t.Fatal("accepted an inferred span that cannot grow")
 	}

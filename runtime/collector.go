@@ -22,7 +22,8 @@ type Report struct {
 
 // Collector stores an operation's transactional observations; its zero value is
 // ready. NewReaderWithCollector sets its bounds from that reader's input, while
-// visits accumulate until TakeReport. Readers sharing it must run serially.
+// visits accumulate until TakeReport. Attach it to one root at a time.
+// Forked readers have separate report state and share only atomic budgets.
 type Collector struct {
 	receiver   *receiverState
 	budget     *receiverBudget
@@ -63,7 +64,7 @@ func (c *Collector) TakeReport() Report {
 	}
 	c.head, c.dropped = nil, 0
 	if c.budget != nil {
-		c.budget.visits, c.budget.pathUsed = 0, 0
+		c.budget.reset()
 	}
 	return report
 }
@@ -140,11 +141,10 @@ func (r *Reader) Observe(offset, width int, value uint64, source Source, field .
 		return nil
 	}
 	c := r.collector
-	if c.budget.visits >= c.budget.limit {
+	if !c.budget.visits.take(1, c.budget.limit) {
 		c.dropped++
 		return nil
 	}
-	c.budget.visits++
 	if c.count >= c.budget.events {
 		c.dropped++
 		return nil
@@ -182,11 +182,10 @@ func (r *Reader) Observe(offset, width int, value uint64, source Source, field .
 	// Each received bit can contribute at most one scalar occurrence. Bound
 	// speculative visits by input bits and total path materialization by 128
 	// bytes per input bit, independently of the decoder's work/depth budget.
-	if length > maxBits || length > c.budget.pathBudget-c.budget.pathUsed {
+	if length > maxBits || !c.budget.pathUsed.take(length, c.budget.pathBudget) {
 		c.dropped++
 		return nil
 	}
-	c.budget.pathUsed += length
 	var path strings.Builder
 	path.Grow(length)
 	for depth := 0; depth <= len(r.path); depth++ {
@@ -285,25 +284,13 @@ func (d Descriptor) DecodeWithReportWithContext(data []byte, acs SI4ACS) (any, R
 	return value, c.TakeReport(), err
 }
 
-// clipWireBits isolates append storage while keeping Reader.Fork inlineable.
-func clipWireBits(a, b, c []BitString) ([]BitString, []BitString, []BitString) {
-	return a[:len(a):len(a)], b[:len(b):len(b)], c[:len(c):len(c)]
-}
-
-func (r *Reader) commitCollected(other *Reader) {
-	c := r.collector
-	src := other.collector
-	if src == nil || c.budget != src.budget {
-		return
-	}
+func (c *Collector) commit(src *Collector) {
 	c.head, c.count, c.dropped = src.head, src.count, src.dropped
 	c.indices = append(c.indices[:0], src.indices...)
 	c.indexDepth = src.indexDepth
 	if c.receiver != nil {
 		c.receiver.current = src.receiver.current
 	}
-	*r = *other
-	r.collector = c
 }
 
 // appendObservationPart preserves the established path and index format while

@@ -19,26 +19,28 @@ func (r *Reader) ValueWire(start *Reader, before WireInfo, includeTail bool) (Wi
 		return r.valueWireFailure("value origin does not belong to this reader")
 	}
 	consumed := r.pos - start.pos
-	wire := r.Wire()
-	if len(before.Spare) > len(wire.Spare) || len(before.Padding) > len(wire.Padding) || len(before.Terminal) > len(wire.Terminal) {
+	// Work on the private view. Copy only the records belonging to this
+	// value, since the containing prefix may be much larger than the delta.
+	var wire WireInfo
+	if len(before.Spare) > len(r.wire.Spare) || len(before.Padding) > len(r.wire.Padding) || len(before.Terminal) > len(r.wire.Terminal) {
 		return r.valueWireFailure("value wire prefix exceeds received state")
 	}
-	wire.Spare = append([]BitString(nil), wire.Spare[len(before.Spare):]...)
-	wire.Padding = append([]BitString(nil), wire.Padding[len(before.Padding):]...)
-	wire.Terminal = append([]BitString(nil), wire.Terminal[len(before.Terminal):]...)
-	trunc, ok := valueCountDelta(before.TruncatedAt, wire.TruncatedAt)
+	wire.Spare = spareRecords(r.wire.Spare[len(before.Spare):])
+	wire.Padding = valueRecords(r.wire.Padding[len(before.Padding):])
+	wire.Terminal = valueRecords(r.wire.Terminal[len(before.Terminal):])
+	trunc, ok := valueCountDelta(before.TruncatedAt, r.wire.TruncatedAt)
 	if !ok {
 		return r.valueWireFailure("value truncation prefix exceeds received state")
 	}
 	wire.TruncatedAt = trunc
-	counts, ok := valueCountDelta(before.SpareCounts, wire.SpareCounts)
+	counts, ok := valueCountDelta(before.SpareCounts, r.wire.SpareCounts)
 	if !ok {
 		return r.valueWireFailure("value spare prefix exceeds received state")
 	}
 	wire.SpareCounts = counts
-	wire.ImplicitZeros -= before.ImplicitZeros
+	wire.ImplicitZeros = r.virtual - before.ImplicitZeros
 	begin := start.pos + before.ImplicitZeros
-	spans, ok := valueImplicitSpans(wire.ImplicitSpans, begin)
+	spans, ok := valueImplicitSpans(r.wire.ImplicitSpans, r.inferred, begin)
 	if !ok {
 		return r.valueWireFailure("invalid inferred span in received value")
 	}
@@ -54,6 +56,13 @@ func (r *Reader) ValueWire(start *Reader, before WireInfo, includeTail bool) (Wi
 		return r.valueWireFailure("value extends beyond initial bound")
 	}
 	return sealExtent(consumed+tail.BitLength, consumed, tail, wire)
+}
+
+func valueRecords(records []BitString) []BitString {
+	if len(records) == 0 {
+		return nil
+	}
+	return cloneRecords(records)
 }
 
 // valueCountDelta shares the identical map-prefix copy used for both received
@@ -82,9 +91,15 @@ func (r *Reader) valueWireFailure(detail string) (WireInfo, error) {
 
 // valueImplicitSpans clips received spans with the same checked arithmetic as
 // the enclosing value capture, without expanding that compiler body.
-func valueImplicitSpans(received []ImplicitSpan, begin int) ([]ImplicitSpan, bool) {
+func valueImplicitSpans(received []ImplicitSpan, last ImplicitSpan, begin int) ([]ImplicitSpan, bool) {
 	spans := []ImplicitSpan{}
-	for _, span := range received {
+	for i := 0; i <= len(received); i++ {
+		span := last
+		if i < len(received) {
+			span = received[i]
+		} else if last.Count == 0 {
+			break
+		}
 		if span.At < 0 || span.At > maxBits || span.Count < 0 || span.Count > maxBits-span.At {
 			return nil, false
 		}

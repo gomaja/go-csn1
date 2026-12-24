@@ -94,7 +94,7 @@ func TestDiagnosticGrowth(t *testing.T) {
 		if len(got.Regions) > size*8+128 || got.Dropped == 0 {
 			t.Fatalf("unbounded report size=%d count=%d dropped=%d", size, len(got.Regions), got.Dropped)
 		}
-		if *r.steps != 0 {
+		if r.steps.Load() != 0 {
 			t.Fatal("diagnostics consumed decode steps")
 		}
 	}

@@ -43,7 +43,6 @@ func (r *Reader) recordFieldFill(before int, source Source, field []string) {
 	// bits are a suffix of the existing last implicit span, even when a previous
 	// field contributed to that same run. No span scan or duplicate fill state.
 	count := r.virtual - before
-	spans := r.wire.ImplicitSpans
-	last := spans[len(spans)-1]
+	last := r.inferred
 	r.recordReceiver("", last.At+last.Count-count, count, source, field)
 }

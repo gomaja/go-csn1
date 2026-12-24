@@ -11,6 +11,8 @@ import (
 	"github.com/gomaja/go-csn1/runtime"
 	"github.com/gomaja/go-csn1/ts24008/classmark"
 	"github.com/gomaja/go-csn1/ts44018/measurement"
+	"github.com/gomaja/go-csn1/ts44018/restoctets"
+	"github.com/gomaja/go-csn1/ts44060/ies"
 )
 
 func TestEveryGeneratedDescriptorRejectsMalformedReader(t *testing.T) {
@@ -31,39 +33,18 @@ func TestEveryGeneratedDescriptorRejectsMalformedReader(t *testing.T) {
 // Every generated descriptor must round-trip through its direct encoder.
 // The fixed corpus covers short truncations, padding, and random branches.
 func TestDirectEncoderCorpus(t *testing.T) {
-	accepted := 0
-	for i, descriptor := range sampleDescriptors(t, publishedDescriptors(), "direct-probe-order.tsv") {
-		rng := rand.New(rand.NewSource(int64(0x5c51 + i)))
-		inputs := [][]byte{{0}, {0x2b}, {0xff}, {0x10, 0x01}, {0, 0}, {0x2b, 0x2b}}
-		for j := 0; j < 80; j++ {
-			b := make([]byte, 1+rng.Intn(12))
-			_, _ = rng.Read(b)
-			inputs = append(inputs, b)
+	descriptors := sampleDescriptors(t, publishedDescriptors(), "direct-probe-order.tsv")
+	accepted, covered := 0, 0
+	for i, descriptor := range descriptors {
+		n := checkDirectReplays(t, descriptor, int64(0x5c51+i))
+		if n == 0 {
+			t.Errorf("no exact replay for %s", sampleKey(descriptor))
+			continue
 		}
-		for _, input := range inputs {
-			decoded, err := descriptor.Decode(input)
-			if err != nil {
-				continue
-			}
-			encoded, err := descriptor.Encode(decoded)
-			if err != nil {
-				// The three TS 36.331 wrappers use their concrete value in
-				// the registry; direct generated descriptors also accept Decoded.
-				value := reflect.ValueOf(decoded).FieldByName("Value")
-				if value.IsValid() {
-					encoded, err = descriptor.Encode(value.Interface())
-				}
-			}
-			accepted++
-			if err != nil || !bytes.Equal(encoded, input) {
-				t.Fatalf("%s V%s §%s <%s> input=%x encoded=%x err=%v", descriptor.Standard, descriptor.Version, descriptor.Clause, descriptor.Name, input, encoded, err)
-			}
-		}
+		covered++
+		accepted += n
 	}
-	if accepted == 0 {
-		t.Fatal("corpus exercised no accepted values")
-	}
-	t.Logf("%d accepted direct-encoder corpus values across %d descriptors", accepted, len(publishedDescriptors()))
+	t.Logf("%d exact replays across %d/%d descriptors", accepted, covered, len(descriptors))
 	cm3, err := classmark.DecodeClassmark3ValuePart([]byte{0})
 	if err != nil {
 		t.Fatal(err)
@@ -80,6 +61,95 @@ func TestDirectEncoderCorpus(t *testing.T) {
 	if _, err := measurement.EncodeEnhancedMeasurementReport(emr.Value); err == nil {
 		t.Fatal("invented EMR tail accepted")
 	}
+}
+
+func checkDirectReplays(t *testing.T, d runtime.Descriptor, seed int64) int {
+	t.Helper()
+	if d.DecodeWithContext != nil {
+		// TS 44.018 §10.5.2.35 supplies the ACS bit for SI7 and SI8.
+		raw := bytes.Repeat([]byte{0x2b}, 20)
+		for _, acs := range []runtime.SI4ACS{runtime.SI4ACSZero, runtime.SI4ACSOne} {
+			value, err := d.DecodeWithContext(raw, acs)
+			if err != nil {
+				t.Fatalf("%s ACS=%d: %v", sampleKey(d), acs, err)
+			}
+			if got, err := d.EncodeWithContext(value, acs); err != nil || !bytes.Equal(got, raw) {
+				t.Fatalf("%s ACS=%d: replay %x, want %x, error %v", sampleKey(d), acs, got, raw, err)
+			}
+		}
+		return 2
+	}
+	if d.Standard == "TS 44.018" && d.Clause == "10.5.2.16" && d.Name == "Frequency Parameters, before time" {
+		return checkFrequencyReplays(t, d)
+	}
+
+	rng := rand.New(rand.NewSource(seed))
+	inputs := [][]byte{{0}, {0x2b}, {0xff}, {0x10, 0x01}, {0, 0}, {0x2b, 0x2b}}
+	for range 80 {
+		b := make([]byte, 1+rng.Intn(12))
+		_, _ = rng.Read(b)
+		inputs = append(inputs, b)
+	}
+	// Keep the original short probes and add full-size rest octets, longer
+	// control messages, short headers and the framed GERAN-CS container.
+	for n := 15; n <= 21; n++ {
+		inputs = append(inputs, make([]byte, n), bytes.Repeat([]byte{0x2b}, n))
+	}
+	inputs = append(inputs, []byte{0x33, 3, 0, 0, 0, 0}, []byte{0x20, 0},
+		[]byte{8, 0}, []byte{8, 0, 0}, []byte{0x48}, []byte{1, 0, 0})
+	for _, header := range []struct {
+		first byte
+		size  int
+	}{{0x04, 7}, {0x18, 7}, {0x1c, 19}, {0x2c, 21}, {0x34, 12}} {
+		b := make([]byte, header.size)
+		b[0] = header.first
+		inputs = append(inputs, b)
+	}
+	accepted := 0
+	for _, input := range inputs {
+		decoded, err := d.Decode(input)
+		if err != nil {
+			continue
+		}
+		encoded, err := d.Encode(decoded)
+		if err != nil && d.Standard == "TS 36.331" {
+			// Framing wrappers accept the concrete value in the registry.
+			encoded, err = d.Encode(reflect.ValueOf(decoded).FieldByName("Value").Interface())
+		}
+		if err != nil || !bytes.Equal(encoded, input) {
+			t.Fatalf("%s input=%x encoded=%x err=%v", sampleKey(d), input, encoded, err)
+		}
+		accepted++
+	}
+	return accepted
+}
+
+// TS 44.018 §10.5.2.16 selects the arm by a preceding length. Only the
+// reader and writer entry points can bind it for this nested definition.
+func checkFrequencyReplays(t *testing.T, d runtime.Descriptor) int {
+	t.Helper()
+	const length = "Length of frequency parameters"
+	for _, raw := range [][]byte{nil, {0, 0}} {
+		r, err := runtime.NewReaderBits(raw, 8*len(raw), nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		r.Set(length, uint64(len(raw)))
+		decoded, err := d.DecodeFrom(r)
+		if err != nil {
+			t.Fatalf("%s input=%x: %v", sampleKey(d), raw, err)
+		}
+		w := runtime.NewWriter()
+		w.Set(length, uint64(len(raw)))
+		value := decoded.(runtime.Decoded[restoctets.FrequencyParametersBeforeTime])
+		if err := restoctets.EncodeFrequencyParametersBeforeTimeTo(w, value.Value); err != nil {
+			t.Fatal(err)
+		}
+		if got, err := w.Bytes(); err != nil || !bytes.Equal(got, raw) {
+			t.Fatalf("%s replay %x, want %x, error %v", sampleKey(d), got, raw, err)
+		}
+	}
+	return 2
 }
 
 func FuzzGeneratedDecodeFrom(f *testing.F) {
@@ -160,5 +230,34 @@ func TestSI7ContextRegistry(t *testing.T) {
 	}
 	if _, err := DecodeWithContext("TS 44.018", "SI7 Rest Octets", data, runtime.SI4ACSOne); err != nil {
 		t.Fatal(err)
+	}
+}
+
+// The seven extension bits of 00002300 fit the known arm. A trial stopped
+// by a limit cannot validate an ignored arm (TS 44.060 §12.24).
+func TestGPRSCellOptionsFallbackBudget(t *testing.T) {
+	decoded, err := ies.DecodeGPRSCellOptionsIE([]byte{0, 0, 0x23, 0})
+	if err != nil {
+		t.Fatal(err)
+	}
+	v := runtime.Canonical(decoded.Value)
+	arm := &v.ExtensionLengthGroup.Content
+	if arm.Known == nil {
+		t.Fatal("expected a known extension")
+	}
+	arm.Alternative = ies.GPRSCellOptionsIEExtensionLengthGroupExtensionInformationExtensionInformationFallbackAlternativeIgnored
+	arm.Known = nil
+	arm.Ignored = &runtime.BitString{Bytes: []byte{0}, BitLength: 7}
+	if _, err := ies.EncodeGPRSCellOptionsIE(v); !errors.Is(err, runtime.ErrFallbackKnown) {
+		t.Fatalf("unrestricted replay: %v", err)
+	}
+	for _, limits := range []runtime.Limits{{MaxWork: 10}, {MaxDepth: 3}} {
+		w, err := runtime.NewWriterWithOptions(runtime.EncodeOptions{Limits: limits})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := ies.EncodeGPRSCellOptionsIETo(w, v); !runtime.IsLimitError(err) {
+			t.Errorf("limits %+v: %v", limits, err)
+		}
 	}
 }

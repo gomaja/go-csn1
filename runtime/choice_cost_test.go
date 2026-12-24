@@ -87,8 +87,8 @@ func TestChoiceBorrowedPathCannotOverwriteRetainedFailure(t *testing.T) {
 	if !errors.As(actual, &de) || de.Path != "Root/Chosen" {
 		t.Fatalf("overwritten path: %v", actual)
 	}
-	if *r.steps != 3 {
-		t.Fatalf("rejected work lost: %d", *r.steps)
+	if r.steps.Load() != 3 {
+		t.Fatalf("rejected work lost: %d", r.steps.Load())
 	}
 	if !reflect.DeepEqual(chosen.path, []string{"Root"}) {
 		t.Fatalf("chosen prefix changed: %v", chosen.path)
@@ -231,8 +231,8 @@ func TestChoiceRejectedObservationAndWorkStayTransactional(t *testing.T) {
 	if len(report.Observations) != 1 || report.Dropped != 0 || report.Observations[0].Location.Path != "Value" {
 		t.Fatalf("changed observations: %#v", report)
 	}
-	if *r.steps != 3 {
-		t.Fatalf("rejected work was refunded: %d", *r.steps)
+	if r.steps.Load() != 3 {
+		t.Fatalf("rejected work was refunded: %d", r.steps.Load())
 	}
 }
 

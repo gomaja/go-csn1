@@ -99,8 +99,7 @@ func TestCollectorFailedArmsBounded(t *testing.T) {
 	if _, err := r.ReadUint(1); err != nil {
 		t.Fatal(err)
 	}
-	r.steps = new(int)
-	*r.steps = maxBits - 12
+	r.steps.Store(maxBits - 12)
 	for i := 0; i < 20; i++ {
 		arm := r.Fork()
 		if err := arm.Enter("Reserved"); err != nil {
@@ -156,8 +155,8 @@ func TestCollectorIndexedPathsAndGrowth(t *testing.T) {
 		if c.head.value.Location.Path != fmt.Sprintf("Root/Entries[%d]/Code", count-1) {
 			t.Fatalf("path: %s", c.head.value.Location.Path)
 		}
-		if *r.steps > count*64+1 {
-			t.Fatalf("nonlinear work: count=%d steps=%d", count, *r.steps)
+		if r.steps.Load() > int64(count*64+1) {
+			t.Fatalf("nonlinear work: count=%d steps=%d", count, r.steps.Load())
 		}
 		allocations := testing.AllocsPerRun(3, func() {
 			var collector Collector
@@ -218,7 +217,7 @@ func TestCollectorMaterializesOnePathPerEvent(t *testing.T) {
 
 	allocations := testing.AllocsPerRun(100, func() {
 		c.head, c.count = nil, 0
-		c.budget.visits, c.budget.pathUsed = 0, 0
+		c.budget.reset()
 		if err := r.Observe(0, 4, 15, Source{}); err != nil {
 			t.Fatal(err)
 		}
@@ -246,7 +245,7 @@ func TestCollectorBorrowedLeaf(t *testing.T) {
 
 	allocations := testing.AllocsPerRun(100, func() {
 		c.head, c.count = nil, 0
-		c.budget.visits, c.budget.pathUsed = 0, 0
+		c.budget.reset()
 		if err := r.Observe(0, 4, 15, Source{}, "Leaf"); err != nil {
 			t.Fatal(err)
 		}
@@ -274,11 +273,11 @@ func TestCollectorDoesNotChargeDecodeWork(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		before := *r.steps
+		before := r.steps.Load()
 		if err := r.Observe(start, 4, v, Source{}); err != nil {
 			t.Fatal(err)
 		}
-		if *r.steps != before {
+		if r.steps.Load() != before {
 			t.Fatal("collection charged decoder work")
 		}
 		r.Leave()

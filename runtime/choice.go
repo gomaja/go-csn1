@@ -100,7 +100,7 @@ func (c *ChoiceErrors) Release() {
 			// before reuse. Drop references without clearing scalar state.
 			// TS 24.007 V20.0.0 Annex B §B.1.1.4 isolates serial trials.
 			r.data, r.vars, r.steps, r.path = nil, nil, nil, nil
-			r.wire = WireInfo{}
+			r.wire = readerWire{}
 			// Fork collectors own immutable diagnostic prefixes. Releasing this
 			// reference drops uncommitted events; commits retain their own prefix.
 			r.collector = nil
@@ -249,7 +249,7 @@ func (c *ChoiceErrors) ForkScoped(r *Reader) *Reader {
 	if r.pathShared {
 		r.ownPath()
 	}
-	r.implicitShared, r.truncShared, r.spareCountsShared = true, true, true
+	r.truncShared, r.spareCountsShared = true, true
 	fork := choiceReaders.Get().(*Reader)
 	state := fork.trial
 	*fork = *r
@@ -257,7 +257,7 @@ func (c *ChoiceErrors) ForkScoped(r *Reader) *Reader {
 	fork.trial, c.readers = state, fork
 	fork.pathShared = false
 	fork.collector = r.collector.fork()
-	fork.wire.Spare, fork.wire.Padding, fork.wire.Terminal = clipWireBits(fork.wire.Spare, fork.wire.Padding, fork.wire.Terminal)
+	fork.wire.clipRecords()
 	return fork
 }
 
@@ -328,11 +328,7 @@ func (r *Reader) commitChoice(other *Reader) {
 	}
 	owned := r.trial
 	if other.trial == nil {
-		if r.collector != nil {
-			r.commitCollected(other)
-		} else {
-			*r = *other
-		}
+		r.commitState(other)
 		clear(owned.values)
 		owned.base = nil
 		r.trial = owned
@@ -376,11 +372,7 @@ func (r *Reader) commitChoice(other *Reader) {
 		overlay := bindingTarget{values: state.values}
 		other.applyBindings(&overlay, r)
 	}
-	if r.collector != nil {
-		r.commitCollected(other)
-	} else {
-		*r = *other
-	}
+	r.commitState(other)
 	r.vars, r.varsShared, r.trial = target.values, target.shared, owned
 	if owned != nil {
 		*owned = state
@@ -490,6 +482,21 @@ func IsLHPositionUndefined(err error) bool {
 		return f.lh
 	}
 	return errors.Is(err, ErrLHPositionUndefined)
+}
+
+// IsLimitError reports resource exhaustion, including a live scoped choice
+// failure. Generated choices must return the failure through Keep immediately
+// before trying another alternative. A limit says nothing about arm validity.
+func IsLimitError(err error) bool {
+	if err == nil {
+		return false
+	}
+	if f, ok := err.(*deferredFailure); ok {
+		return f.cause.Kind == Limit
+	}
+	var de *DecodeError
+	var op *OperationError
+	return errors.As(err, &de) && de.Kind == Limit || errors.As(err, &op) && op.Kind == Limit
 }
 
 // IsReservedAlternative tests the reserved-arm failure while a generated

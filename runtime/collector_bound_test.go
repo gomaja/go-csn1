@@ -18,11 +18,11 @@ func TestCollectorSeparateBoundAndDroppedRollback(t *testing.T) {
 	}
 	emit := func(reader *Reader) {
 		t.Helper()
-		before := *reader.steps
+		before := reader.steps.Load()
 		if err := reader.Observe(0, 1, 1, Source{}); err != nil {
 			t.Fatal(err)
 		}
-		if *reader.steps != before {
+		if reader.steps.Load() != before {
 			t.Fatal("observation changed decoder budget")
 		}
 	}
@@ -73,7 +73,7 @@ func TestCollectorPathBoundNeverFailsDecode(t *testing.T) {
 		if _, err := r.ReadUint(1); err != nil {
 			t.Fatal(err)
 		}
-		before := *r.steps
+		before := r.steps.Load()
 		if err := r.Observe(0, 1, 1, Source{}); err != nil {
 			t.Fatal(err)
 		}
@@ -82,7 +82,7 @@ func TestCollectorPathBoundNeverFailsDecode(t *testing.T) {
 		if length >= 1024 {
 			want = 1
 		}
-		if report.Dropped != want || len(report.Observations) != 1-int(want) || *r.steps != before {
+		if report.Dropped != want || len(report.Observations) != 1-int(want) || r.steps.Load() != before {
 			t.Fatalf("length=%d events=%d dropped=%d", length, len(report.Observations), report.Dropped)
 		}
 		if err := r.Check(); err != nil {
@@ -168,7 +168,7 @@ func TestCollectorPathScopePreservesDecoderState(t *testing.T) {
 	if _, err := r.ReadUint(1); err != nil {
 		t.Fatal(err)
 	}
-	beforeSteps, beforeDepth, beforePath := *r.steps, r.depth, append([]string(nil), r.path...)
+	beforeSteps, beforeDepth, beforePath := r.steps.Load(), r.depth, append([]string(nil), r.path...)
 	r.EnterObservationPath("Container")
 	if err := r.EnterIndex("Entries", 2); err != nil {
 		t.Fatal(err)
@@ -178,7 +178,7 @@ func TestCollectorPathScopePreservesDecoderState(t *testing.T) {
 	}
 	r.LeaveIndex()
 	r.LeaveObservationPath()
-	if *r.steps != beforeSteps || r.depth != beforeDepth || !slices.Equal(r.path, beforePath) {
+	if r.steps.Load() != beforeSteps || r.depth != beforeDepth || !slices.Equal(r.path, beforePath) {
 		t.Fatal("observation scope changed decoder state")
 	}
 	report := c.TakeReport()
@@ -213,7 +213,7 @@ func TestCollectorPathBudgetAndDroppedRollback(t *testing.T) {
 	if report.Dropped != 0 || len(report.Observations) != 1 {
 		t.Fatalf("at path bound: %+v", report)
 	}
-	if c.budget.pathUsed != 0 {
+	if c.budget.pathUsed.Load() != 0 {
 		t.Fatal("TakeReport did not reset path accounting")
 	}
 }

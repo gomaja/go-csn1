@@ -289,5 +289,5 @@ func (w *Writer) expressionFailure(err error) error {
 		source = f.source
 	}
 	return &OperationError{Operation: "encode", Kind: InvalidSchema,
-		Location: Location{Path: w.path, BitOffset: w.Position(), Source: source}, Cause: err}
+		Location: Location{Path: w.path(), BitOffset: w.Position(), Source: source}, Cause: err}
 }
