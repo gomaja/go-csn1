@@ -11,13 +11,28 @@ import (
 // replay exactly. Only a source-recorded maximum may justify canonical refusal;
 // an unfilled in-range extent or a wrapped decode error never qualifies.
 func canonicalContainingExtentRefusal(d runtime.Descriptor, err error) bool {
-	maximum, ok := canonicalContainingProbeMaxima[d.Standard+"/"+d.Clause+"/"+d.Name]
-	if !ok {
-		return false
-	}
 	var extent *runtime.ExtentError
 	var decode *runtime.DecodeError
-	return errors.As(err, &extent) && !errors.As(err, &decode) && extent.Maximum == maximum && extent.Actual > maximum
+	if !errors.As(err, &extent) || errors.As(err, &decode) || extent.Required || extent.Actual <= extent.Maximum {
+		return false
+	}
+	key := d.Standard + "/" + d.Clause + "/" + d.Name
+	if maximum, ok := canonicalZeroBasedMaxima[key]; ok {
+		return extent.Minimum == 0 && extent.Maximum == maximum
+	}
+	maximum, ok := canonicalContainingProbeMaxima[key]
+	return ok && extent.Maximum == maximum
+}
+
+var canonicalZeroBasedMaxima = map[string]int{
+	// TS 44.018 §§9.1.49a–b and TS 44.006 §§5.2, 6.4a, 8.8.3, format Bter.
+	"TS 44.018/9.1.49b/VGCS SMS INFORMATION": 21,
+	"TS 44.018/9.1.49a/VGCS ADDITIONAL INFO": 23,
+	// TS 44.018 §§9.1.60, 9.1.63, 10.1, TS 45.002 §6.3.4.2 and TS 45.003 §5.2b.1, 88-bit EC-CCCH/D.
+	"TS 44.018/9.1.63/EC Paging Request message content":              11,
+	"TS 44.018/9.1.60/EC Immediate Assignment Type 2 message content": 11,
+	// TS 44.060 §11.2.6a table 11.2.6a.1a, up to 70 bits when expanded.
+	"TS 44.060/11.2.6a/EPD A/N Extension Info": 9,
 }
 
 var canonicalContainingProbeMaxima = map[string]int{
@@ -223,7 +238,13 @@ func TestCanonicalContainingExtentRefusalScope(t *testing.T) {
 	if !canonicalContainingExtentRefusal(d, &runtime.ExtentError{Actual: 5, Maximum: 4}) {
 		t.Fatal("source cap refusal not recognized")
 	}
-	for _, err := range []error{nil, &runtime.ExtentError{Actual: 3, Minimum: 4, Maximum: 4}, &runtime.ExtentError{Actual: 5, Maximum: 6}} {
+	for _, err := range []error{
+		nil,
+		&runtime.ExtentError{Actual: 3, Minimum: 4, Maximum: 4},
+		&runtime.ExtentError{Actual: 5, Maximum: 6},
+		&runtime.ExtentError{Actual: 5, Maximum: 4, Required: true},
+		errors.Join(&runtime.ExtentError{Actual: 5, Maximum: 4}, &runtime.DecodeError{}),
+	} {
 		if canonicalContainingExtentRefusal(d, err) {
 			t.Fatal("unrelated extent error accepted", err)
 		}
@@ -231,5 +252,14 @@ func TestCanonicalContainingExtentRefusalScope(t *testing.T) {
 	d.Name = "unknown"
 	if canonicalContainingExtentRefusal(d, &runtime.ExtentError{Actual: 5, Maximum: 4}) {
 		t.Fatal("unrecorded cap accepted")
+	}
+	d = runtime.Descriptor{Standard: "TS 44.060", Clause: "11.2.6a", Name: "EPD A/N Extension Info"}
+	if !canonicalContainingExtentRefusal(d, &runtime.ExtentError{Actual: 10, Maximum: 9}) ||
+		canonicalContainingExtentRefusal(d, &runtime.ExtentError{Actual: 10, Minimum: 1, Maximum: 9}) {
+		t.Fatal("EPD A/N Extension Info requires the 0..9 octet bound")
+	}
+	d = runtime.Descriptor{Standard: "TS 44.018", Clause: "10.5.2.11b", Name: "Dynamic ARFCN Mapping"}
+	if !canonicalContainingExtentRefusal(d, &runtime.ExtentError{Actual: 34, Minimum: 5, Maximum: 33}) {
+		t.Fatal("lost Dynamic ARFCN Mapping's 5..33 octet bound")
 	}
 }

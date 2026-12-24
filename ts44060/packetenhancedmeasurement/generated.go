@@ -3345,7 +3345,7 @@ func encodeNCMeasurementReportStructBytes(v NCMeasurementReportStruct) ([]byte, 
 // supply the length through EncodeNCMeasurementReportStructCanonicalAtLength.
 func EncodeNCMeasurementReportStructCanonical(v NCMeasurementReportStruct) ([]byte, error) {
 	{
-		operationValue, operationErr := runtime.CanonicalEncode(v, 0, 0, false, encodeNCMeasurementReportStructBytes, decodeNCMeasurementReportStructBytes, nil)
+		operationValue, operationErr := runtime.CanonicalEncode(v, 0, 0, false, encodeNCMeasurementReportStructBytes, decodeNCMeasurementReportStructBytes, equivalentNCReport)
 		if operationErr != nil {
 			return operationValue, operationLocation9.failure(operationErr, "", -1, 0)
 		}
@@ -3366,7 +3366,7 @@ func EncodeNCMeasurementReportStructCanonical(v NCMeasurementReportStruct) ([]by
 // that decode to a different typed value.
 func EncodeNCMeasurementReportStructCanonicalAtLength(v NCMeasurementReportStruct, octets int) ([]byte, error) {
 	{
-		operationValue, operationErr := runtime.CanonicalEncodeAtLength(v, octets, 0, 0, encodeNCMeasurementReportStructBytes, decodeNCMeasurementReportStructBytes, nil)
+		operationValue, operationErr := runtime.CanonicalEncodeAtLength(v, octets, 0, 0, encodeNCMeasurementReportStructBytes, decodeNCMeasurementReportStructBytes, equivalentNCReport)
 		if operationErr != nil {
 			return operationValue, operationLocation9.failure(operationErr, "", -1, 0)
 		}
@@ -3468,6 +3468,25 @@ func encodePACKETENHANCEDMEASUREMENTREPORTMessageContentBytes(v PACKETENHANCEDME
 		return nil, err
 	}
 	return out, nil
+}
+
+// TS 44.060 V19.0.0 §11.2.9d pp16121–16124. Zero completion
+// beyond the 96th position adds no reports. Keep every earlier index,
+// the presence selector and any nonzero report significant.
+func equivalentNCReport(a, b NCMeasurementReportStruct) bool {
+	normalize := func(v NCMeasurementReportStruct) NCMeasurementReportStruct {
+		if v.REPORTINGQUANTITYList != nil && len(*v.REPORTINGQUANTITYList) > 96 {
+			for _, report := range (*v.REPORTINGQUANTITYList)[96:] {
+				if report != nil {
+					return v
+				}
+			}
+			entries := (*v.REPORTINGQUANTITYList)[:96]
+			v.REPORTINGQUANTITYList = &entries
+		}
+		return v
+	}
+	return runtime.SemanticallyEqual(normalize(a), normalize(b))
 }
 
 // TS 44.060 V19.0.0 §10.3.2 figure 10.3.2.1 p7886–7957; §11.2.0.2; §11.2.9d p16070–16091, p16122–16124 (184 - 8 MAC - 6 MESSAGE_TYPE = 170 significant content bits).

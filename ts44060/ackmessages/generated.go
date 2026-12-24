@@ -2346,6 +2346,14 @@ func encodePacketDownlinkAckNackMessageContentPFIChoicePFIIuModeChannelRequestDe
 			return err
 		}
 	}
+
+	// TS 44.060 V19.0.0 §11 pp12937–12940, §11.2.1 pp13471–13474
+	// and §11.2.6 pp14412–14415: fill after the compatibility zero.
+	if _, target := w.RemainingCanonicalTarget(); target && v.ExtendedChannelRequestDescriptionChoice.NoString != nil {
+		if err := w.WritePadding(); err != nil {
+			return err
+		}
+	}
 	if limit <= 5 && !runtime.IsZero(v.EARLYTBFESTABLISHMENTChoice) {
 		return w.OmittedFieldError("EARLYTBFESTABLISHMENTChoice")
 	}

@@ -10,15 +10,15 @@ import (
 	"github.com/gomaja/go-csn1/ts44060/ecmessages"
 )
 
-// TS 44.060 V19.0.0 table 11.2.26.2 (DOCX paragraph 17910)
-// assigns causes 0 and 2; the remaining four-bit values are receiver-only.
+// TS 44.060 V19.0.0 §11.2.26 pp17897,17910 assigns causes 0 and 2.
+// An Ignore region after the cause does not change its sender code set.
 // Keep the actual decoded cause and the located sender refusal together.
 func canonicalReleaseCauseReservation(d runtime.Descriptor, value any, err error) bool {
 	if d.Standard != "TS 44.060" || d.Version != "19.0.0" || d.Clause != "11.2.26" || d.Name != "Packet TBF Release message content" || d.SourceOrigin != 14 {
 		return false
 	}
 	v, ok := value.(ecmessages.PacketTBFReleaseMessageContent)
-	if !ok || v.ReceiverRegionEnds() || v.PAGEMODEGroupFallback.Known == nil {
+	if !ok || v.PAGEMODEGroupFallback.Known == nil {
 		return false
 	}
 	address := v.PAGEMODEGroupFallback.Known.GLOBALTFIGroupFallback.Known
@@ -51,8 +51,11 @@ func TestProbeCanonicalReleaseCauseReservation(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// These are the existing canonical sweep's final two synthetic vectors.
-	vectors := [][]byte{{0x10, 0x02, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1}, {0x19, 0x30, 0, 0, 0, 0, 0, 0, 0, 0, 0}}
+	vectors := [][]byte{
+		{0x10, 0x02, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1},
+		{0x19, 0x30, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+		{0x43, 0x1d}, // Reserved cause 1110 followed by padding Ignore.
+	}
 	for i, wire := range vectors {
 		decoded, err := definition.Decode(wire)
 		if err != nil {

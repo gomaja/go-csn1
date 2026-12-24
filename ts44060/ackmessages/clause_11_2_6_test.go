@@ -282,8 +282,7 @@ func TestClause1126ReleaseGates(t *testing.T) {
 					t.Fatalf("gate %d null canonical: %v", gate, e)
 				}
 			} else {
-				// The unlabelled bit**=<no string> emits no remainder on send. Its
-				// preceding zero survives; a requested longer byte extent must refuse.
+				// The shortest sender encoding ends at the compatibility zero.
 				w := runtime.NewWriter()
 				w.WithWire(runtime.CanonicalTo(struct{ Wire runtime.WireInfo }{}, len(prefix)+1).Wire)
 				if e := w.PushLimit(len(prefix) + 1); e != nil {
@@ -305,18 +304,19 @@ func TestClause1126ReleaseGates(t *testing.T) {
 					t.Fatalf("gate %d no-string sender extent %d: %v", gate, out.BitLength, e)
 				}
 				emitted, e := EncodePacketDownlinkAckNackMessageContentCanonicalAtLength(v, 23)
-				if emitted != nil || e == nil {
-					t.Fatalf("gate %d long canonical extent was accepted", gate)
-				}
 				if gate == 2 {
-					// The following Release 7 null cannot fill a longer target.
-					var bound *runtime.BoundError
-					if !errors.As(e, &bound) || bound.Kind != runtime.CanonicalTarget {
-						t.Fatalf("gate %d canonical target: %v", gate, e)
+					// TS 44.060 §11.2.6 pp14412–14415. The Release 6 zero
+					// consumes the remainder before the Release 7 null.
+					if e != nil || len(emitted) != 23 {
+						t.Fatalf("gate 2 long canonical extent %d: %v", len(emitted), e)
+					}
+					again, err := DecodePacketDownlinkAckNackMessageContent(emitted)
+					if err != nil || !runtime.SemanticallyEqual(v, again.Value) {
+						t.Fatalf("gate 2 long encoding changed decoded fields: %v", err)
 					}
 				} else {
 					var extent *runtime.ExtentError
-					if !errors.As(e, &extent) {
+					if emitted != nil || !errors.As(e, &extent) {
 						t.Fatalf("gate %d long canonical extent: %v", gate, e)
 					}
 				}
