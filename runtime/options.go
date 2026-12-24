@@ -1,10 +1,15 @@
 package runtime
 
-import "fmt"
+import (
+	"fmt"
+	"sync/atomic"
+)
 
 // Limits tightens operational ceilings. Zero selects the runtime default.
 // Bit coordinates include the source origin. MaxWork bounds component entries
-// across all trials. Diagnostics have separate visit budgets.
+// across all trials, including discarded alternatives and writer fallback
+// checks. MaxDepth bounds active component and length nesting separately.
+// Diagnostics have separate visit budgets.
 type Limits struct {
 	MaxBits, MaxDepth, MaxWork, MaxEvents, MaxPathBytes int
 }
@@ -124,4 +129,20 @@ type limitFrame struct {
 	parent  *limitFrame
 	end     int
 	bounded bool
+}
+
+// A counter belongs to the session. Forks keep their own positions and
+// diagnostics, but reserving work is irreversible, even on rollback.
+type budgetCounter struct{ atomic.Int64 }
+
+func (c *budgetCounter) take(n, limit int) bool {
+	for {
+		used := c.Load()
+		if used > int64(limit-n) {
+			return false
+		}
+		if c.CompareAndSwap(used, used+int64(n)) {
+			return true
+		}
+	}
 }

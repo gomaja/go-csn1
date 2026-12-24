@@ -117,7 +117,7 @@ func (w *Writer) LHBit(symbol rune) (uint8, error) {
 		if err == ErrLHPositionUndefined {
 			kind = InvalidSchema
 		}
-		var cause error = &DecodeError{Kind: kind, Offset: w.bits, Path: w.path, Detail: err.Error()}
+		var cause error = &DecodeError{Kind: kind, Offset: w.bits, Path: w.path(), Detail: err.Error()}
 		if err == ErrLHPositionUndefined {
 			cause = &lhPositionError{cause: cause}
 		}

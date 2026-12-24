@@ -54,7 +54,7 @@ func (r *Reader) ExpectZeros(width int) error {
 	if width == 0 {
 		return nil
 	}
-	// The scalar transition checks the bit limit and validates or detaches the
+	// The scalar transition checks the bit limit and validates the
 	// inferred span. Once it succeeds, all following zeros extend that span.
 	if err := r.Expect("0"); err != nil {
 		return err
@@ -63,7 +63,7 @@ func (r *Reader) ExpectZeros(width int) error {
 	inferred := min(width, r.limits.bits()-r.pos-r.virtual)
 	r.virtual += inferred
 	r.lh.infer(r.pos, inferred)
-	r.wire.ImplicitSpans[len(r.wire.ImplicitSpans)-1].Count += inferred
+	r.inferred.Count += inferred
 	if width > inferred {
 		return r.Expect("0")
 	}

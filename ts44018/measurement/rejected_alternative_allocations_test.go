@@ -6,7 +6,7 @@ import (
 )
 
 func TestMeasurementResultsReportAllocations(t *testing.T) {
-	want := []float64{11, 13, 25}
+	want := []float64{10, 12, 23}
 	for i, report := range measurementReports {
 		t.Run(report.name, func(t *testing.T) {
 			data, err := hex.DecodeString(report.hex)

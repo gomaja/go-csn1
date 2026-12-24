@@ -27,8 +27,27 @@ func sameBits(a, b BitString) bool {
 
 func cloneRecords(records []BitString) []BitString {
 	out := slices.Clone(records)
-	for i := range out {
-		out[i] = out[i].clone()
+	// Batch the tiny payloads of spare and terminal records. Cap each
+	// view so appending to one public record cannot overwrite its neighbor.
+	size := 0
+	for _, v := range records {
+		if len(v.Bytes) > maxBits-size {
+			// A caller can supply arbitrary records. Avoid overflowing the
+			// combined allocation even for inconsistent wire state.
+			for i := range out {
+				out[i] = out[i].clone()
+			}
+			return out
+		}
+		size += len(v.Bytes)
+	}
+	data := make([]byte, size)
+	for i, v := range records {
+		if v.Bytes != nil {
+			n := copy(data, v.Bytes)
+			out[i].Bytes = data[:n:n]
+			data = data[n:]
+		}
 	}
 	return out
 }
@@ -42,6 +61,42 @@ func cloneCounts(counts map[string][]int) map[string][]int {
 		out[k] = slices.Clone(v)
 	}
 	return out
+}
+
+// Keep only the records needed during decoding. Each spare is one bit or
+// absent, so it needs no byte slice until a caller requests an owned WireInfo.
+type readerWire struct {
+	Spare                    []spareBit
+	Padding, Terminal        []BitString
+	TruncatedAt, SpareCounts map[string][]int
+	ImplicitSpans            []ImplicitSpan
+}
+
+type spareBit struct {
+	value    byte
+	received bool
+}
+
+func spareRecords(bits []spareBit) []BitString {
+	if len(bits) == 0 {
+		return nil
+	}
+	out := make([]BitString, len(bits))
+	data := make([]byte, len(bits))
+	for i, bit := range bits {
+		if bit.received {
+			data[i] = bit.value
+			out[i] = BitString{Bytes: data[i : i+1 : i+1], BitLength: 1}
+		}
+	}
+	return out
+}
+
+func (wire *readerWire) clipRecords() {
+	wire.Spare = slices.Clip(wire.Spare)
+	wire.Padding = slices.Clip(wire.Padding)
+	wire.Terminal = slices.Clip(wire.Terminal)
+	wire.ImplicitSpans = slices.Clip(wire.ImplicitSpans)
 }
 
 func (wire WireInfo) snapshot() WireInfo {

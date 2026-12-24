@@ -218,7 +218,15 @@ type receiverSnapshot struct {
 	dropped        uint64
 }
 
-type receiverBudget struct{ limit, events, visits, pathBudget, pathUsed int }
+type receiverBudget struct {
+	limit, events, pathBudget int
+	visits, pathUsed          budgetCounter
+}
+
+func (b *receiverBudget) reset() {
+	b.visits.Store(0)
+	b.pathUsed.Store(0)
+}
 
 type receiverState struct {
 	current receiverSnapshot
@@ -262,7 +270,7 @@ func (c *Collector) TakeReceiverReport() ReceiverReport {
 	state.current = receiverSnapshot{}
 
 	if state.budget != nil {
-		state.budget.visits, state.budget.pathUsed = 0, 0
+		state.budget.reset()
 	}
 	return report
 }
@@ -274,11 +282,10 @@ func (r *Reader) recordReceiver(label ErrorLabel, offset, width int, source Sour
 	state := r.collector.receiver
 	budget := state.budget
 
-	if budget.visits >= budget.limit {
+	if !budget.visits.take(1, budget.limit) {
 		state.current.dropped++
 		return
 	}
-	budget.visits++
 	if state.current.regions+state.current.fills >= budget.events {
 		state.current.dropped++
 		return
@@ -321,10 +328,9 @@ func (r *Reader) receiverPath(field []string, budget *receiverBudget) (string, b
 		}
 		length += len(scope.path) + 24
 	}
-	if length > budget.pathBudget-budget.pathUsed {
+	if !budget.pathUsed.take(length, budget.pathBudget) {
 		return "", false
 	}
-	budget.pathUsed += length
 	var path strings.Builder
 	path.Grow(length)
 	for depth := 0; depth <= len(r.path); depth++ {

@@ -52,7 +52,7 @@ func compareZeroRunWriters(t *testing.T, got, want *Writer) {
 	t.Helper()
 	compareZeroRunErrors(t, got.stateErr, want.stateErr)
 	if got.bits != want.bits || got.virtual != want.virtual || got.limit != want.limit || got.bounded != want.bounded ||
-		got.path != want.path || got.depth != want.depth || got.spare != want.spare || got.padding != want.padding || got.terminal != want.terminal ||
+		got.path() != want.path() || got.depth != want.depth || got.spare != want.spare || got.padding != want.padding || got.terminal != want.terminal ||
 		got.implicitSpan != want.implicitSpan || got.allowZero != want.allowZero || got.stateErrPath != want.stateErrPath ||
 		!bytes.Equal(got.bytes, want.bytes) || !maps.Equal(got.vars, want.vars) || !maps.Equal(got.spareCountIndex, want.spareCountIndex) ||
 		!maps.Equal(got.truncationIndex, want.truncationIndex) || !reflect.DeepEqual(got.wire, want.wire) {
@@ -82,7 +82,7 @@ func TestReaderExpectZerosEveryPosition(t *testing.T) {
 				got.fieldWidthLo, want.fieldWidthLo = 10, 10
 				gotErr, wantErr := got.ExpectZeros(width), expectScalarZeros(want, width)
 				compareZeroRunErrors(t, gotErr, wantErr)
-				if got.pos != want.pos || got.virtual != want.virtual || got.fieldWidthLo != 10 || got.fieldWidthHi != 0 || *got.steps != *want.steps {
+				if got.pos != want.pos || got.virtual != want.virtual || got.fieldWidthLo != 10 || got.fieldWidthHi != 0 || got.steps.Load() != want.steps.Load() {
 					t.Fatalf("start=%d width=%d bad=%d: state differs: got %+v, want %+v", start, width, bad, got, want)
 				}
 				if bad >= 0 {
@@ -133,8 +133,8 @@ func TestReaderExpectZerosBoundaries(t *testing.T) {
 			width int
 		}{fmt.Sprint("span-", span), func() *Reader {
 			r := NewReader(nil)
-			r.allowZero, r.implicitShared = true, true
-			r.wire.ImplicitSpans = []ImplicitSpan{span}
+			r.allowZero = true
+			r.inferred = span
 			return r
 		}, 100})
 	}
@@ -188,14 +188,16 @@ func TestReaderExpectZerosForkAndObservations(t *testing.T) {
 	if err := f.ExpectZeros(200); err != nil {
 		t.Fatal(err)
 	}
-	if r.virtual != 1 || r.wire.ImplicitSpans[0].Count != 1 || f.virtual != 201 || f.wire.ImplicitSpans[0].Count != 201 {
+	if r.virtual != 1 || r.Wire().ImplicitSpans[0].Count != 1 || f.virtual != 201 || f.Wire().ImplicitSpans[0].Count != 201 {
 		t.Fatal("fork changed shared inferred zeros")
 	}
 }
 
 func zeroRunWriter(start int) *Writer {
 	w := NewWriter()
-	w.path = "value/padding"
+	if err := w.Enter("value/padding"); err != nil {
+		panic(err)
+	}
 	for i := 0; i < start; i++ {
 		if err := w.WriteLiteral("1"); err != nil {
 			panic(err)

@@ -14,11 +14,11 @@ func TestReaderAllRemainingZero(t *testing.T) {
 			t.Fatal(err)
 		}
 		before := *r
-		steps := *r.steps
+		steps := r.steps.Load()
 		if !r.AllRemainingZero() {
 			t.Fatalf("zero extent %d", bits)
 		}
-		if !reflect.DeepEqual(before, *r) || *r.steps != steps {
+		if !reflect.DeepEqual(before, *r) || r.steps.Load() != steps {
 			t.Fatal("lookahead changed reader")
 		}
 		if got := testing.AllocsPerRun(5, func() { r.AllRemainingZero() }); !raceEnabled && got != 0 {
@@ -62,7 +62,7 @@ func TestReaderAllRemainingZeroGrowth(t *testing.T) {
 		if r.AllRemainingZero() {
 			t.Fatalf("extent %d missed last bit", bits)
 		}
-		if r.Position() != 0 || *r.steps != 0 || len(r.vars) != 0 {
+		if r.Position() != 0 || r.steps.Load() != 0 || len(r.vars) != 0 {
 			t.Fatal("scan changed reader state")
 		}
 	}

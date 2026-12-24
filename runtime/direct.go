@@ -3,6 +3,7 @@ package runtime
 import (
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 )
 
@@ -46,13 +47,16 @@ func IsZero[T any](value T) bool { var zero T; return SemanticallyEqual(value, z
 // TS 24.008 V20.1.0 §§10.5.1.7, 10.5.5.12a permit receiver-side zero
 // extension; the received bytes themselves are never retained for replay.
 func Seal[T any](_ T, raw []byte, consumed int, tail BitString, wire WireInfo) WireInfo {
-	wire = wire.snapshot()
+	wire.Tail = tail
+	return wire.snapshot().sealBytes(raw, consumed)
+}
+
+func (wire WireInfo) sealBytes(raw []byte, consumed int) WireInfo {
 	wire.BitsConsumed = consumed
 	wire.TransmittedBits = maxBits + 8
 	if len(raw) <= maxBits/8 {
 		wire.TransmittedBits = len(raw) * 8
 	}
-	wire.Tail = tail.clone()
 	wire.sealed = true
 	return wire
 }
@@ -63,32 +67,34 @@ func Seal[T any](_ T, raw []byte, consumed int, tail BitString, wire WireInfo) W
 // It is valid only until ChoiceErrors.Release. State after Release is undefined;
 // Set, ChoiceErrors.ForkScoped and Commit refuse a released trial until reuse.
 type Reader struct {
-	data                                           []byte
-	pos, end, virtual                              int
-	lh                                             lhPositionState
-	boundDepth                                     int
-	vars                                           map[string]uint64
-	steps                                          *int
-	path                                           []string
-	depth                                          int
-	wire                                           WireInfo
-	collector                                      *Collector
-	trial                                          *choiceTrial
-	origin, rootEnd                                int
-	rootBounded                                    bool
-	bounds                                         *limitFrame
-	limits                                         *Limits
-	fieldWidthLo                                   uint16
-	fieldWidthHi                                   uint8
-	allowZero, varsShared, pathShared              bool
-	implicitShared, truncShared, spareCountsShared bool
+	data                                        []byte
+	pos, end, virtual                           int
+	lh                                          lhPositionState
+	boundDepth                                  int
+	vars                                        map[string]uint64
+	steps                                       *budgetCounter
+	path                                        []string
+	depth                                       int
+	wire                                        readerWire
+	collector                                   *Collector
+	trial                                       *choiceTrial
+	origin, rootEnd                             int
+	bounds                                      *limitFrame
+	limits                                      *Limits
+	fieldWidthLo                                uint16
+	fieldWidthHi                                uint8
+	allowZero, varsShared, pathShared           bool
+	rootBounded, truncShared, spareCountsShared bool
+	// Completed spans in wire are immutable. Forks extend the active run
+	// independently, even across many discarded or committed trials.
+	inferred ImplicitSpan
 }
 
 // readerStorage keeps the shared work counter and initial path in the same
 // allocation as the reader. Forks retain pointers into this storage.
 type readerStorage struct {
 	reader Reader
-	steps  int
+	steps  budgetCounter
 	path   [16]string
 }
 
@@ -99,7 +105,7 @@ func NewReader(data []byte) *Reader {
 	if len(data) <= maxBits/8 {
 		end = len(data) * 8
 	}
-	steps := 0
+	var steps budgetCounter
 	return &Reader{data: data, rootEnd: end, end: end, path: make([]string, 0, 16), steps: &steps}
 }
 
@@ -146,7 +152,7 @@ func (r *Reader) Check() error {
 	if r.pos < r.origin || r.pos > r.limits.bits() {
 		return r.fail(InvalidValue, "invalid reader position")
 	}
-	if r.steps == nil || *r.steps < 0 || r.pos < 0 || r.end < r.pos || r.end > r.rootEnd || r.end-r.origin > len(r.data)*8 || r.virtual < 0 || r.virtual > r.limits.bits()-r.pos || r.boundDepth < 0 || r.boundDepth > 128 || r.depth < 0 || r.depth > 128 {
+	if r.steps == nil || r.steps.Load() < 0 || r.pos < 0 || r.end < r.pos || r.end > r.rootEnd || r.end-r.origin > len(r.data)*8 || r.virtual < 0 || r.virtual > r.limits.bits()-r.pos || r.boundDepth < 0 || r.boundDepth > 128 || r.depth < 0 || r.depth > 128 {
 		return r.fail(InvalidValue, "invalid reader state")
 	}
 	return nil
@@ -186,9 +192,36 @@ func (r *Reader) VirtualBits() int { return r.virtual }
 // Wire returns the retained wire information.
 // State after ChoiceErrors.Release is undefined for a borrowed trial.
 func (r *Reader) Wire() WireInfo {
-	r.ensureTruncations()
-	r.wire.ImplicitZeros = r.virtual
-	return r.wire.snapshot()
+	wire := WireInfo{
+		Spare:         spareRecords(r.wire.Spare),
+		Padding:       cloneRecords(r.wire.Padding),
+		Terminal:      cloneRecords(r.wire.Terminal),
+		TruncatedAt:   cloneCounts(r.wire.TruncatedAt),
+		SpareCounts:   cloneCounts(r.wire.SpareCounts),
+		ImplicitZeros: r.virtual,
+	}
+	if r.inferred.Count == 0 {
+		wire.ImplicitSpans = slices.Clone(r.wire.ImplicitSpans)
+	} else {
+		n := len(r.wire.ImplicitSpans)
+		wire.ImplicitSpans = make([]ImplicitSpan, n+1)
+		copy(wire.ImplicitSpans, r.wire.ImplicitSpans)
+		wire.ImplicitSpans[n] = r.inferred
+	}
+	if wire.TruncatedAt == nil {
+		wire.TruncatedAt = make(map[string][]int)
+	}
+	return wire
+}
+
+// Seal captures the reader's wire records and the supplied byte boundary
+// in one independent snapshot. It is equivalent to Seal(v, raw, consumed,
+// tail, r.Wire()) without the intermediate copy of mutable public records.
+// State after ChoiceErrors.Release is undefined for a borrowed trial.
+func (r *Reader) Seal(raw []byte, consumed int, tail BitString) WireInfo {
+	wire := r.Wire()
+	wire.Tail = tail.clone()
+	return wire.sealBytes(raw, consumed)
 }
 
 // Tail returns the remaining received bits.
@@ -245,10 +278,9 @@ func (r *Reader) Enter(name string) error {
 	if err := r.Check(); err != nil {
 		return err
 	}
-	if *r.steps >= r.limits.work() || r.depth >= r.limits.depth() {
+	if r.depth >= r.limits.depth() || !r.steps.take(1, r.limits.work()) {
 		return r.fail(Limit, "decoder work or nesting limit")
 	}
-	*r.steps++
 	r.depth++
 	if r.pathShared {
 		r.ownPath()
@@ -270,6 +302,10 @@ func (r *Reader) Leave() {
 		r.path = r.path[:len(r.path)-1]
 	}
 }
+
+// Fork returns an independent snapshot. After forking, siblings may run
+// concurrently on immutable input. Serialize access to each individual
+// reader, including Fork and Commit, and join before taking reports.
 func (r *Reader) Fork() *Reader {
 	var fork Reader
 	r.forkInto(&fork)
@@ -281,19 +317,24 @@ func (r *Reader) Fork() *Reader {
 // pooled bindings and borrowed paths before escaping their choice scope.
 // TS 24.007 V20.0.0 Annex B §§B.1.1.3–B.1.1.5.
 func (r *Reader) forkInto(fork *Reader) {
-	r.ensureTruncations()
 	priorVars, priorPath := r.varsShared, r.pathShared
-	r.varsShared, r.pathShared, r.implicitShared, r.truncShared, r.spareCountsShared = true, true, true, true, true
+	r.varsShared, r.pathShared, r.truncShared, r.spareCountsShared = true, true, true, true
 	*fork = *r
 	if r.trial != nil {
 		fork.freezeChoiceSnapshot()
 		r.varsShared, r.pathShared = priorVars, priorPath
 	}
 	fork.collector = r.collector.fork()
-	fork.wire.Spare, fork.wire.Padding, fork.wire.Terminal = clipWireBits(fork.wire.Spare, fork.wire.Padding, fork.wire.Terminal)
+	fork.wire.clipRecords()
 }
+
+// Commit adopts a successful trial's position and records. Subsequent
+// mutations of either public reader are independent of the other.
 func (r *Reader) Commit(other *Reader) {
 	if r == nil || other == nil || r == other || (r.steps != other.steps && (r.rootBounded || r.rootEnd != other.rootEnd || r.limits != other.limits || r.collector != nil)) {
+		return
+	}
+	if r.collector != nil && (other.collector == nil || r.collector.budget != other.collector.budget) {
 		return
 	}
 	if r.trial != nil || other.trial != nil {
@@ -302,11 +343,29 @@ func (r *Reader) Commit(other *Reader) {
 		r.commitChoice(other)
 		return
 	}
-	if r.collector != nil {
-		r.commitCollected(other)
-		return
+	r.commitState(other)
+}
+
+// Keep the collector supplied by the caller. Wire records are append-only,
+// so one clipped view suffices. Maps can be updated in place
+// and must detach on the first write by either owner.
+func (r *Reader) commitState(other *Reader) {
+	c := r.collector
+	if c != nil {
+		c.commit(other.collector)
+	} else if other.collector != nil {
+		// The continuing reader keeps the caller's collector.
+		c, other.collector = other.collector, other.collector.fork()
+	}
+	other.truncShared, other.spareCountsShared = true, true
+	if other.trial == nil {
+		other.varsShared, other.pathShared = true, true
 	}
 	*r = *other
+	r.collector = c
+	r.wire.clipRecords()
+	// A serial scoped trial lends its stack back to the parent.
+	other.pathShared = true
 }
 
 func (r *Reader) bit() (uint8, bool, error) {
@@ -324,21 +383,19 @@ func (r *Reader) bit() (uint8, bool, error) {
 	}
 	if r.allowZero {
 		at := r.pos + r.virtual
-		if r.implicitShared {
-			r.wire.ImplicitSpans = append([]ImplicitSpan(nil), r.wire.ImplicitSpans...)
-			r.implicitShared = false
-		}
-		spans := r.wire.ImplicitSpans
-		if len(spans) != 0 {
-			last := spans[len(spans)-1]
-			if last.Count <= 0 || last.Count >= maxBits || last.At < 0 || last.At > maxBits-last.Count {
+		last := r.inferred
+		if last.Count != 0 {
+			if last.Count < 0 || last.Count >= maxBits || last.At < 0 || last.At > maxBits-last.Count {
 				return 0, false, r.fail(InvalidValue, "invalid receiver-inferred span")
 			}
+			if last.At+last.Count != at {
+				r.wire.ImplicitSpans = append(r.wire.ImplicitSpans, last)
+				r.inferred = ImplicitSpan{At: at}
+			}
+		} else {
+			r.inferred.At = at
 		}
-		if len(spans) == 0 || spans[len(spans)-1].At+spans[len(spans)-1].Count != at {
-			r.wire.ImplicitSpans = append(spans, ImplicitSpan{At: at})
-		}
-		r.wire.ImplicitSpans[len(r.wire.ImplicitSpans)-1].Count++
+		r.inferred.Count++
 		r.virtual++
 		r.lh.infer(r.pos, 1)
 		return 0, false, nil
@@ -371,13 +428,30 @@ func validLiteral(pattern string) bool {
 	}
 	return true
 }
+
+// ReadUint reads an unsigned MSB-first field. Invalid widths consume nothing.
+// On truncation or a bit limit it returns zero and retains the prefix already
+// consumed, including any inferred zeros. Use Fork for transactional reads.
 func (r *Reader) ReadUint(width int) (uint64, error) {
 	if kind := widthKind(width, 64); kind != "" {
 		return 0, r.fail(kind, "numeric width outside 0..64")
 	}
+	if width == 0 {
+		return 0, nil
+	}
 	priorHi, priorLo := r.fieldWidthHi, r.fieldWidthLo
 	r.fieldWidthHi = 0
 	r.fieldWidthLo = uint16(width + 1)
+	if err := r.Check(); err != nil {
+		r.fieldWidthHi, r.fieldWidthLo = priorHi, priorLo
+		return 0, err
+	}
+	if width <= r.end-r.pos && width <= r.limits.bits()-r.pos-r.virtual {
+		r.fieldWidthHi, r.fieldWidthLo = priorHi, priorLo
+		start := r.pos - r.origin
+		r.pos += width
+		return packedUint(r.data, start, width), nil
+	}
 	var value uint64
 	for i := 0; i < width; i++ {
 		b, _, err := r.bit()
@@ -390,11 +464,21 @@ func (r *Reader) ReadUint(width int) (uint64, error) {
 	r.fieldWidthHi, r.fieldWidthLo = priorHi, priorLo
 	return value, nil
 }
+
+// ReadBitString returns an owned MSB-first field. Invalid widths and short
+// input without zero extension leave the position unchanged. A limit hit
+// during the read retains the physical and inferred prefix already consumed.
 func (r *Reader) ReadBitString(width int) (BitString, error) {
 	if kind := widthKind(width, r.limits.bits()); kind != "" {
 		return BitString{}, r.fail(kind, "invalid bit string width")
 	}
-	if width > r.Remaining() && !r.allowZero {
+	remaining := r.Remaining()
+	if width > 0 && width <= remaining && width <= r.limits.bits()-r.pos-r.virtual {
+		value := bitsAt(r.data, r.pos-r.origin, width)
+		r.pos += width
+		return value, nil
+	}
+	if width > remaining && !r.allowZero {
 		priorHi, priorLo := r.fieldWidthHi, r.fieldWidthLo
 		encoded := 1
 		if width >= 0 && width <= maxBits {
@@ -500,10 +584,15 @@ func (r *Reader) LookaheadLiteral(pattern string) (bool, error) {
 }
 func (r *Reader) ReadSpare() (BitString, error) {
 	value, err := r.ReadLayoutBit()
-	if err == nil {
-		r.wire.Spare = append(r.wire.Spare, value.clone())
+	if err != nil {
+		return BitString{}, err
 	}
-	return value, err
+	var record spareBit
+	if value.BitLength != 0 {
+		record = spareBit{value: value.Bytes[0], received: true}
+	}
+	r.wire.Spare = append(r.wire.Spare, record)
+	return value, nil
 }
 
 // ReadLayoutBit reads a bit retained by the current generated value's Wire.
@@ -608,13 +697,6 @@ func (r *Reader) RecordTruncation(path string, slot, child int) {
 	}
 }
 
-// ensureTruncations supplies the public non-nil truncation map lazily.
-func (r *Reader) ensureTruncations() {
-	if r.wire.TruncatedAt == nil {
-		r.wire.TruncatedAt = make(map[string][]int)
-	}
-}
-
 // ownTruncations copies entries shared with a fork before they change.
 func (r *Reader) ownTruncations() {
 	if r.truncShared || r.wire.TruncatedAt == nil {
@@ -656,27 +738,27 @@ func (r *Reader) RecordSpareCount(path string, count int) {
 
 // Writer uses the same MSB-first bit order and expression rules as Reader.
 type Writer struct {
-	limits                         *Limits
-	bounds, scopeFloor             *limitFrame
-	boundDepth, steps, virtualBase int
-	installed                      bool
-	components                     []string
-	bytes                          []byte
-	bits, virtual                  int
-	lh                             lhPositionState
-	limit                          int
-	bounded                        bool
-	vars                           map[string]uint64
-	path                           string
-	depth                          int
-	spare, padding, terminal       int
-	spareCountIndex                map[string]int
-	truncationIndex                map[string]int
-	wire                           WireInfo
-	implicitSpan                   int
-	stateErr                       error
-	stateErrPath                   string
-	allowZero, canonicalEnd        bool
+	limits                   *Limits
+	bounds, scopeFloor       *limitFrame
+	boundDepth, virtualBase  int
+	steps                    *budgetCounter
+	installed                bool
+	components               []string
+	bytes                    []byte
+	bits, virtual            int
+	lh                       lhPositionState
+	limit                    int
+	bounded                  bool
+	vars                     map[string]uint64
+	depth                    int
+	spare, padding, terminal int
+	spareCountIndex          map[string]int
+	truncationIndex          map[string]int
+	wire                     WireInfo
+	implicitSpan             int
+	stateErr                 error
+	stateErrPath             string
+	allowZero, canonicalEnd  bool
 }
 
 func NewWriter() *Writer { return &Writer{vars: make(map[string]uint64)} }
@@ -687,9 +769,9 @@ func (w *Writer) WithWire(wire WireInfo) {
 	if w.stateErr != nil {
 		return
 	}
-	if w.installed || w.bits != 0 || w.virtual != 0 || w.bounded || w.depth != 0 || w.spare != 0 || w.padding != 0 || w.terminal != 0 || w.steps != 0 {
+	if w.installed || w.bits != 0 || w.virtual != 0 || w.bounded || w.depth != 0 || w.spare != 0 || w.padding != 0 || w.terminal != 0 || w.steps != nil && w.steps.Load() != 0 {
 		w.stateErr = errors.New("wire installation requires a fresh writer")
-		w.stateErrPath = w.path
+		w.stateErrPath = w.path()
 		return
 	}
 	w.installWire(wire.snapshot())
@@ -698,8 +780,13 @@ func (w *Writer) WithWire(wire WireInfo) {
 func (w *Writer) installWire(wire WireInfo) {
 	w.installed = true
 	w.wire = wire
-	w.spareCountIndex = make(map[string]int)
-	w.truncationIndex = make(map[string]int)
+	w.spareCountIndex, w.truncationIndex = nil, nil
+	if len(wire.SpareCounts) != 0 {
+		w.spareCountIndex = make(map[string]int)
+	}
+	if len(wire.TruncatedAt) != 0 {
+		w.truncationIndex = make(map[string]int)
+	}
 	w.implicitSpan, w.spare, w.padding, w.terminal = 0, 0, 0, 0
 	w.virtualBase = w.virtual
 }
@@ -786,13 +873,14 @@ func (w *Writer) boundError(kind BoundKind, limit int, field, detail string) err
 	if limit < 0 || limit > maxBits || w.bits < 0 || w.bits > maxBits {
 		return w.operationFailure(fmt.Errorf("invalid %s bound %d: %s", kind, limit, detail), 0, InvalidValue)
 	}
+	path := w.path()
 	if field == "" {
-		field = w.path
-		if i := strings.LastIndexByte(w.path, '/'); i >= 0 {
-			field = strings.TrimPrefix(w.path[i:], "/")
+		field = path
+		if i := strings.LastIndexByte(path, '/'); i >= 0 {
+			field = path[i+1:]
 		}
 	}
-	return w.operationFailure(&BoundError{Kind: kind, Path: w.path, Field: field, Detail: detail, Limit: limit, Position: w.bits}, 0, InvalidValue)
+	return w.operationFailure(&BoundError{Kind: kind, Path: path, Field: field, Detail: detail, Limit: limit, Position: w.bits}, 0, InvalidValue)
 }
 
 // RequireCanonicalEnd refuses a canonical null alternative when its bound
@@ -929,27 +1017,31 @@ func (w *Writer) PopLimit() error {
 
 func (w *Writer) Set(name string, v uint64)           { w.vars[key(name)] = v }
 func (w *Writer) Eval(expression string) (int, error) { return eval(expression, w.vars) }
+
+func (w *Writer) workCounter() *budgetCounter {
+	if w.steps == nil {
+		w.steps = new(budgetCounter)
+	}
+	return w.steps
+}
+
 func (w *Writer) Enter(name string) error {
-	if w.depth >= w.limits.depth() || w.steps >= w.limits.work() {
+	if w.depth >= w.limits.depth() || !w.workCounter().take(1, w.limits.work()) {
 		return w.operationFailure(fmt.Errorf("encode nesting limit"), 0, Limit)
 	}
-	w.steps++
 	w.components = append(w.components, name)
 	w.depth++
-	if w.path == "" {
-		w.path = name
-	} else {
-		w.path += "/" + name
-	}
 	return nil
 }
 func (w *Writer) Leave() {
 	if w.depth > 0 {
 		w.depth--
 		w.components = w.components[:w.depth]
-		w.path = strings.Join(w.components, "/")
 	}
 }
+
+// Only materialize the diagnostic path when reporting a failure.
+func (w *Writer) path() string { return strings.Join(w.components, "/") }
 
 // logicalPosition indexes replay spans only; L/H uses the physical or first-run
 // inferred coordinate in LHBit instead. Inferred bits never shift transmission.
@@ -1039,12 +1131,20 @@ func (w *Writer) currentImplicitSpan() (ImplicitSpan, int, error) {
 	}
 	return span, span.At + span.Count, nil
 }
+
+// WriteUint writes an unsigned MSB-first field. Width and value errors write
+// nothing. A later bound, bit limit or inferred-bit error retains the prefix
+// already written. Position counts only transmitted bits.
 func (w *Writer) WriteUint(value uint64, width int) error {
 	if kind := widthKind(width, 64); kind != "" {
 		return w.operationFailure(fmt.Errorf("value outside %d-bit field", width), 0, kind)
 	}
 	if width < 64 && value >= uint64(1)<<uint(width) {
 		return w.operationFailure(fmt.Errorf("value outside %d-bit field", width), width, InvalidValue)
+	}
+	if width > 0 && w.canWritePhysical(width) {
+		w.writePackedUint(value, width)
+		return nil
 	}
 	for i := width - 1; i >= 0; i-- {
 		if err := w.put(uint8((value >> uint(i)) & 1)); err != nil {
@@ -1053,12 +1153,19 @@ func (w *Writer) WriteUint(value uint64, width int) error {
 	}
 	return nil
 }
+
+// WriteBitString validates the entire input before writing. Output errors
+// preserve partial progress as in WriteUint.
 func (w *Writer) WriteBitString(value BitString, width int) error {
 	if kind := widthKind(width, w.limits.bits()); kind != "" {
 		return w.operationFailure(fmt.Errorf("invalid bit string width"), 0, kind)
 	}
 	if width != value.BitLength || !value.valid() {
 		return w.operationFailure(fmt.Errorf("invalid bit string width"), width, InvalidValue)
+	}
+	if width > 0 && w.canWritePhysical(width) {
+		w.writePackedBytes(value.Bytes, width)
+		return nil
 	}
 	for i := 0; i < width; i++ {
 		if err := w.put((value.Bytes[i/8] >> (7 - uint(i%8))) & 1); err != nil {
@@ -1278,6 +1385,9 @@ func (w *Writer) CheckIgnoredFallback(mark FallbackMark, toBound bool, known fun
 	r.lh = mark.lh
 	r.rootEnd = w.bits
 	r.limits = w.limits
+	r.depth, r.boundDepth = w.depth, w.boundDepth
+	// A mismatched arm and any nested trials still spend writer work.
+	r.steps = w.workCounter()
 	if toBound {
 		r.rootBounded = true
 	}
@@ -1285,11 +1395,14 @@ func (w *Writer) CheckIgnoredFallback(mark FallbackMark, toBound bool, known fun
 		return w.operationFailure(err, 0, InvalidValue)
 	}
 	err := known(r)
+	if IsLimitError(err) {
+		return w.operationFailure(err, 0, Limit)
+	}
 	if errors.Is(err, ErrLHPositionUndefined) {
 		return w.operationFailure(err, 0, InvalidSchema)
 	}
 	if err == nil {
-		return w.operationFailure(&FallbackError{Path: w.path, Position: mark.bits}, 0, InvalidValue)
+		return w.operationFailure(&FallbackError{Path: w.path(), Position: mark.bits}, 0, InvalidValue)
 	}
 	if IsReservedAlternative(err) {
 		return w.operationFailure(err, 0, InvalidValue)
@@ -1477,13 +1590,22 @@ func bitsAt(data []byte, start, count int) BitString {
 	if len(data) > maxBits/8 || start < 0 || count <= 0 || start > len(data)*8 || count > len(data)*8-start {
 		return BitString{}
 	}
-	bytes := make([]byte, (count+7)/8)
-	for i := 0; i < count; i++ {
-		if data[(start+i)/8]&(1<<(7-uint((start+i)%8))) != 0 {
-			bytes[i/8] |= 1 << (7 - uint(i%8))
+	out := make([]byte, (count+7)/8)
+	src := data[start/8 : (start+count+7)/8]
+	if shift := start % 8; shift == 0 {
+		copy(out, src)
+	} else {
+		for i := range out {
+			out[i] = src[i] << shift
+			if i+1 < len(src) {
+				out[i] |= src[i+1] >> (8 - shift)
+			}
 		}
 	}
-	return BitString{Bytes: bytes, BitLength: count}
+	if rem := count % 8; rem != 0 {
+		out[len(out)-1] &= 0xff << (8 - rem)
+	}
+	return BitString{Bytes: out, BitLength: count}
 }
 
 // TrailingBits retains received bits beyond a decoded value boundary.

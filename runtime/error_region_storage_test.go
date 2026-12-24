@@ -41,7 +41,7 @@ func TestErrorRegionReceiptAllocationCount(t *testing.T) {
 		site := testSite(Ignore, Source{})
 		count := testing.AllocsPerRun(100, func() {
 			r.pos = 0
-			*r.steps = 0
+			r.steps.Store(0)
 			v, err := r.ReadErrorRegion(site, -1)
 			if err != nil {
 				panic(err)

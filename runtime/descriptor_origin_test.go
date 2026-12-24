@@ -219,12 +219,12 @@ func TestDescriptorSourceOriginZeroAndCallerOwnership(t *testing.T) {
 		}
 		r.Set("context", 7)
 		steps := r.steps
-		budget := *steps
+		budget := steps.Load()
 		setDescriptorOrigin(t, &d, 14)
 		if _, err = d.DecodeFrom(r); err != nil {
 			t.Fatal(err)
 		}
-		if r.Position() != phase+3 || r.collector != c || r.steps != steps || *steps != budget || r.vars["context"] != 7 || r.BoundedRemaining() != 13-phase {
+		if r.Position() != phase+3 || r.collector != c || r.steps != steps || steps.Load() != budget || r.vars["context"] != 7 || r.BoundedRemaining() != 13-phase {
 			t.Fatalf("caller state changed at phase %d", phase)
 		}
 	}
