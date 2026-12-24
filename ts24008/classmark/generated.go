@@ -4116,6 +4116,12 @@ func encodeClassmark3ValuePart(w *runtime.Writer, v Classmark3ValuePart) error {
 		if err := validateDTM(v.DTMGPRSMultiSlotClassGroup, v.ExtendedDTMGPRSMultiSlotClassGroup, v.DTMGPRSHighMultiSlotClassGroup); err != nil {
 			return err
 		}
+		// TS 24.008 V20.2.0 §10.5.1.7, 8-PSK struct and Extended DTM EGPRS
+		// Multi Slot Class. High requires a base and extended is ignored without
+		// one. Modulation Capability 0 suffices for downlink-only operation.
+		if base := v.DTMGPRSMultiSlotClassGroup; v.N8PSKStruct == nil && (v.ECSDMultiSlotCapability != nil || base != nil && base.DTMEGPRSMultiSlotClass != nil) {
+			return w.ComponentError(runtime.InvalidValue, "Classmark3ValuePart", 0, fmt.Errorf("ECSD or DTM EGPRS requires the 8-PSK struct"))
+		}
 	}
 	if limit > 0 {
 		if err := encodeClassmark3ValuePartSpareBit(w, runtime.BitString{}); err != nil {

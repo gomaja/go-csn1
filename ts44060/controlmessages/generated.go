@@ -2778,6 +2778,14 @@ func encodePacketAccessRejectMessageContentPAGEMODEGroupFallbackKnownAdditionalR
 			return err
 		}
 	}
+
+	// TS 44.060 V19.0.0 §11 pp12937–12940, §11.2.1 pp13471–13474
+	// and §11.2.6 pp14412–14415: fill after the compatibility zero.
+	if _, target := w.RemainingCanonicalTarget(); target && v.AGbModeRejectChoice.NoString != nil {
+		if err := w.WritePadding(); err != nil {
+			return err
+		}
+	}
 	if limit <= 3 && !runtime.IsZero(v.PaddingBits) {
 		return w.OmittedFieldError("PaddingBits")
 	}
@@ -13650,6 +13658,11 @@ func encodePhysicalInformationMessageContentTIMINGADVANCEVALUE(w *runtime.Writer
 		}
 		limit = n
 	}
+	// TS 44.060 V19.0.0 §11.2.34 paragraphs 19942–19945; paragraph 19945.
+	if w.Canonical() {
+		previousZero := w.SetZeroExtension(true)
+		defer w.SetZeroExtension(previousZero)
+	}
 	if limit <= 0 && !runtime.IsZero(v.TIMINGADVANCEVALUE) {
 		return w.OmittedFieldError("TIMINGADVANCEVALUE")
 	}
@@ -18894,6 +18907,11 @@ func encodePacketPhysicalInformationMessageContentTIMINGADVANCEVALUE(w *runtime.
 		}
 		limit = n
 	}
+	// TS 44.060 V19.0.0 §11.2.45 paragraphs 20799–20803; paragraph 20803.
+	if w.Canonical() {
+		previousZero := w.SetZeroExtension(true)
+		defer w.SetZeroExtension(previousZero)
+	}
 	if limit <= 0 && !runtime.IsZero(v.TIMINGADVANCEVALUE) {
 		return w.OmittedFieldError("TIMINGADVANCEVALUE")
 	}
@@ -20856,6 +20874,11 @@ func encodePacketDBPSCHAssignmentMessageContentPAGEMODEGroupFallbackKnownGlobalT
 			return w.ComponentError(runtime.InvalidValue, "PacketDBPSCHAssignmentMessageContentPAGEMODEGroupFallbackKnownGlobalTFIGroupFallbackKnownCHANNELDESCRIPTIONFallbackKnownCHANNELDESCRIPTIONGroupFallbackKnownCHANNELDESCRIPTIONGroup", 0, fmt.Errorf("invalid truncation point"))
 		}
 		limit = n
+	}
+	// TS 44.060 V19.0.0 §11.2.5b paragraphs 14289–14303; paragraph 14299.
+	if w.Canonical() {
+		previousZero := w.SetZeroExtension(true)
+		defer w.SetZeroExtension(previousZero)
 	}
 	if limit <= 0 && !runtime.IsZero(v.CHANNELDESCRIPTION) {
 		return w.OmittedFieldError("CHANNELDESCRIPTION")

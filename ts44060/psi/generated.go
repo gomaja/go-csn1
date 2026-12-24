@@ -11393,6 +11393,11 @@ func encodePSI14MessageContentPAGEMODEGroupFallbackKnownCCCHAccessInformationCho
 		if v.PBCCHDescription == nil {
 			return w.ComponentError(runtime.InvalidBranch, "PSI14MessageContentPAGEMODEGroupFallbackKnownCCCHAccessInformationChoice", 0, fmt.Errorf("choice alternative mismatch"))
 		}
+		// TS 44.060 V19.0.0 §§1.6, 11.2.25a table 11.2.25a.1:
+		// the network shall always include CCCH and never PBCCH.
+		if w.Canonical() {
+			return w.ComponentError(runtime.InvalidValue, "PSI14MessageContentPAGEMODEGroupFallbackKnownCCCHAccessInformationChoice", 0, fmt.Errorf("PSI14 requires CCCH Access Information instead of PBCCH Description"))
+		}
 		return encodePSI14MessageContentPAGEMODEGroupFallbackKnownCCCHAccessInformationChoicePBCCHDescription(w, *v.PBCCHDescription)
 	default:
 		return w.ComponentError(runtime.InvalidBranch, "PSI14MessageContentPAGEMODEGroupFallbackKnownCCCHAccessInformationChoice", 0, fmt.Errorf("invalid choice alternative"))

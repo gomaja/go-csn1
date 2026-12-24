@@ -114,6 +114,9 @@ func TestGeneratedEncoderErrorFamilyInventory(t *testing.T) {
 	// Each family has an executable regression in component_errors_test.go in
 	// its generated package, or the public list-element regression here.
 	want := map[string]bool{
+		// TS 24.008 §10.5.1.7 and TS 44.060 §§1.6, 11.2.25a.
+		"ECSD or DTM EGPRS requires the 8-PSK struct":                                               true,
+		"PSI14 requires CCCH Access Information instead of PBCCH Description":                       true,
 		"TS 44.060 V19.0.0 §12.42 pp23778–23792: source allocation or repeated scope is absent: %w": true,
 		"TS 44.060 V19.0.0 §12.42 pp23778–23792: allocation population is below its source minimum": true,
 		"TS 44.060 V19.0.0 §12.42 pp23778–23792: TBF allocation must assign at least one timeslot":  true,

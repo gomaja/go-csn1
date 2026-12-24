@@ -113,6 +113,14 @@ func psiRead(t testing.TB, raw []byte, extent int, tag uint64) (*runtime.Reader,
 }
 func psiEncode(t testing.TB, codec psiCodec, value any, extent int, canonical bool) runtime.BitString {
 	t.Helper()
+	out, err := psiTryEncode(t, codec, value, extent, canonical)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return out
+}
+func psiTryEncode(t testing.TB, codec psiCodec, value any, extent int, canonical bool) (runtime.BitString, error) {
+	t.Helper()
 	w := runtime.NewWriter()
 	if canonical {
 		w.WithWire(runtime.CanonicalTo(struct{ Wire runtime.WireInfo }{}, extent).Wire)
@@ -127,16 +135,33 @@ func psiEncode(t testing.TB, codec psiCodec, value any, extent int, canonical bo
 		t.Fatal(e)
 	}
 	if e := codec.encode(w, value); e != nil {
-		t.Fatal(e)
+		return runtime.BitString{}, e
 	}
 	if err := w.PopLimit(); err != nil {
 		t.Fatal(err)
 	}
-	out, e := w.FinishBits(runtime.BitString{})
-	if e != nil {
-		t.Fatal(e)
+	return w.FinishBits(runtime.BitString{})
+}
+
+// TS 44.060 §§1.6, 11.2.25a table 11.2.25a.1. The bit after PAGE_MODE
+// selects PBCCH (1) or CCCH (0). Only CCCH has a sender encoding.
+func psiCheckPBCCH(t testing.TB, codec psiCodec, row psiVector, value any, err error) bool {
+	t.Helper()
+	if codec.tag != 58 || row.body[2] != '1' {
+		return false
 	}
-	return out
+	known := value.(psi.PSI14MessageContent).PAGEMODEGroupFallback.Known
+	if known == nil || known.CCCHAccessInformationChoice.PBCCHDescription == nil {
+		t.Fatal("PSI14 PBCCH description missing")
+	}
+	const detail = "PSI14 requires CCCH Access Information instead of PBCCH Description"
+	var op *runtime.OperationError
+	if !errors.As(err, &op) || op.Kind != runtime.InvalidValue ||
+		!strings.HasSuffix(op.Location.Path, "/PSI14MessageContentPAGEMODEGroupFallbackKnownCCCHAccessInformationChoice") ||
+		!strings.HasSuffix(op.Error(), ": "+detail) {
+		t.Fatalf("PSI14 PBCCH sender refusal: %v", err)
+	}
+	return true
 }
 func psiEqualBits(t testing.TB, got runtime.BitString, want []byte, extent int) {
 	t.Helper()
@@ -188,7 +213,13 @@ func psiCheckVectors(t *testing.T, codec psiCodec, rows []psiVector) {
 			}
 			psiEqualBits(t, psiEncode(t, codec, v, row.extent, false), raw, row.extent)
 			// TS 44.060 V19.0.0 paragraphs 16838, 17693 and 17773: no-string remainders carry no sender bits.
-			psiEqualBits(t, psiEncode(t, codec, codec.canonical(v), row.canonicalExtent, true), raw, row.canonicalExtent)
+			sent, err := psiTryEncode(t, codec, codec.canonical(v), row.canonicalExtent, true)
+			if !psiCheckPBCCH(t, codec, row, v, err) {
+				if err != nil {
+					t.Fatal(err)
+				}
+				psiEqualBits(t, sent, raw, row.canonicalExtent)
+			}
 			edited := codec.edit(v, (page+1)%4)
 			out := psiEncode(t, codec, edited, row.extent, false)
 			want := append([]byte(nil), raw...)
@@ -398,7 +429,11 @@ func psiCheckPhases(t *testing.T, codec psiCodec, row psiVector) {
 			if e = w.WriteUint(0, origin); e != nil {
 				t.Fatal(e)
 			}
-			if e = codec.encode(w, value); e != nil {
+			e = codec.encode(w, value)
+			if canonical && psiCheckPBCCH(t, codec, row, v, e) {
+				continue
+			}
+			if e != nil {
 				t.Fatal(e)
 			}
 			if err := w.PopLimit(); err != nil {
@@ -482,6 +517,12 @@ func TestPublicPSICanonicalAtLength(t *testing.T) {
 			// The byte API translates its octet extent to source origin 14.
 			// The block tests above also cover the exact 170-bit content extent.
 			out, e := entry.codec.canonicalAt(v, 22)
+			if psiCheckPBCCH(t, entry.codec, row, v, e) {
+				if len(out) != 0 {
+					t.Fatalf("PSI14 PBCCH returned bytes %x", out)
+				}
+				return
+			}
 			if e != nil {
 				t.Fatal(e)
 			}

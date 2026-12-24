@@ -2,6 +2,7 @@ package registry
 
 import (
 	"bytes"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"reflect"
@@ -13,11 +14,13 @@ import (
 	"github.com/gomaja/go-csn1/ts44018/measurement"
 	"github.com/gomaja/go-csn1/ts44060/access"
 	"github.com/gomaja/go-csn1/ts44060/ackmessages"
+	"github.com/gomaja/go-csn1/ts44060/assignmentmessages"
 	"github.com/gomaja/go-csn1/ts44060/celldata"
 	"github.com/gomaja/go-csn1/ts44060/containers"
 	"github.com/gomaja/go-csn1/ts44060/controlmessages"
 	"github.com/gomaja/go-csn1/ts44060/dbpschuplinkack"
 	"github.com/gomaja/go-csn1/ts44060/dbpschuplinkack2"
+	"github.com/gomaja/go-csn1/ts44060/dtmhandover"
 	"github.com/gomaja/go-csn1/ts44060/dtmhandover2"
 	"github.com/gomaja/go-csn1/ts44060/dtmhandover3"
 	"github.com/gomaja/go-csn1/ts44060/ecmessages"
@@ -26,6 +29,7 @@ import (
 	"github.com/gomaja/go-csn1/ts44060/measurementreport"
 	"github.com/gomaja/go-csn1/ts44060/neighbourcelldata"
 	"github.com/gomaja/go-csn1/ts44060/packetcsreleaseindication"
+	"github.com/gomaja/go-csn1/ts44060/packetenhancedmeasurement"
 	"github.com/gomaja/go-csn1/ts44060/packetmeasurementorder"
 	"github.com/gomaja/go-csn1/ts44060/packetsysteminformationtype3"
 	"github.com/gomaja/go-csn1/ts44060/packettimeslotreconfigure"
@@ -35,6 +39,7 @@ import (
 	"github.com/gomaja/go-csn1/ts44060/psi"
 	"github.com/gomaja/go-csn1/ts44060/psilegacy"
 	"github.com/gomaja/go-csn1/ts44060/psineighbours"
+	"github.com/gomaja/go-csn1/ts44060/radioaccesscapability"
 	"github.com/gomaja/go-csn1/ts44060/servingcelldata"
 )
 
@@ -142,55 +147,19 @@ func probeCanonical(definition runtime.Descriptor, wire []byte) (accepted bool, 
 		return true, fmt.Errorf("plain encoding changed received bytes: got %x, want %x", replay, wire)
 	}
 	canonical, err := encode(value)
-	regionRefused := false
-	senderRefused := false
 	var extent *runtime.ExtentError
 	if errors.As(err, &extent) && extent.Required && atLength != nil {
-		// These component definitions have no standalone source maximum.
-		// Supply an extent explicitly, first using the fresh value's own
-		// length, then the caller's input extent as a search ceiling.
-		fresh, freshErr := plain(runtime.Canonical(value))
-		if freshErr == nil {
-			canonical, err = atLength(value, len(fresh))
-			regionRefused = canonicalRegionRefusal(value, err)
-			senderRefused = canonicalContainerReservation(definition, err) || canonicalReleaseCauseReservation(definition, value, err)
-		}
-		if err != nil {
-			for octets := 0; octets <= len(wire); octets++ {
-				candidate, candidateErr := atLength(value, octets)
-				regionRefused = regionRefused || canonicalRegionRefusal(value, candidateErr)
-				senderRefused = senderRefused || canonicalContainerReservation(definition, candidateErr) || canonicalReleaseCauseReservation(definition, value, candidateErr)
-				if candidateErr == nil {
-					canonical, err = candidate, nil
-					break
-				}
-			}
+		required := err
+		var refused bool
+		canonical, refused, err = probeExplicitExtent(definition, value, len(wire))
+		if err != nil && (refused || canonicalReservedRemainderRefusal(definition, wire, value, required) ||
+			canonicalReservedDesignationRefusal(definition, wire, value, required)) {
+			return true, nil
 		}
 	}
 	if err != nil {
-		if canonicalReservedRemainderRefusal(definition, wire, value, err) {
-			return true, nil
-		}
-		if canonicalReservedDesignationRefusal(definition, wire, value, err) {
-			return true, nil
-		}
-		if regionRefused || senderRefused {
-			return true, nil
-		}
-		// TS 44.060 V19.0.0 §11 p12937 supplies these roots with an
-		// external extent. A zero-filled received suffix may be shorter than
-		// every complete sender encoding (§§11.2.5b,11.2.34,11.2.45).
-		var required *runtime.ExtentError
-		switch definition.Clause {
-		case "11.2.3", "11.2.3a", "11.2.5b", "11.2.13", "11.2.32", "11.2.34", "11.2.45":
-			if callerBoundedControlComponent(definition) && atLength != nil && errors.As(err, &required) && required.Required {
-				return true, nil
-			}
-		}
-		if canonicalContainingExtentRefusal(definition, err) {
-			return true, nil
-		}
-		if canonicalCapabilityDefinition(definition) && canonicalCapabilityReservation(err) {
+		if canonicalContainingExtentRefusal(definition, err) || canonicalRegionRefusal(value, err) ||
+			(canonicalCapabilityDefinition(definition) && canonicalCapabilityReservation(err)) {
 			return true, nil
 		}
 		return true, fmt.Errorf("encode: %w", err)
@@ -203,13 +172,17 @@ func probeCanonical(definition runtime.Descriptor, wire []byte) (accepted bool, 
 		return true, fmt.Errorf("decode canonical: %w", err)
 	}
 	other := reflect.ValueOf(again).FieldByName("Value").Interface()
-	if a, ok := value.(measurement.EnhancedMeasurementReport); ok {
-		b := other.(measurement.EnhancedMeasurementReport)
-		return true, compareEMRProbe(a, b)
-	}
-	// TS 44.060 V19.0.0 §12.30 p23547 changes only the two nested
-	// length fields when received spare repetitions are suppressed.
-	if definition.Standard == "TS 44.060" && ((definition.Clause == "12.30" && definition.Name == "MS Radio Access Capability 2 IE") || (definition.Clause == "11.2.32" && definition.Name == "Additional MS Radio Access Capabilities message content") || (definition.Clause == "11.2.16" && definition.Name == "Packet Resource Request message content")) {
+	switch a := value.(type) {
+	case measurement.EnhancedMeasurementReport:
+		return true, compareEMRProbe(a, other.(measurement.EnhancedMeasurementReport))
+	case packetenhancedmeasurement.NCMeasurementReportStruct:
+		value = normalizeNCReport(a, 96)
+		other = normalizeNCReport(other.(packetenhancedmeasurement.NCMeasurementReportStruct), 96)
+	case packetenhancedmeasurement.PACKETENHANCEDMEASUREMENTREPORTMessageContent:
+		value = normalizePacketEMR(a)
+		other = normalizePacketEMR(other.(packetenhancedmeasurement.PACKETENHANCEDMEASUREMENTREPORTMessageContent))
+	case radioaccesscapability.MSRadioAccessCapability2IE, controlmessages.AdditionalMSRadioAccessCapabilitiesMessageContent, assignmentmessages.PacketResourceRequestMessageContent:
+		// TS 44.060 §12.30 p23547 suppresses spare repetitions.
 		value = capabilitySemanticValue(value)
 		other = capabilitySemanticValue(other)
 	}
@@ -217,6 +190,148 @@ func probeCanonical(definition runtime.Descriptor, wire []byte) (accepted bool, 
 		return true, fmt.Errorf("canonical encoding changed typed semantics")
 	}
 	return true, nil
+}
+
+// TS 44.060 §11. An extent request alone says nothing about whether a
+// sender encoding exists. Keep the fresh failure, since a short target can
+// fail at a container terminator before reaching an Ignore arm (§§11.2.9e,
+// 11.2.17a). A successful explicit encoding always takes precedence.
+func probeExplicitExtent(d runtime.Descriptor, value any, received int) ([]byte, bool, error) {
+	fresh, freshErr := d.Encode(runtime.Canonical(value))
+	preferred := len(fresh)
+	if freshErr != nil {
+		preferred = received
+		// TS 44.060 §§11.2.16, 11.2.32, 12.30. Expanding Content can
+		// put the terminal null beyond the input. Try its actual end,
+		// rounded up to the next content octet for a nonintegral end.
+		if bound := capabilityNullBound(d, value, freshErr); bound != nil {
+			preferred = (bound.Position - d.SourceOrigin + 7) / 8
+		}
+	}
+	out, err := d.CanonicalAtLength(value, preferred)
+	if err == nil {
+		return out, false, nil
+	}
+	refused := canonicalSenderRefusal(d, value, freshErr) || canonicalSenderRefusal(d, value, err)
+	for n := received; n >= 0; n-- {
+		if n == preferred {
+			continue
+		}
+		candidate, attemptErr := d.CanonicalAtLength(value, n)
+		if attemptErr == nil {
+			return candidate, false, nil
+		}
+		refused = refused || canonicalSenderRefusal(d, value, attemptErr)
+	}
+	if freshErr != nil {
+		err = fmt.Errorf("fresh: %w, %d octets: %w", freshErr, preferred, err)
+	}
+	return nil, refused, err
+}
+
+func canonicalSenderRefusal(d runtime.Descriptor, value any, err error) bool {
+	if err == nil || d.Standard != "TS 44.060" {
+		return false
+	}
+	if canonicalRegionRefusal(value, err) || canonicalContainerReservation(d, err) || canonicalReleaseCauseReservation(d, value, err) {
+		return true
+	}
+	switch d.Clause + "/" + d.Name {
+	case "11.2.25a/PSI14 message content":
+		// TS 44.060 §§1.6, 11.2.25a table 11.2.25a.1.
+		v, ok := value.(psi.PSI14MessageContent)
+		known := v.PAGEMODEGroupFallback.Known
+		var op *runtime.OperationError
+		return ok && known != nil && known.CCCHAccessInformationChoice.PBCCHDescription != nil &&
+			known.CCCHAccessInformationChoice.Alternative == psi.PSI14MessageContentPAGEMODEGroupFallbackKnownCCCHAccessInformationChoiceAlternativePBCCHDescription &&
+			errors.As(err, &op) && strings.HasSuffix(op.Location.Path, "/PSI14MessageContentPAGEMODEGroupFallbackKnownCCCHAccessInformationChoice") &&
+			senderDetail(err) == "PSI14 requires CCCH Access Information instead of PBCCH Description"
+	case "12.48/DTM Handover PS Radio Resources 2 IE", "12.64/DTM Handover PS Radio Resources 3 IE":
+		// TS 44.060 §§11.1.4.4, 12.48, 12.64. Completing the truncated
+		// concatenation would introduce a typed EMST choice.
+		var bound *runtime.BoundError
+		return errors.As(err, &bound) && bound.Kind == runtime.LengthBound &&
+			strings.HasSuffix(bound.Path, "/ExtensionInformation") &&
+			bound.Detail == "component cannot preserve its typed value in the truncated concatenation"
+	case "11.2.16/Packet Resource Request message content":
+		v, ok := value.(assignmentmessages.PacketResourceRequestMessageContent)
+		if !ok || v.MSRadioAccessCapability2 == nil {
+			return false
+		}
+	case "11.2.32/Additional MS Radio Access Capabilities message content":
+		if _, ok := value.(controlmessages.AdditionalMSRadioAccessCapabilitiesMessageContent); !ok {
+			return false
+		}
+	case "12.30/MS Radio Access Capability 2 IE":
+		if _, ok := value.(radioaccesscapability.MSRadioAccessCapability2IE); !ok {
+			return false
+		}
+	default:
+		return false
+	}
+	// TS 44.060 §12.30 and TS 24.008 §10.5.5.12a. The seven-bit length
+	// covers complete Content after suppression of received spare bits.
+	detail := senderDetail(err)
+	if detail == "MS RA Content exceeds its seven-bit length" || msRACReservation(detail) {
+		return true
+	}
+	bound := capabilityNullBound(d, value, err)
+	return bound != nil && (bound.Position-d.SourceOrigin)%8 != 0
+}
+
+// TS 24.007 Annex B rules B2, B4, B8 and TS 44.060 §§10.3.1–2,
+// 11.2.16, 11.2.32. Only a selected null must end at the root target.
+// Its encoder path follows the selected release arms, even for a root bound.
+func capabilityNullBound(d runtime.Descriptor, value any, err error) *runtime.BoundError {
+	var b *runtime.BoundError
+	if d.SourceOrigin != 14 || !errors.As(err, &b) || b.Kind != runtime.CanonicalTarget ||
+		b.Detail != "null alternative cannot fill the remaining extent" || b.Position < d.SourceOrigin || b.Position >= b.Limit {
+		return nil
+	}
+	var path string
+	switch v := value.(type) {
+	case controlmessages.AdditionalMSRadioAccessCapabilitiesMessageContent:
+		path = releaseNullPath(v, "DownlinkETFI")
+	case assignmentmessages.PacketResourceRequestMessageContent:
+		if v.MSRadioAccessCapability2 != nil {
+			path = releaseNullPath(v, "EGPRSBEPLinkQualityMeasurements", "GRNTIExtension",
+				"ExtendedChannelRequestDescription", "EARLYTBFESTABLISHMENT", "LowAccessPrioritySignalling", "DownlinkETFI")
+		}
+	}
+	if path == "" || path != b.Path {
+		return nil
+	}
+	return b
+}
+
+// Follow just the release chain (null | 0 ... | 1 ...). The last extension
+// can itself end at the null alternative of padding bits (TS 44.060 §11).
+func releaseNullPath(value any, arms ...string) string {
+	body := reflect.ValueOf(value)
+	path := body.Type().Name()
+	for _, arm := range arms {
+		gate := body.FieldByName(arm + "Choice")
+		switch gate.FieldByName("Alternative").Uint() {
+		case 0:
+			if !gate.FieldByName("AltUnlabeled").IsNil() {
+				return path
+			}
+			return ""
+		case 2:
+			body = gate.FieldByName(arm).Elem()
+			if !body.IsValid() {
+				return ""
+			}
+			path += "/" + body.Type().Name()
+		default:
+			return ""
+		}
+	}
+	p := body.FieldByName("PaddingBits").Interface().(padding.PaddingBits)
+	if p.IgnoreChoice.Alternative == padding.PaddingBitsIgnoreChoiceAlternativeAltUnlabeled && p.IgnoreChoice.AltUnlabeled != nil {
+		return path + "/PaddingBits"
+	}
+	return ""
 }
 
 // TS 24.008 V20.1.0 §§10.5.1.6, 10.5.1.7 and 10.5.5.12a
@@ -237,10 +352,6 @@ func canonicalCapabilityDefinition(definition runtime.Descriptor) bool {
 		case "MS RA capability value part", "MS RA capability value part struct", "Access capabilities struct", "Content", "Multislot capability struct", "Enhanced Flexible Timeslot Assignment struct", "DLMC Capability struct":
 			return true
 		}
-	case "TS 44.060/12.30":
-		return definition.Name == "MS Radio Access Capability 2 IE"
-	case "TS 44.060/11.2.16":
-		return definition.Name == "Packet Resource Request message content"
 	case "TS 36.331/UE-CapabilityRAT-ContainerList field descriptions":
 		return definition.Name == "geran-cs" || definition.Name == "geran-ps"
 	}
@@ -250,24 +361,20 @@ func canonicalCapabilityDefinition(definition runtime.Descriptor) bool {
 // Match exact sender refusals through the located operation wrapper,
 // including DTM class constraints (TS 24.008 V20.2.0 §§10.5.1.7, 10.5.5.12a).
 func canonicalCapabilityReservation(err error) bool {
-	var operation *runtime.OperationError
-	if errors.As(err, &operation) {
-		if operation.Kind != runtime.InvalidValue {
-			return false
-		}
-		if operation.Cause == nil {
-			switch operation.Detail {
-			case "value reserved by source table: TS 24.008 table 10.5.6a Revision level", "value reserved by source table: TS 24.008 table 10.5.6a RF Power Capability":
-				return true
-			}
-			return false
-		}
-		return canonicalCapabilityReservation(operation.Cause)
-	}
-	switch err.Error() {
-	case "value reserved by source table", "value reserved by source table: TS 24.008 table 10.5.6a Revision level", "value reserved by source table: TS 24.008 table 10.5.6a RF Power Capability":
+	detail := senderDetail(err)
+	switch detail {
+	case "value reserved by source table: TS 24.008 table 10.5.6a Revision level",
+		"value reserved by source table: TS 24.008 table 10.5.6a RF Power Capability",
+		"ECSD or DTM EGPRS requires the 8-PSK struct":
 		return true
-	case "DTM multislot class requires a base class",
+	}
+	return msRACReservation(detail)
+}
+
+func msRACReservation(detail string) bool {
+	switch detail {
+	case "value reserved by source table",
+		"DTM multislot class requires a base class",
 		"extended DTM multislot class requires Single Slot DTM",
 		"incompatible DTM GPRS multislot classes",
 		"DTM EGPRS high multislot class requires a base class",
@@ -275,6 +382,24 @@ func canonicalCapabilityReservation(err error) bool {
 		return true
 	}
 	return false
+}
+
+func senderDetail(err error) string {
+	var op *runtime.OperationError
+	if !errors.As(err, &op) {
+		return ""
+	}
+	for op.Kind == runtime.InvalidValue && (op.Operation == "canonical" || op.Operation == "encode") {
+		if op.Cause == nil {
+			return op.Detail
+		}
+		inner, ok := op.Cause.(*runtime.OperationError)
+		if !ok {
+			return op.Cause.Error()
+		}
+		op = inner
+	}
+	return ""
 }
 
 // TestProbeCanonicalCapabilityReservation keeps the receiver replay oracle
@@ -329,6 +454,56 @@ func TestProbeCanonicalCapabilityReservation(t *testing.T) {
 	}
 }
 
+// TS 44.060 §11.2.9d pp16121–16124. Octet completion of a standalone
+// report can add zero positions after the first 96. Preserve presence,
+// every reported cell and its index. The full message supplies its own end.
+func normalizeNCReport(v packetenhancedmeasurement.NCMeasurementReportStruct, keep int) packetenhancedmeasurement.NCMeasurementReportStruct {
+	if v.REPORTINGQUANTITYList != nil {
+		list := *v.REPORTINGQUANTITYList
+		for len(list) > keep && list[len(list)-1] == nil {
+			list = list[:len(list)-1]
+		}
+		if len(list) == 0 {
+			list = nil
+		}
+		v.REPORTINGQUANTITYList = &list
+	}
+	return v
+}
+
+// TS 44.060 §11.2.9d pp16070–16091. Only null and a compatibility
+// zero omit the additions at these four gates. Keep explicit bitmap
+// lengths, extension reports and all other fields significant.
+func normalizePacketEMR(v packetenhancedmeasurement.PACKETENHANCEDMEASUREMENTREPORTMessageContent) packetenhancedmeasurement.PACKETENHANCEDMEASUREMENTREPORTMessageContent {
+	v = runtime.Canonical(v)
+	v.NCMeasurementReport = normalizeNCReport(v.NCMeasurementReport, 0)
+	g := &v.GRNTIExtensionChoice
+	if g.NoString != nil {
+		g.Alternative, g.AltUnlabeled, g.NoString = 0, &struct{}{}, nil
+	}
+	if g.GRNTIExtension == nil {
+		return v
+	}
+	b := &g.GRNTIExtension.BITMAPLENGTHChoice
+	if b.NoString != nil {
+		b.Alternative, b.AltUnlabeled, b.NoString = 0, &struct{}{}, nil
+	}
+	if b.BITMAPLENGTH == nil {
+		return v
+	}
+	u := &b.BITMAPLENGTH.UTRANCSGMeasurementReportChoice
+	if u.NoString != nil {
+		u.Alternative, u.AltUnlabeled, u.NoString = 0, &struct{}{}, nil
+	}
+	if u.UTRANCSGMeasurementReport != nil {
+		s := &u.UTRANCSGMeasurementReport.SI23BAUSEDChoice
+		if s.NoString != nil {
+			s.Alternative, s.AltUnlabeled, s.NoString = 0, &struct{}{}, nil
+		}
+	}
+	return v
+}
+
 func compareEMRProbe(a, b measurement.EnhancedMeasurementReport) error {
 	// TS 44.018 V19.0.0 §9.1.55: absent pre-Rel-8 no-report
 	// positions are redundant when the bitmap is present (table 9.1.55.1).
@@ -364,6 +539,65 @@ func compareEMRProbe(a, b measurement.EnhancedMeasurementReport) error {
 	return nil
 }
 
+func TestCanonicalCapabilityTargets(t *testing.T) {
+	const additional = "Additional MS Radio Access Capabilities message content"
+	const request = "Packet Resource Request message content"
+	for _, tc := range []struct {
+		name, wire string
+		end        int
+	}{
+		{additional, "c130303031305a30", 144},
+		{additional, "302019", 111}, // null padding inside Downlink ETFI
+		{request, "309030303030303030", 156},
+		{request, "702fc3b6e4c8703f0a43dda237936f7539ae9b895a712310", 259}, // G-RNTI extension gate
+		{request, "41303030302430303030303030", 182},
+	} {
+		d, err := Lookup("TS 44.060", tc.name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		wire, err := hex.DecodeString(tc.wire)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if ok, err := probeCanonical(d, wire); !ok || err != nil {
+			t.Fatalf("%s: accepted=%t error=%v", tc.wire, ok, err)
+		}
+		decoded, err := d.Decode(wire)
+		if err != nil {
+			t.Fatal(err)
+		}
+		value := reflect.ValueOf(decoded).FieldByName("Value").Interface()
+		if tc.end == 182 {
+			// TS 44.060 §§11.2.16, 12.30. The 13 received octets
+			// expand to exactly (182 - 14) / 8 = 21 octets.
+			out, refused, err := probeExplicitExtent(d, value, len(wire))
+			if err != nil || refused || hex.EncodeToString(out) != "413030303124300000000000000000303030303030" {
+				t.Fatalf("expanded request: %x, refused=%t error=%v", out, refused, err)
+			}
+			continue
+		}
+		_, err = d.CanonicalAtLength(value, (tc.end-14)/8+1)
+		bound := capabilityNullBound(d, value, err)
+		if bound == nil || bound.Position != tc.end || !canonicalSenderRefusal(d, value, err) {
+			t.Fatalf("%s: want terminal null at %d, got %v", tc.wire, tc.end, err)
+		}
+		for _, change := range []func(*runtime.BoundError){
+			func(b *runtime.BoundError) { b.Kind = runtime.LengthBound },
+			func(b *runtime.BoundError) { b.Path += "/unrelated" },
+			func(b *runtime.BoundError) { b.Position = b.Limit },
+			func(b *runtime.BoundError) { b.Position = b.Limit - 8 },
+			func(b *runtime.BoundError) { b.Detail += " unexpected" },
+		} {
+			other := *bound
+			change(&other)
+			if canonicalSenderRefusal(d, value, &other) {
+				t.Fatalf("unrelated bound accepted: %v", &other)
+			}
+		}
+	}
+}
+
 func FuzzCanonicalAllDefinitions(f *testing.F) {
 	for _, seed := range []struct {
 		index uint16
@@ -374,6 +608,14 @@ func FuzzCanonicalAllDefinitions(f *testing.F) {
 		// TS 24.008 §§10.5.1.7, 10.5.5.12a: missing and reset DTM bases.
 		{0, []byte{0, 0, 0, 8, 0, 0x28}},
 		{9, []byte{0x02, 0x60, 0x10, 0x7a, 0x23, 0xc0, 0x20, 0x4d, 0x28, 0, 0, 0x80, 5, 0}},
+		// TS 44.060 §§11.2.6c, 11.2.16: padding Ignore, including a final selector.
+		{451, []byte{0x0a, 0x41, 0x41}},
+		{616, []byte{0xc3, 0x41, 0x30, 0x30, 0x41, 0x42, 0x30, 0x42, 0x32, 0x30, 0xec, 0x30, 0x59, 0x58}},
+		// TS 44.060 §§11.2.9d, 11.2.25a: bitmap completion and receiver-only PBCCH.
+		{490, []byte{0, 0x40, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1}},
+		{491, []byte{0xcf, 0x73, 0xb4, 0x38, 0xb1, 0x1d, 0xd3, 0x17, 0xb8, 0x25, 0xb9, 0x4c, 0x50, 0xfc}},
+		{521, []byte("0000000")},
+		{521, make([]byte, 7)},
 	} {
 		f.Add(seed.index, seed.wire)
 	}
@@ -423,8 +665,13 @@ func canonicalRegionRefusal(value any, err error) bool {
 			received = p.IgnoreChoice.Ignore != nil && p.IgnoreChoice.Ignore.Ignored != nil
 		}
 	// TS 44.060 V19.0.0: selected typed content receiver regions.
-	case ackmessages.PacketDownlinkAckNackMessageContent:
-		received = v.ReceiverRegionEnds()
+	case ackmessages.PacketDownlinkAckNackMessageContent, ackmessages.PacketDBPSCHDownlinkAckNackMessage,
+		ackmessages.PacketDBPSCHDownlinkAckNackType2Message, dtmhandover.DTMHandoverPSRadioResourcesIE,
+		packetenhancedmeasurement.PACKETENHANCEDMEASUREMENTREPORTMessageContent,
+		assignmentmessages.PacketResourceRequestMessageContent, controlmessages.AdditionalMSRadioAccessCapabilitiesMessageContent:
+		// TS 44.060 §§11.1.3.2, 11.1.4.3.5, 11.2.6–6c, 11.2.9d,
+		// 11.2.16, 11.2.32, 12.46 include nested padding Ignore arms.
+		received = v.(interface{ ReceiverRegionEnds() bool }).ReceiverRegionEnds()
 	// TS 44.060 V19.0.0: selected typed content receiver regions.
 	case mbmsmessages.MBMSServiceRequestMessageContent:
 		received = v.ReceiverRegionEnds()

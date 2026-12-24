@@ -1570,6 +1570,11 @@ func encodeDTMHandoverPSRadioResourcesIEPrimaryTSCSetChoicePrimaryTSCSetPrimaryT
 		}
 		limit = n
 	}
+	// TS 44.060 V19.0.0 §12.46 paragraphs 24357–24378; paragraph 24378.
+	if w.Canonical() {
+		previousZero := w.SetZeroExtension(true)
+		defer w.SetZeroExtension(previousZero)
+	}
 	if limit <= 0 && !runtime.IsZero(v.PrimaryTSCSetGroup) {
 		return w.OmittedFieldError("PrimaryTSCSetGroup")
 	}

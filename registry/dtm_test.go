@@ -25,7 +25,10 @@ func TestDTMCanonicalAndReplay(t *testing.T) {
 		{"single slot absent", "0000030140", "040010600280", "extended DTM multislot class requires Single Slot DTM"},
 		{"missing EGPRS base", "000003c0800298", "0640107800800560", "DTM EGPRS high multislot class requires a base class"},
 		{"incompatible EGPRS", "000003f82000a600", "0680107f00200158", "incompatible DTM EGPRS multislot classes"},
-		{"high and extended", "000003f046000a60", "0700107e008a001580", ""},
+		{"high and extended", "0001007e08c0014c", "0700107e008a001580", ""},
+		// TS 24.008 §10.5.1.7 requires the struct even for downlink only.
+		// §10.5.5.12a leaves the MS RAC uplink power capability optional.
+		{"high and extended without 8-PSK", "000003f046000a60", "", "ECSD or DTM EGPRS requires the 8-PSK struct"},
 		{"mismatched EGPRS extension", "000003f042000a60", "0700107e0082001580", "incompatible DTM EGPRS multislot classes"},
 
 		// In Content, omission inherits the earlier Multislot capability.
@@ -39,8 +42,10 @@ func TestDTMCanonicalAndReplay(t *testing.T) {
 				checkDTM(t, tc.cm, tc.refusal, classmark.DecodeClassmark3ValuePart, classmark.EncodeClassmark3ValuePart, classmark.EncodeClassmark3ValuePartCanonical, classmark.EncodeClassmark3ValuePartCanonicalAtLength)
 				checkDTM(t, "3303200000"+tc.cm, tc.refusal, uecapability.DecodeGERANCS, uecapability.EncodeGERANCS, uecapability.EncodeGERANCSCanonical, uecapability.EncodeGERANCSCanonicalAtLength)
 			}
-			checkDTM(t, tc.ra, tc.refusal, msrac.DecodeMSRACapabilityValuePart, msrac.EncodeMSRACapabilityValuePart, msrac.EncodeMSRACapabilityValuePartCanonical, msrac.EncodeMSRACapabilityValuePartCanonicalAtLength)
-			checkDTM(t, tc.ra, tc.refusal, uecapability.DecodeGERANPS, uecapability.EncodeGERANPS, uecapability.EncodeGERANPSCanonical, uecapability.EncodeGERANPSCanonicalAtLength)
+			if tc.ra != "" {
+				checkDTM(t, tc.ra, tc.refusal, msrac.DecodeMSRACapabilityValuePart, msrac.EncodeMSRACapabilityValuePart, msrac.EncodeMSRACapabilityValuePartCanonical, msrac.EncodeMSRACapabilityValuePartCanonicalAtLength)
+				checkDTM(t, tc.ra, tc.refusal, uecapability.DecodeGERANPS, uecapability.EncodeGERANPS, uecapability.EncodeGERANPSCanonical, uecapability.EncodeGERANPSCanonicalAtLength)
+			}
 		})
 	}
 }
